@@ -31,3 +31,9 @@ This project targets **Expo SDK 54** so it works with the Expo Go app from the P
 ## Status
 
 Initial scaffold only. UI and routine-management features will follow once design screenshots are shared.
+
+## License
+
+The source code is licensed under [GPLv3](LICENSE). The "Anchor" name and
+the contents of `assets/` (icons, logos, splash screens) are proprietary
+and not covered by this license — see [LICENSE](LICENSE) for details.

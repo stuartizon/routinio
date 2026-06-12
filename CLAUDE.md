@@ -22,6 +22,11 @@ This is deliberately *not* a general-purpose todo app:
   platform's standard components/transitions. Avoid custom or "fancy"
   animations — the app should feel like a natural part of the OS, not a
   branded experience layered on top of it.
+- **License**: source code is GPLv3 ([LICENSE](LICENSE)). The "Anchor" name
+  and the contents of `assets/` are proprietary and excluded from the
+  license. Any new dependency must be compatible with GPLv3 distribution
+  (avoid dependencies under licenses incompatible with GPLv3, e.g.
+  AGPL-conflicting or proprietary-only terms).
 
 ## Tech Stack
 
