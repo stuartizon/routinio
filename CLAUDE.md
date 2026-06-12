@@ -113,6 +113,30 @@ module so it can be mocked in tests. No remote sync, no backend.
   visual effects — prefer the platform's default transitions and
   components.
 
+## Secrets & Local Configuration
+
+This repo is public, so credentials must never be committed — not to
+"protect" the app, but because leaking a signing key or API key lets
+someone else impersonate this app's updates or abuse a service under this
+project's name.
+
+Never commit:
+
+- Android signing keystores (`*.jks`, `*.keystore`) or their passwords —
+  already covered by `.gitignore`.
+- Play Console / Google Play service-account JSON (used for automated
+  publishing).
+- Firebase/Google config files (`google-services.json`,
+  `GoogleService-Info.plist`), if added later.
+- Any API key or token for a future analytics/crash-reporting service —
+  store these as EAS/Expo build secrets or local `.env` files, never
+  inline in source.
+
+If a feature needs a secret, add the file pattern to `.gitignore` and
+document in the PR/commit what local setup is needed — don't rely on the
+build being broken for everyone else as a substitute for proper secret
+management.
+
 ## Testing
 
 - **TDD, red-green-refactor**: for new behavior, write a failing test
