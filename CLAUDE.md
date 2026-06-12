@@ -88,9 +88,8 @@ module so it can be mocked in tests. No remote sync, no backend.
   state, thrown error, etc.) instead of logging it.
 - No `TODO`/`FIXME`/etc. comments left in committed code. If work is
   genuinely deferred, track it as a task/issue rather than a code comment.
-- Code must be free of ESLint errors (`npx expo lint`, based on
-  `eslint-config-expo`). ESLint is not yet configured in this repo — set it
-  up via `npx expo lint` before relying on this as a gate.
+- Code must be free of ESLint errors (`npm run lint`, based on
+  `eslint-config-expo`).
 
 ## Non-Functional Requirements
 
@@ -160,7 +159,7 @@ management.
   implementation they cover.
 - `npx tsc --noEmit` passes with no errors.
 - `npm test` passes, including new tests for the change.
-- `npx expo lint` passes with no errors.
+- `npm run lint` passes with no errors.
 - No `console.*` statements left in the diff.
 - No `TODO`/`FIXME`/etc. comments left in the diff.
 - Feature works when run via `npm run android` (Expo Go) — manually

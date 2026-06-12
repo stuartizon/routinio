@@ -23,6 +23,8 @@ have a one-time download price in future.
 | `npm install`      | Install dependencies            |
 | `npm start`        | Start Expo dev server           |
 | `npm run android`  | Open on Android device/emulator |
+| `npm test`         | Run unit tests                  |
+| `npm run lint`     | Run ESLint                       |
 
 ## Expo Go
 
