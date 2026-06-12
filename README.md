@@ -1,6 +1,13 @@
 # anchor
 
-Minimal Android todo app built with React Native and Material Design. In-app branding uses **Anchor** (uppercase A); the repo and package name stay lowercase to match other projects in `~/Developer`.
+Minimal Android app for managing **routines** — named groups of repeating
+tasks, such as a morning or evening routine. Built with React Native and
+Material Design.
+
+This is not a general-purpose todo app: no one-off tasks, no tracking or
+completion history, and no internet connectivity — all data stays on the
+device. The app is free, with no subscriptions or feature gating, and may
+have a one-time download price in future.
 
 ## Stack
 
@@ -23,4 +30,4 @@ This project targets **Expo SDK 54** so it works with the Expo Go app from the P
 
 ## Status
 
-Initial scaffold only. UI and todo features will follow once design screenshots are shared.
+Initial scaffold only. UI and routine-management features will follow once design screenshots are shared.

@@ -3,9 +3,7 @@
 ## Project Overview
 
 Anchor is a minimal Android app for managing **routines** — named groups of
-repeating tasks, such as a morning or evening routine. In-app branding uses
-**Anchor** (uppercase A); the repo/package name stays lowercase (`anchor`) to
-match sibling projects in `~/Developer`.
+repeating tasks, such as a morning or evening routine.
 
 This is deliberately *not* a general-purpose todo app:
 
@@ -142,3 +140,5 @@ module so it can be mocked in tests. No remote sync, no backend.
   larger font sizes.
 - No new dependencies added unless necessary, and noted in the PR/commit
   description if so.
+- Considered whether README.md needs updating (stack, commands, status, or
+  product description) and updated it if so.
