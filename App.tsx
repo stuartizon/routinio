@@ -4,14 +4,15 @@ import { Appbar, PaperProvider, Text, useTheme } from 'react-native-paper';
 
 import { RoutineCard } from './components/RoutineCard';
 import { useRoutines } from './hooks/useRoutines';
+import { theme } from './theme';
 
 function HomeScreen() {
-  const theme = useTheme();
+  const paperTheme = useTheme();
   const { routines, isLoading } = useRoutines();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <Appbar.Header>
+    <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
+      <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
         <Appbar.Content title="My Routines" />
       </Appbar.Header>
       {!isLoading && routines.length === 0 ? (
@@ -32,7 +33,7 @@ function HomeScreen() {
 
 export default function App() {
   return (
-    <PaperProvider>
+    <PaperProvider theme={theme}>
       <HomeScreen />
       <StatusBar style="auto" />
     </PaperProvider>
