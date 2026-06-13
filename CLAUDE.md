@@ -22,11 +22,11 @@ This is deliberately *not* a general-purpose todo app:
   platform's standard components/transitions. Avoid custom or "fancy"
   animations — the app should feel like a natural part of the OS, not a
   branded experience layered on top of it.
-- **License**: source code is GPLv3 ([LICENSE](LICENSE)). The "Routinio" name
-  and the contents of `assets/` are proprietary and excluded from the
-  license. Any new dependency must be compatible with GPLv3 distribution
-  (avoid dependencies under licenses incompatible with GPLv3, e.g.
-  AGPL-conflicting or proprietary-only terms).
+- **License**: proprietary, closed-source ([LICENSE](LICENSE)); the repo is
+  private. Any new dependency must not impose copyleft/source-disclosure
+  obligations incompatible with closed-source distribution (avoid
+  GPL/AGPL-licensed dependencies; permissive licenses like MIT/BSD/Apache,
+  and unmodified LGPL/MPL libraries, are fine).
 
 ## Tech Stack
 

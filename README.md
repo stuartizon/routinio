@@ -39,6 +39,6 @@ are not yet implemented.
 
 ## License
 
-The source code is licensed under [GPLv3](LICENSE). The "Routinio" name and
-the contents of `assets/` (icons, logos, splash screens) are proprietary
-and not covered by this license — see [LICENSE](LICENSE) for details.
+This is proprietary, closed-source software — see [LICENSE](LICENSE) for
+details. The "Routinio" name and the contents of `assets/` (icons, logos,
+splash screens) are likewise proprietary.
