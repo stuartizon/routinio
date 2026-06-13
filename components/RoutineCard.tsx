@@ -16,7 +16,11 @@ export function RoutineCard({ routine }: RoutineCardProps) {
   return (
     <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <View style={styles.row}>
-        <IconButton icon="drag-horizontal-variant" accessibilityLabel={`Reorder ${routine.name}`} />
+        <IconButton
+          icon="drag-horizontal-variant"
+          iconColor={colors.outline}
+          accessibilityLabel={`Reorder ${routine.name}`}
+        />
         <View style={styles.info}>
           <Text variant="titleMedium">{routine.name}</Text>
           <Text variant="bodyMedium" style={styles.detail}>
