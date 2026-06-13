@@ -25,6 +25,12 @@
     "plugins": [
       "expo-font",
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "2f87d994-e363-4eec-8db1-938b041b01cd"
+      }
+    },
+    "owner": "stuart.izon"
   }
 }
