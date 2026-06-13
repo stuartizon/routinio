@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import { loadRoutines } from '../storage/routines';
+import { loadRoutines, saveRoutines } from '../storage/routines';
+import { sampleRoutines } from '../storage/sampleRoutines';
 import type { Routine } from '../types/routine';
 
 export interface UseRoutinesResult {
@@ -15,12 +16,22 @@ export function useRoutines(): UseRoutinesResult {
   useEffect(() => {
     let isMounted = true;
 
-    loadRoutines().then((loaded) => {
+    (async () => {
+      const loaded = await loadRoutines();
+      let result = loaded;
+
+      if (result === null) {
+        result = __DEV__ ? sampleRoutines : [];
+        if (__DEV__) {
+          await saveRoutines(result);
+        }
+      }
+
       if (isMounted) {
-        setRoutines(loaded);
+        setRoutines(result);
         setIsLoading(false);
       }
-    });
+    })();
 
     return () => {
       isMounted = false;

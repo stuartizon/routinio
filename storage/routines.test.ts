@@ -19,8 +19,8 @@ describe('routines storage', () => {
     await AsyncStorage.clear();
   });
 
-  it('returns an empty array when nothing has been saved', async () => {
-    expect(await loadRoutines()).toEqual([]);
+  it('returns null when nothing has ever been saved', async () => {
+    expect(await loadRoutines()).toBeNull();
   });
 
   it('returns previously saved routines', async () => {
@@ -29,7 +29,7 @@ describe('routines storage', () => {
     expect(await loadRoutines()).toEqual([sampleRoutine]);
   });
 
-  it('overwrites previously saved routines', async () => {
+  it('returns an empty array when explicitly saved as empty', async () => {
     await saveRoutines([sampleRoutine]);
     await saveRoutines([]);
 

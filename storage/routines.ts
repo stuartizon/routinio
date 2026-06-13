@@ -4,9 +4,14 @@ import type { Routine } from '../types/routine';
 
 const ROUTINES_KEY = '@anchor/routines';
 
-export async function loadRoutines(): Promise<Routine[]> {
+/**
+ * Returns the persisted routines, or `null` if nothing has ever been saved
+ * (as opposed to the user having explicitly cleared their routines, which
+ * is persisted as an empty array).
+ */
+export async function loadRoutines(): Promise<Routine[] | null> {
   const json = await AsyncStorage.getItem(ROUTINES_KEY);
-  return json ? (JSON.parse(json) as Routine[]) : [];
+  return json ? (JSON.parse(json) as Routine[]) : null;
 }
 
 export async function saveRoutines(routines: Routine[]): Promise<void> {

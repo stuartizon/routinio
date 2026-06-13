@@ -1,12 +1,14 @@
 import { renderHook, waitFor } from '@testing-library/react-native';
 
 import { useRoutines } from './useRoutines';
-import { loadRoutines } from '../storage/routines';
+import { loadRoutines, saveRoutines } from '../storage/routines';
+import { sampleRoutines } from '../storage/sampleRoutines';
 import type { Routine } from '../types/routine';
 
 jest.mock('../storage/routines');
 
 const mockLoadRoutines = loadRoutines as jest.MockedFunction<typeof loadRoutines>;
+const mockSaveRoutines = saveRoutines as jest.MockedFunction<typeof saveRoutines>;
 
 const sampleRoutine: Routine = {
   id: 'morning',
@@ -39,5 +41,38 @@ describe('useRoutines', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.routines).toEqual([]);
+  });
+
+  describe('first launch (storage never initialized)', () => {
+    const devFlag = globalThis as unknown as { __DEV__: boolean };
+    const originalDev = devFlag.__DEV__;
+
+    afterEach(() => {
+      devFlag.__DEV__ = originalDev;
+    });
+
+    it('seeds and persists sample routines in development', async () => {
+      devFlag.__DEV__ = true;
+      mockLoadRoutines.mockResolvedValue(null);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      expect(result.current.routines).toEqual(sampleRoutines);
+      expect(mockSaveRoutines).toHaveBeenCalledWith(sampleRoutines);
+    });
+
+    it('starts empty in production, without persisting anything', async () => {
+      devFlag.__DEV__ = false;
+      mockLoadRoutines.mockResolvedValue(null);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      expect(result.current.routines).toEqual([]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
   });
 });
