@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { Routine } from '../types/routine';
 
-const ROUTINES_KEY = '@anchor/routines';
+const ROUTINES_KEY = '@routinio/routines';
 
 /**
  * Returns the persisted routines, or `null` if nothing has ever been saved

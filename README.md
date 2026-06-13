@@ -1,4 +1,4 @@
-# anchor
+# Routinio
 
 Minimal Android app for managing **routines** — named groups of repeating
 tasks, such as a morning or evening routine. Built with React Native and
@@ -39,6 +39,6 @@ are not yet implemented.
 
 ## License
 
-The source code is licensed under [GPLv3](LICENSE). The "Anchor" name and
+The source code is licensed under [GPLv3](LICENSE). The "Routinio" name and
 the contents of `assets/` (icons, logos, splash screens) are proprietary
 and not covered by this license — see [LICENSE](LICENSE) for details.
