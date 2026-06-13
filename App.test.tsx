@@ -1,11 +1,67 @@
 import { render, screen } from '@testing-library/react-native';
 
 import App from './App';
+import { useRoutines } from './hooks/useRoutines';
+import type { Routine } from './types/routine';
+
+jest.mock('./hooks/useRoutines');
+
+const mockUseRoutines = useRoutines as jest.MockedFunction<typeof useRoutines>;
+
+const morningRoutine: Routine = {
+  id: 'morning',
+  name: 'Morning Routine',
+  time: '07:00',
+  recurrenceLabel: 'Every day',
+  tasks: [{ id: 'wake', name: 'Wake up', durationMinutes: 5 }],
+};
+
+const eveningRoutine: Routine = {
+  id: 'evening',
+  name: 'Evening Routine',
+  time: '21:30',
+  recurrenceLabel: 'Every day',
+  tasks: [{ id: 'read', name: 'Read', durationMinutes: 20 }],
+};
 
 describe('App', () => {
-  it('renders the welcome message', async () => {
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
+
+  it('renders the "My Routines" header', async () => {
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false });
+
     await render(<App />);
 
-    expect(screen.getByText('Open up App.tsx to start working on your app!')).toBeOnTheScreen();
+    expect(screen.getByText('My Routines')).toBeOnTheScreen();
+  });
+
+  it('renders a card for each routine', async () => {
+    mockUseRoutines.mockReturnValue({
+      routines: [morningRoutine, eveningRoutine],
+      isLoading: false,
+    });
+
+    await render(<App />);
+
+    expect(screen.getByText('Morning Routine')).toBeOnTheScreen();
+    expect(screen.getByText('Evening Routine')).toBeOnTheScreen();
+  });
+
+  it('shows an empty state when there are no routines', async () => {
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false });
+
+    await render(<App />);
+
+    expect(screen.getByText('No routines yet')).toBeOnTheScreen();
+  });
+
+  it('does not show the empty state while routines are loading', async () => {
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: true });
+
+    await render(<App />);
+
+    expect(screen.queryByText('No routines yet')).not.toBeOnTheScreen();
   });
 });

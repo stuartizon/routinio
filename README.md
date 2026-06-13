@@ -14,7 +14,8 @@ have a one-time download price in future.
 - [Expo](https://expo.dev) — React Native toolchain
 - TypeScript
 - Android only for now (Material Design)
-- [React Native Paper](https://callstack.github.io/react-native-paper/) — planned for Material components
+- [React Native Paper](https://callstack.github.io/react-native-paper/) — Material components
+- `@react-native-async-storage/async-storage` — on-device persistence
 
 ## Commands
 
@@ -32,7 +33,9 @@ This project targets **Expo SDK 54** so it works with the Expo Go app from the P
 
 ## Status
 
-Initial scaffold only. UI and routine-management features will follow once design screenshots are shared.
+Home screen ("My Routines" list) is in place, showing persisted routines or
+an empty state. Routine creation/editing, reordering, and running a routine
+are not yet implemented.
 
 ## License
 
