@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
+import DraggableFlatList from 'react-native-draggable-flatlist';
 import { Appbar, Divider, HelperText, Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
 
 import { TaskRow } from '../../components/TaskRow';
@@ -118,21 +118,18 @@ export default function RoutineDetail() {
               const index = getIndex();
 
               return (
-                <ScaleDecorator activeScale={1.05}>
-                  <TaskRow
-                    task={item}
-                    onDrag={drag}
-                    isActive={isActive}
-                    isFirst={index === 0}
-                    isLast={index === routine.tasks.length - 1}
-                    onMoveUp={() => index !== undefined && moveTask(routine.id, index, index - 1)}
-                    onMoveDown={() => index !== undefined && moveTask(routine.id, index, index + 1)}
-                  />
-                </ScaleDecorator>
+                <TaskRow
+                  task={item}
+                  onDrag={drag}
+                  isActive={isActive}
+                  isFirst={index === 0}
+                  isLast={index === routine.tasks.length - 1}
+                  onMoveUp={() => index !== undefined && moveTask(routine.id, index, index - 1)}
+                  onMoveDown={() => index !== undefined && moveTask(routine.id, index, index + 1)}
+                />
               );
             }}
             onDragEnd={({ from, to }) => moveTask(routine.id, from, to)}
-            ItemSeparatorComponent={() => <Divider style={styles.taskDivider} />}
             animationConfig={{ stiffness: 400 }}
           />
         </View>
@@ -187,14 +184,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
   taskListContainer: {
-    flex: 1,
+    marginTop: 16,
   },
   taskList: {
-    flex: 1,
-    marginTop: 16,
     borderRadius: 28,
-  },
-  taskDivider: {
-    marginHorizontal: 16,
   },
 });

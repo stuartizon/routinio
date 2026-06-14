@@ -110,4 +110,18 @@ describe('TaskRow', () => {
       );
     });
   });
+
+  describe('divider', () => {
+    it('renders a divider below the task when it is not the last', async () => {
+      await renderWithPaper(wakeUpTask, { isLast: false });
+
+      expect(screen.getByTestId('task-divider')).toBeOnTheScreen();
+    });
+
+    it('does not render a divider below the last task', async () => {
+      await renderWithPaper(wakeUpTask, { isLast: true });
+
+      expect(screen.queryByTestId('task-divider')).toBeNull();
+    });
+  });
 });

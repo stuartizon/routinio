@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import type { AccessibilityActionEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
-import { IconButton, Text, useTheme } from 'react-native-paper';
+import { Divider, IconButton, Text, useTheme } from 'react-native-paper';
 
 import type { Task } from '../types/routine';
 
@@ -48,22 +48,25 @@ export function TaskRow({
   }
 
   return (
-    <View style={[styles.row, { backgroundColor: isActive ? colors.elevation.level3 : 'transparent' }]}>
-      <IconButton
-        icon="drag-horizontal-variant"
-        iconColor={colors.outline}
-        rippleColor="transparent"
-        accessibilityLabel={`Reorder ${task.name}`}
-        accessibilityActions={accessibilityActions}
-        onAccessibilityAction={handleAccessibilityAction}
-        onPressIn={handleDragStart}
-      />
-      <View style={styles.info}>
-        <Text variant="titleMedium">{task.name}</Text>
-        <Text variant="bodySmall" style={styles.detail}>
-          {task.durationMinutes} min
-        </Text>
+    <View style={{ backgroundColor: isActive ? colors.elevation.level3 : 'transparent' }}>
+      <View style={styles.row}>
+        <IconButton
+          icon="drag-horizontal-variant"
+          iconColor={colors.outline}
+          rippleColor="transparent"
+          accessibilityLabel={`Reorder ${task.name}`}
+          accessibilityActions={accessibilityActions}
+          onAccessibilityAction={handleAccessibilityAction}
+          onPressIn={handleDragStart}
+        />
+        <View style={styles.info}>
+          <Text variant="titleMedium">{task.name}</Text>
+          <Text variant="bodySmall" style={styles.detail}>
+            {task.durationMinutes} min
+          </Text>
+        </View>
       </View>
+      {!isLast && <Divider testID="task-divider" style={styles.divider} />}
     </View>
   );
 }
@@ -80,5 +83,8 @@ const styles = StyleSheet.create({
   },
   detail: {
     marginTop: 2,
+  },
+  divider: {
+    marginHorizontal: 16,
   },
 });
