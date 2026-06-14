@@ -69,6 +69,12 @@ describe('RoutineDetail', () => {
     expect(screen.getAllByText('Morning Routine').length).toBeGreaterThan(0);
   });
 
+  it('truncates a long routine name to a single line in view mode', async () => {
+    await renderScreen();
+
+    expect(screen.getByText('Morning Routine').props.numberOfLines).toBe(1);
+  });
+
   it('renders the formatted time and recurrence label', async () => {
     await renderScreen();
 

@@ -75,11 +75,11 @@ export default function RoutineDetail() {
                 autoFocus
                 accessibilityLabel="Routine name"
                 style={styles.nameInput}
-                contentStyle={[styles.nameInputContent, paperTheme.fonts.headlineMedium]}
+                contentStyle={paperTheme.fonts.headlineMedium}
               />
             ) : (
               <>
-                <Text variant="headlineMedium" style={styles.nameText}>
+                <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
                   {routine.name}
                 </Text>
                 <IconButton icon="pencil" accessibilityLabel="Edit routine name" onPress={startEditingName} />
@@ -136,6 +136,8 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    height: 48,
+    overflow: 'hidden',
   },
   nameText: {
     flex: 1,
@@ -144,8 +146,6 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     backgroundColor: 'transparent',
-  },
-  nameInputContent: {
     paddingHorizontal: 0,
   },
   detail: {
