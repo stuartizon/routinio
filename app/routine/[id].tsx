@@ -54,7 +54,6 @@ export default function RoutineDetail() {
                 onBlur={commitNameEdit}
                 error={isNameDraftEmpty}
                 autoFocus
-                selectTextOnFocus
                 accessibilityLabel="Routine name"
                 style={styles.nameInput}
                 contentStyle={[styles.nameInputContent, paperTheme.fonts.headlineMedium]}
