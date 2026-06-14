@@ -56,7 +56,7 @@ describe('RoutineDetail', () => {
       isLoading: false,
       moveRoutine: jest.fn(),
       moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(),
+      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
     });
   });
 
@@ -97,6 +97,61 @@ describe('RoutineDetail', () => {
     expect(screen.getByText('10 min')).toBeOnTheScreen();
   });
 
+  describe('editing a task', () => {
+    it('opens an edit dialog pre-filled with the task details when pressed', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Edit Wake up'));
+
+      expect(screen.getByDisplayValue('Wake up')).toBeOnTheScreen();
+      expect(screen.getAllByText('5 min')).toHaveLength(2);
+    });
+
+    it('saves the edited name and duration when Save is pressed', async () => {
+      const updateTask = jest.fn();
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        moveTask: jest.fn(),
+        renameRoutine: jest.fn(),
+        updateTask,
+        loadSampleData: jest.fn(),
+      });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Edit Wake up'));
+      await fireEvent.changeText(screen.getByLabelText('Task name'), 'Wake up slowly');
+      await fireEvent.press(screen.getByLabelText('Increase duration'));
+      await fireEvent.press(screen.getByText('Save'));
+
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', {
+        name: 'Wake up slowly',
+        durationMinutes: 5.5,
+      });
+    });
+
+    it('does not save changes when Cancel is pressed', async () => {
+      const updateTask = jest.fn();
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        moveTask: jest.fn(),
+        renameRoutine: jest.fn(),
+        updateTask,
+        loadSampleData: jest.fn(),
+      });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Edit Wake up'));
+      await fireEvent.changeText(screen.getByLabelText('Task name'), 'Changed name');
+      await fireEvent.press(screen.getByText('Cancel'));
+
+      expect(updateTask).not.toHaveBeenCalled();
+    });
+  });
+
   describe('reordering tasks', () => {
     it('has an accessible reorder control for each task', async () => {
       await renderScreen();
@@ -126,7 +181,7 @@ describe('RoutineDetail', () => {
         isLoading: false,
         moveRoutine: jest.fn(),
         moveTask,
-        renameRoutine: jest.fn(), loadSampleData: jest.fn(),
+        renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
       });
       await renderScreen();
 
@@ -144,7 +199,7 @@ describe('RoutineDetail', () => {
         isLoading: false,
         moveRoutine: jest.fn(),
         moveTask,
-        renameRoutine: jest.fn(), loadSampleData: jest.fn(),
+        renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
       });
       await renderScreen();
 
@@ -167,7 +222,7 @@ describe('RoutineDetail', () => {
   });
 
   it('does not crash if the routine is not found', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
 
     await renderScreen();
 
@@ -197,7 +252,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
-        loadSampleData: jest.fn(),
+        loadSampleData: jest.fn(), updateTask: jest.fn(),
       });
       await renderScreen();
 
@@ -219,7 +274,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
-        loadSampleData: jest.fn(),
+        loadSampleData: jest.fn(), updateTask: jest.fn(),
       });
       await renderScreen();
 
@@ -240,7 +295,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
-        loadSampleData: jest.fn(),
+        loadSampleData: jest.fn(), updateTask: jest.fn(),
       });
       await renderScreen();
 
@@ -265,7 +320,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
-        loadSampleData: jest.fn(),
+        loadSampleData: jest.fn(), updateTask: jest.fn(),
       });
       await renderScreen();
 
@@ -289,7 +344,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
-        loadSampleData: jest.fn(),
+        loadSampleData: jest.fn(), updateTask: jest.fn(),
       });
       await renderScreen();
 
@@ -313,7 +368,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
-        loadSampleData: jest.fn(),
+        loadSampleData: jest.fn(), updateTask: jest.fn(),
       });
       await renderScreen();
 
@@ -338,7 +393,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
-        loadSampleData: jest.fn(),
+        loadSampleData: jest.fn(), updateTask: jest.fn(),
       });
       await renderScreen();
 

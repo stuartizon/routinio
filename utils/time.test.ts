@@ -1,4 +1,4 @@
-import { formatTime } from './time';
+import { formatDuration, formatTime } from './time';
 
 describe('formatTime', () => {
   it('formats midnight as 12:00 AM', () => {
@@ -19,5 +19,27 @@ describe('formatTime', () => {
 
   it('pads single-digit minutes', () => {
     expect(formatTime('09:05')).toBe('9:05 AM');
+  });
+});
+
+describe('formatDuration', () => {
+  it('formats whole minutes', () => {
+    expect(formatDuration(5)).toBe('5 min');
+  });
+
+  it('formats a single minute', () => {
+    expect(formatDuration(1)).toBe('1 min');
+  });
+
+  it('formats less than a minute as seconds', () => {
+    expect(formatDuration(0.5)).toBe('30 sec');
+  });
+
+  it('formats a minute-and-a-half with both units', () => {
+    expect(formatDuration(1.5)).toBe('1 min 30 sec');
+  });
+
+  it('formats zero as zero seconds', () => {
+    expect(formatDuration(0)).toBe('0 sec');
   });
 });

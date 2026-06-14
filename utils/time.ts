@@ -12,3 +12,22 @@ export function formatTime(time: string): string {
 
   return `${displayHours}:${displayMinutes} ${period}`;
 }
+
+/**
+ * Formats a duration given in minutes (which may be fractional, e.g. 1.5)
+ * as a human-readable string, e.g. 5 -> "5 min", 1.5 -> "1 min 30 sec",
+ * 0.5 -> "30 sec".
+ */
+export function formatDuration(minutes: number): string {
+  const totalSeconds = Math.round(minutes * 60);
+  const wholeMinutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  if (wholeMinutes === 0) {
+    return `${seconds} sec`;
+  }
+  if (seconds === 0) {
+    return `${wholeMinutes} min`;
+  }
+  return `${wholeMinutes} min ${seconds} sec`;
+}

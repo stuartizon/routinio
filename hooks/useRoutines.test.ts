@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useRoutines } from './useRoutines';
 import { loadRoutines, saveRoutines } from '../storage/routines';
 import { sampleRoutines } from '../storage/sampleRoutines';
-import type { Routine } from '../types/routine';
+import type { Routine, Task } from '../types/routine';
 
 jest.mock('../storage/routines');
 
@@ -260,6 +260,46 @@ describe('useRoutines', () => {
 
       expect(result.current.routines).toEqual([routineA]);
       expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateTask', () => {
+    it('updates the name and duration of the matching task and persists it', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.updateTask('multi', 'task-2', { name: 'Renamed task', durationMinutes: 12.5 });
+      });
+
+      const updatedTask: Task = { ...routineWithTasks.tasks[1], name: 'Renamed task', durationMinutes: 12.5 };
+      expect(result.current.routines[0].tasks).toEqual([
+        routineWithTasks.tasks[0],
+        updatedTask,
+        routineWithTasks.tasks[2],
+      ]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([
+          { ...routineWithTasks, tasks: [routineWithTasks.tasks[0], updatedTask, routineWithTasks.tasks[2]] },
+        ]),
+      );
+    });
+
+    it('does not affect other routines', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.updateTask('multi', 'task-1', { name: 'Renamed task', durationMinutes: 1 });
+      });
+
+      expect(result.current.routines[0]).toEqual(routineA);
     });
   });
 });

@@ -40,7 +40,7 @@ describe('Home', () => {
   });
 
   it('renders the "My Routines" header', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -53,7 +53,7 @@ describe('Home', () => {
       isLoading: false,
       moveRoutine: jest.fn(),
       moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(),
+      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
     });
 
     await render(<PaperProvider><Home /></PaperProvider>);
@@ -63,7 +63,7 @@ describe('Home', () => {
   });
 
   it('shows an empty state when there are no routines', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -71,7 +71,7 @@ describe('Home', () => {
   });
 
   it('does not show the empty state while routines are loading', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: true, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: true, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -79,7 +79,7 @@ describe('Home', () => {
   });
 
   it('renders an add routine button', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -94,6 +94,7 @@ describe('Home', () => {
       moveRoutine: jest.fn(),
       moveTask: jest.fn(),
       renameRoutine: jest.fn(),
+      updateTask: jest.fn(),
       loadSampleData,
     });
 
@@ -111,7 +112,7 @@ describe('Home', () => {
       isLoading: false,
       moveRoutine,
       moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(),
+      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
     });
 
     await render(<PaperProvider><Home /></PaperProvider>);
@@ -131,7 +132,7 @@ describe('Home', () => {
       isLoading: false,
       moveRoutine: jest.fn(),
       moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(),
+      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
     });
 
     await render(<PaperProvider><Home /></PaperProvider>);
@@ -148,7 +149,7 @@ describe('Home', () => {
       isLoading: false,
       moveRoutine,
       moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(),
+      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
     });
 
     await render(<PaperProvider><Home /></PaperProvider>);

@@ -39,8 +39,10 @@ This project targets **Expo SDK 54** so it works with the Expo Go app from the P
 Home screen ("My Routines" list) is in place, showing persisted routines or
 an empty state, with drag-to-reorder (and an accessible move up/down
 alternative for screen readers). Navigation uses expo-router file-based
-routing (`app/`), laying the foundation for upcoming screens. Routine
-creation/editing and running a routine are not yet implemented.
+routing (`app/`) to a routine detail screen, where the routine name can be
+edited, and tasks can be reordered (drag or accessible move up/down) and
+edited (name and duration via a dialog). Routine creation and running a
+routine are not yet implemented.
 
 ## License
 

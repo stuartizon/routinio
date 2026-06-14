@@ -123,6 +123,26 @@ describe('TaskRow', () => {
     });
   });
 
+  describe('editing', () => {
+    it('calls onPress when the task row is pressed', async () => {
+      const onPress = jest.fn();
+      await renderWithPaper(wakeUpTask, { onPress });
+
+      fireEvent.press(screen.getByLabelText('Edit Wake up'));
+
+      expect(onPress).toHaveBeenCalled();
+    });
+
+    it('does not call onPress when the reorder handle is pressed', async () => {
+      const onPress = jest.fn();
+      await renderWithPaper(wakeUpTask, { onPress, onDrag: jest.fn() });
+
+      fireEvent(screen.getByLabelText('Reorder Wake up'), 'pressIn');
+
+      expect(onPress).not.toHaveBeenCalled();
+    });
+  });
+
   describe('divider', () => {
     it('renders a divider below the task when it is not the last', async () => {
       await renderWithPaper(wakeUpTask, { isLast: false });

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { loadRoutines, saveRoutines } from '../storage/routines';
 import { sampleRoutines } from '../storage/sampleRoutines';
-import type { Routine } from '../types/routine';
+import type { Routine, Task } from '../types/routine';
 
 export interface UseRoutinesResult {
   routines: Routine[];
@@ -10,6 +10,7 @@ export interface UseRoutinesResult {
   moveRoutine: (fromIndex: number, toIndex: number) => void;
   moveTask: (routineId: string, fromIndex: number, toIndex: number) => void;
   renameRoutine: (id: string, name: string) => void;
+  updateTask: (routineId: string, taskId: string, updates: Partial<Pick<Task, 'name' | 'durationMinutes'>>) => void;
   loadSampleData: () => void;
 }
 
@@ -84,10 +85,31 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
+  function updateTask(
+    routineId: string,
+    taskId: string,
+    updates: Partial<Pick<Task, 'name' | 'durationMinutes'>>,
+  ) {
+    setRoutines((current) => {
+      const next = current.map((routine) => {
+        if (routine.id !== routineId) {
+          return routine;
+        }
+
+        const tasks = routine.tasks.map((task) =>
+          task.id === taskId ? { ...task, ...updates } : task,
+        );
+        return { ...routine, tasks };
+      });
+      saveRoutines(next);
+      return next;
+    });
+  }
+
   function loadSampleData() {
     setRoutines(sampleRoutines);
     saveRoutines(sampleRoutines);
   }
 
-  return { routines, isLoading, moveRoutine, moveTask, renameRoutine, loadSampleData };
+  return { routines, isLoading, moveRoutine, moveTask, renameRoutine, updateTask, loadSampleData };
 }
