@@ -45,6 +45,10 @@ function HomeScreen() {
             );
           }}
           onDragEnd={({ from, to }) => moveRoutine(from, to)}
+          // Default spring (damping 20, mass 0.2, stiffness 100) is overdamped and
+          // takes ~1s to settle; raising stiffness brings it close to critically
+          // damped so the dropped card settles in ~200ms with no added bounce.
+          animationConfig={{ stiffness: 400 }}
           contentContainerStyle={styles.list}
         />
       )}
