@@ -1,8 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
+import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Appbar, Divider, HelperText, Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
 
+import { TaskRow } from '../../components/TaskRow';
 import { formatTime } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
 
@@ -10,7 +12,7 @@ export default function RoutineDetail() {
   const paperTheme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines, renameRoutine } = useRoutinesContext();
+  const { routines, moveTask, renameRoutine } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
 
   const [isEditingName, setIsEditingName] = useState(false);
@@ -107,19 +109,32 @@ export default function RoutineDetail() {
             </Text>
             <Divider style={styles.summaryDivider} />
           </View>
-          <View style={[styles.taskList, { backgroundColor: paperTheme.colors.surface }]}>
-            {routine.tasks.map((task, index) => (
-              <View key={task.id}>
-                <View style={styles.taskRow}>
-                  <Text variant="titleMedium">{task.name}</Text>
-                  <Text variant="bodySmall" style={styles.detail}>
-                    {task.durationMinutes} min
-                  </Text>
-                </View>
-                {index < routine.tasks.length - 1 && <Divider style={styles.taskDivider} />}
-              </View>
-            ))}
-          </View>
+          <DraggableFlatList
+            data={routine.tasks}
+            keyExtractor={(task) => task.id}
+            containerStyle={styles.taskListContainer}
+            style={[styles.taskList, { backgroundColor: paperTheme.colors.surface }]}
+            renderItem={({ item, getIndex, drag, isActive }) => {
+              const index = getIndex();
+
+              return (
+                <ScaleDecorator activeScale={1.05}>
+                  <TaskRow
+                    task={item}
+                    onDrag={drag}
+                    isActive={isActive}
+                    isFirst={index === 0}
+                    isLast={index === routine.tasks.length - 1}
+                    onMoveUp={() => index !== undefined && moveTask(routine.id, index, index - 1)}
+                    onMoveDown={() => index !== undefined && moveTask(routine.id, index, index + 1)}
+                  />
+                </ScaleDecorator>
+              );
+            }}
+            onDragEnd={({ from, to }) => moveTask(routine.id, from, to)}
+            ItemSeparatorComponent={() => <Divider style={styles.taskDivider} />}
+            animationConfig={{ stiffness: 400 }}
+          />
         </View>
       )}
     </View>
@@ -131,6 +146,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    flex: 1,
     paddingHorizontal: 16,
   },
   nameRow: {
@@ -170,13 +186,13 @@ const styles = StyleSheet.create({
   summaryText: {
     marginHorizontal: 12,
   },
+  taskListContainer: {
+    flex: 1,
+  },
   taskList: {
+    flex: 1,
     marginTop: 16,
     borderRadius: 28,
-  },
-  taskRow: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
   },
   taskDivider: {
     marginHorizontal: 16,

@@ -1,0 +1,113 @@
+import type { ComponentProps } from 'react';
+
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import * as Haptics from 'expo-haptics';
+import { PaperProvider } from 'react-native-paper';
+
+import { TaskRow } from './TaskRow';
+import type { Task } from '../types/routine';
+
+const mockImpactAsync = Haptics.impactAsync as jest.Mock;
+
+const wakeUpTask: Task = { id: 'wake', name: 'Wake up', durationMinutes: 5 };
+
+function renderWithPaper(task: Task, props: Partial<ComponentProps<typeof TaskRow>> = {}) {
+  return render(
+    <PaperProvider>
+      <TaskRow task={task} {...props} />
+    </PaperProvider>,
+  );
+}
+
+describe('TaskRow', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('renders the task name and duration', async () => {
+    await renderWithPaper(wakeUpTask);
+
+    expect(screen.getByText('Wake up')).toBeOnTheScreen();
+    expect(screen.getByText('5 min')).toBeOnTheScreen();
+  });
+
+  it('has an accessible reorder control', async () => {
+    await renderWithPaper(wakeUpTask);
+
+    expect(screen.getByLabelText('Reorder Wake up')).toBeOnTheScreen();
+  });
+
+  describe('reordering', () => {
+    it('calls onDrag as soon as the grab handle is pressed', async () => {
+      const onDrag = jest.fn();
+      await renderWithPaper(wakeUpTask, { onDrag });
+
+      fireEvent(screen.getByLabelText('Reorder Wake up'), 'pressIn');
+
+      expect(onDrag).toHaveBeenCalled();
+    });
+
+    it('triggers a haptic tick as soon as the grab handle is pressed', async () => {
+      await renderWithPaper(wakeUpTask, { onDrag: jest.fn() });
+
+      fireEvent(screen.getByLabelText('Reorder Wake up'), 'pressIn');
+
+      expect(mockImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Medium);
+    });
+
+    it('exposes Move up and Move down accessibility actions', async () => {
+      await renderWithPaper(wakeUpTask, { onMoveUp: jest.fn(), onMoveDown: jest.fn() });
+
+      const handle = screen.getByLabelText('Reorder Wake up');
+
+      expect(handle.props.accessibilityActions).toEqual(
+        expect.arrayContaining([
+          { name: 'moveUp', label: 'Move up' },
+          { name: 'moveDown', label: 'Move down' },
+        ]),
+      );
+    });
+
+    it('calls onMoveUp when the Move up accessibility action is triggered', async () => {
+      const onMoveUp = jest.fn();
+      await renderWithPaper(wakeUpTask, { onMoveUp, onMoveDown: jest.fn() });
+
+      fireEvent(screen.getByLabelText('Reorder Wake up'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'moveUp' },
+      });
+
+      expect(onMoveUp).toHaveBeenCalled();
+    });
+
+    it('calls onMoveDown when the Move down accessibility action is triggered', async () => {
+      const onMoveDown = jest.fn();
+      await renderWithPaper(wakeUpTask, { onMoveUp: jest.fn(), onMoveDown });
+
+      fireEvent(screen.getByLabelText('Reorder Wake up'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'moveDown' },
+      });
+
+      expect(onMoveDown).toHaveBeenCalled();
+    });
+
+    it('omits the Move up action for the first task', async () => {
+      await renderWithPaper(wakeUpTask, { isFirst: true, onMoveDown: jest.fn() });
+
+      const handle = screen.getByLabelText('Reorder Wake up');
+
+      expect(handle.props.accessibilityActions ?? []).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ name: 'moveUp' })]),
+      );
+    });
+
+    it('omits the Move down action for the last task', async () => {
+      await renderWithPaper(wakeUpTask, { isLast: true, onMoveUp: jest.fn() });
+
+      const handle = screen.getByLabelText('Reorder Wake up');
+
+      expect(handle.props.accessibilityActions ?? []).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ name: 'moveDown' })]),
+      );
+    });
+  });
+});

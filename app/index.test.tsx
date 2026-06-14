@@ -40,7 +40,7 @@ describe('Home', () => {
   });
 
   it('renders the "My Routines" header', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), renameRoutine: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn() });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -52,6 +52,7 @@ describe('Home', () => {
       routines: [morningRoutine, eveningRoutine],
       isLoading: false,
       moveRoutine: jest.fn(),
+      moveTask: jest.fn(),
       renameRoutine: jest.fn(),
     });
 
@@ -62,7 +63,7 @@ describe('Home', () => {
   });
 
   it('shows an empty state when there are no routines', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), renameRoutine: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn() });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -70,7 +71,7 @@ describe('Home', () => {
   });
 
   it('does not show the empty state while routines are loading', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: true, moveRoutine: jest.fn(), renameRoutine: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: true, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn() });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -78,7 +79,7 @@ describe('Home', () => {
   });
 
   it('renders an add routine button', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), renameRoutine: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn() });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -91,6 +92,7 @@ describe('Home', () => {
       routines: [morningRoutine, eveningRoutine],
       isLoading: false,
       moveRoutine,
+      moveTask: jest.fn(),
       renameRoutine: jest.fn(),
     });
 
@@ -110,6 +112,7 @@ describe('Home', () => {
       routines: [morningRoutine, eveningRoutine],
       isLoading: false,
       moveRoutine: jest.fn(),
+      moveTask: jest.fn(),
       renameRoutine: jest.fn(),
     });
 
@@ -126,6 +129,7 @@ describe('Home', () => {
       routines: [morningRoutine, eveningRoutine],
       isLoading: false,
       moveRoutine,
+      moveTask: jest.fn(),
       renameRoutine: jest.fn(),
     });
 

@@ -42,6 +42,18 @@ const routineC: Routine = {
   tasks: [{ id: 'c-task', name: 'Task C', durationMinutes: 5 }],
 };
 
+const routineWithTasks: Routine = {
+  id: 'multi',
+  name: 'Multi-task Routine',
+  time: '07:00',
+  recurrenceLabel: 'Every day',
+  tasks: [
+    { id: 'task-1', name: 'Task 1', durationMinutes: 5 },
+    { id: 'task-2', name: 'Task 2', durationMinutes: 10 },
+    { id: 'task-3', name: 'Task 3', durationMinutes: 15 },
+  ],
+};
+
 describe('useRoutines', () => {
   afterEach(() => {
     jest.resetAllMocks();
@@ -144,6 +156,60 @@ describe('useRoutines', () => {
       });
 
       expect(result.current.routines).toEqual([routineA, routineB, routineC]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('moveTask', () => {
+    it('reorders the tasks within the matching routine and persists the new order', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.moveTask('multi', 0, 2);
+      });
+
+      expect(result.current.routines[0].tasks).toEqual([
+        routineWithTasks.tasks[1],
+        routineWithTasks.tasks[2],
+        routineWithTasks.tasks[0],
+      ]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([
+          { ...routineWithTasks, tasks: [routineWithTasks.tasks[1], routineWithTasks.tasks[2], routineWithTasks.tasks[0]] },
+        ]),
+      );
+    });
+
+    it('does not affect other routines', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.moveTask('multi', 2, 0);
+      });
+
+      expect(result.current.routines[0]).toEqual(routineA);
+    });
+
+    it('does nothing when the source and destination indexes are the same', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.moveTask('multi', 1, 1);
+      });
+
+      expect(result.current.routines[0].tasks).toEqual(routineWithTasks.tasks);
       expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
   });

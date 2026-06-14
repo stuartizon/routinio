@@ -8,6 +8,7 @@ export interface UseRoutinesResult {
   routines: Routine[];
   isLoading: boolean;
   moveRoutine: (fromIndex: number, toIndex: number) => void;
+  moveTask: (routineId: string, fromIndex: number, toIndex: number) => void;
   renameRoutine: (id: string, name: string) => void;
 }
 
@@ -54,6 +55,27 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
+  function moveTask(routineId: string, fromIndex: number, toIndex: number) {
+    if (fromIndex === toIndex) {
+      return;
+    }
+
+    setRoutines((current) => {
+      const next = current.map((routine) => {
+        if (routine.id !== routineId) {
+          return routine;
+        }
+
+        const tasks = [...routine.tasks];
+        const [moved] = tasks.splice(fromIndex, 1);
+        tasks.splice(toIndex, 0, moved);
+        return { ...routine, tasks };
+      });
+      saveRoutines(next);
+      return next;
+    });
+  }
+
   function renameRoutine(id: string, name: string) {
     const trimmed = name.trim();
     if (!trimmed) {
@@ -69,5 +91,5 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
-  return { routines, isLoading, moveRoutine, renameRoutine };
+  return { routines, isLoading, moveRoutine, moveTask, renameRoutine };
 }

@@ -55,6 +55,7 @@ describe('RoutineDetail', () => {
       routines: [morningRoutine],
       isLoading: false,
       moveRoutine: jest.fn(),
+      moveTask: jest.fn(),
       renameRoutine: jest.fn(),
     });
   });
@@ -96,6 +97,65 @@ describe('RoutineDetail', () => {
     expect(screen.getByText('10 min')).toBeOnTheScreen();
   });
 
+  describe('reordering tasks', () => {
+    it('has an accessible reorder control for each task', async () => {
+      await renderScreen();
+
+      expect(screen.getByLabelText('Reorder Wake up')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Reorder Stretch')).toBeOnTheScreen();
+    });
+
+    it('omits the Move up action for the first task and Move down for the last', async () => {
+      await renderScreen();
+
+      const firstHandle = screen.getByLabelText('Reorder Wake up');
+      const lastHandle = screen.getByLabelText('Reorder Stretch');
+
+      expect(firstHandle.props.accessibilityActions ?? []).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ name: 'moveUp' })]),
+      );
+      expect(lastHandle.props.accessibilityActions ?? []).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ name: 'moveDown' })]),
+      );
+    });
+
+    it('calls moveTask when a task is moved down via the accessibility action', async () => {
+      const moveTask = jest.fn();
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        moveTask,
+        renameRoutine: jest.fn(),
+      });
+      await renderScreen();
+
+      fireEvent(screen.getByLabelText('Reorder Wake up'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'moveDown' },
+      });
+
+      expect(moveTask).toHaveBeenCalledWith('morning', 0, 1);
+    });
+
+    it('calls moveTask when a task is moved up via the accessibility action', async () => {
+      const moveTask = jest.fn();
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        moveTask,
+        renameRoutine: jest.fn(),
+      });
+      await renderScreen();
+
+      fireEvent(screen.getByLabelText('Reorder Stretch'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'moveUp' },
+      });
+
+      expect(moveTask).toHaveBeenCalledWith('morning', 1, 0);
+    });
+  });
+
   it('has a back button that navigates back', async () => {
     const back = jest.fn();
     mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
@@ -107,7 +167,7 @@ describe('RoutineDetail', () => {
   });
 
   it('does not crash if the routine is not found', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), renameRoutine: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn() });
 
     await renderScreen();
 
@@ -135,6 +195,7 @@ describe('RoutineDetail', () => {
         routines: [morningRoutine],
         isLoading: false,
         moveRoutine: jest.fn(),
+        moveTask: jest.fn(),
         renameRoutine,
       });
       await renderScreen();
@@ -155,6 +216,7 @@ describe('RoutineDetail', () => {
         routines: [morningRoutine],
         isLoading: false,
         moveRoutine: jest.fn(),
+        moveTask: jest.fn(),
         renameRoutine,
       });
       await renderScreen();
@@ -174,6 +236,7 @@ describe('RoutineDetail', () => {
         routines: [morningRoutine],
         isLoading: false,
         moveRoutine: jest.fn(),
+        moveTask: jest.fn(),
         renameRoutine,
       });
       await renderScreen();
@@ -197,6 +260,7 @@ describe('RoutineDetail', () => {
         routines: [morningRoutine],
         isLoading: false,
         moveRoutine: jest.fn(),
+        moveTask: jest.fn(),
         renameRoutine,
       });
       await renderScreen();
@@ -219,6 +283,7 @@ describe('RoutineDetail', () => {
         routines: [morningRoutine],
         isLoading: false,
         moveRoutine: jest.fn(),
+        moveTask: jest.fn(),
         renameRoutine,
       });
       await renderScreen();
@@ -241,6 +306,7 @@ describe('RoutineDetail', () => {
         routines: [morningRoutine],
         isLoading: false,
         moveRoutine: jest.fn(),
+        moveTask: jest.fn(),
         renameRoutine,
       });
       await renderScreen();
@@ -264,6 +330,7 @@ describe('RoutineDetail', () => {
         routines: [morningRoutine],
         isLoading: false,
         moveRoutine: jest.fn(),
+        moveTask: jest.fn(),
         renameRoutine,
       });
       await renderScreen();
