@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { Appbar, Icon, Text, useTheme } from 'react-native-paper';
+import { Appbar, Divider, Icon, Text, useTheme } from 'react-native-paper';
 
 import { formatTime } from '../../utils/time';
 import { useRoutines } from '../../hooks/useRoutines';
@@ -30,16 +30,26 @@ export default function RoutineDetail() {
               {formatTime(routine.time)} · {routine.recurrenceLabel}
             </Text>
           </View>
-          <Text variant="bodyMedium" style={styles.detail}>
-            {routine.tasks.length} {taskLabel} · {totalMinutes} min total
-          </Text>
-          <View style={styles.taskList}>
-            {routine.tasks.map((task) => (
-              <View key={task.id} style={styles.taskRow}>
-                <Text variant="titleMedium">{task.name}</Text>
-                <Text variant="bodySmall" style={styles.detail}>
-                  {task.durationMinutes} min
-                </Text>
+          <View style={styles.summaryRow}>
+            <Divider style={styles.summaryDivider} />
+            <Text
+              variant="bodyMedium"
+              style={[styles.summaryText, { color: paperTheme.colors.onSurfaceVariant }]}
+            >
+              {routine.tasks.length} {taskLabel} · {totalMinutes} min total
+            </Text>
+            <Divider style={styles.summaryDivider} />
+          </View>
+          <View style={[styles.taskList, { backgroundColor: paperTheme.colors.surface }]}>
+            {routine.tasks.map((task, index) => (
+              <View key={task.id}>
+                <View style={styles.taskRow}>
+                  <Text variant="titleMedium">{task.name}</Text>
+                  <Text variant="bodySmall" style={styles.detail}>
+                    {task.durationMinutes} min
+                  </Text>
+                </View>
+                {index < routine.tasks.length - 1 && <Divider style={styles.taskDivider} />}
               </View>
             ))}
           </View>
@@ -67,10 +77,26 @@ const styles = StyleSheet.create({
   timeText: {
     marginLeft: 4,
   },
-  taskList: {
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginTop: 16,
   },
+  summaryDivider: {
+    flex: 1,
+  },
+  summaryText: {
+    marginHorizontal: 12,
+  },
+  taskList: {
+    marginTop: 16,
+    borderRadius: 28,
+  },
   taskRow: {
-    paddingVertical: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  taskDivider: {
+    marginHorizontal: 16,
   },
 });
