@@ -53,12 +53,13 @@ export function EditTaskDialog({ visible, task, onDismiss, onSave }: EditTaskDia
         <Dialog.Title>Edit task</Dialog.Title>
         <Dialog.Content>
           <TextInput
-            mode="outlined"
+            mode="flat"
             label="Task name"
             value={nameDraft}
             onChangeText={setNameDraft}
             error={isNameDraftEmpty}
             accessibilityLabel="Task name"
+            style={styles.nameInput}
           />
           {isNameDraftEmpty && (
             <HelperText type="error" visible>
@@ -93,6 +94,10 @@ export function EditTaskDialog({ visible, task, onDismiss, onSave }: EditTaskDia
 }
 
 const styles = StyleSheet.create({
+  nameInput: {
+    backgroundColor: 'transparent',
+    paddingHorizontal: 0,
+  },
   durationLabel: {
     marginTop: 16,
   },

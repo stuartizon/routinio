@@ -7,5 +7,14 @@ export const theme: MD3Theme = {
     ...MD3LightTheme.colors,
     background: '#ECECF0',
     surface: '#FFFFFF',
+    surfaceVariant: '#E0E0E0',
+    elevation: {
+      ...MD3LightTheme.colors.elevation,
+      level1: '#F7F7F7',
+      level2: '#F1F1F1',
+      level3: '#EBEBEB',
+      level4: '#E8E8E8',
+      level5: '#E3E3E3',
+    },
   },
 };
