@@ -19,7 +19,6 @@ export default function RoutineDetail() {
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
         <Appbar.BackAction onPress={() => router.back()} />
-        <Appbar.Content title={routine?.name ?? ''} />
       </Appbar.Header>
       {routine && (
         <View style={styles.content}>
