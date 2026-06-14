@@ -77,6 +77,21 @@ describe('RoutineCard', () => {
     expect(screen.getByLabelText('Start Morning Routine')).toBeOnTheScreen();
   });
 
+  it('has an accessible edit control', async () => {
+    await renderWithPaper(morningRoutine);
+
+    expect(screen.getByLabelText('Edit Morning Routine')).toBeOnTheScreen();
+  });
+
+  it('calls onPress when the card is tapped', async () => {
+    const onPress = jest.fn();
+    await renderWithPaper(morningRoutine, { onPress });
+
+    fireEvent.press(screen.getByLabelText('Edit Morning Routine'));
+
+    expect(onPress).toHaveBeenCalled();
+  });
+
   describe('reordering', () => {
     it('calls onDrag when the grab handle is long-pressed', async () => {
       const onDrag = jest.fn();

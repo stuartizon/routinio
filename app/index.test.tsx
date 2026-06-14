@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { useRouter } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
 import { useRoutines } from '../hooks/useRoutines';
@@ -6,8 +7,12 @@ import type { Routine } from '../types/routine';
 import Home from './index';
 
 jest.mock('../hooks/useRoutines');
+jest.mock('expo-router', () => ({
+  useRouter: jest.fn(),
+}));
 
 const mockUseRoutines = useRoutines as jest.MockedFunction<typeof useRoutines>;
+const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 
 const morningRoutine: Routine = {
   id: 'morning',
@@ -26,6 +31,10 @@ const eveningRoutine: Routine = {
 };
 
 describe('Home', () => {
+  beforeEach(() => {
+    mockUseRouter.mockReturnValue({ push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+  });
+
   afterEach(() => {
     jest.resetAllMocks();
   });
@@ -90,6 +99,22 @@ describe('Home', () => {
     });
 
     expect(moveRoutine).toHaveBeenCalledWith(0, 1);
+  });
+
+  it('navigates to the routine detail screen when a routine card is tapped', async () => {
+    const push = jest.fn();
+    mockUseRouter.mockReturnValue({ push } as unknown as ReturnType<typeof useRouter>);
+    mockUseRoutines.mockReturnValue({
+      routines: [morningRoutine, eveningRoutine],
+      isLoading: false,
+      moveRoutine: jest.fn(),
+    });
+
+    await render(<PaperProvider><Home /></PaperProvider>);
+
+    fireEvent.press(screen.getByLabelText('Edit Morning Routine'));
+
+    expect(push).toHaveBeenCalledWith('/routine/morning');
   });
 
   it('calls moveRoutine when a routine is moved up via the accessibility action', async () => {

@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
 import { Appbar, FAB, Text, useTheme } from 'react-native-paper';
@@ -9,6 +10,7 @@ import { useRoutines } from '../hooks/useRoutines';
 export default function Home() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { routines, isLoading, moveRoutine } = useRoutines();
 
   return (
@@ -31,6 +33,7 @@ export default function Home() {
               <ScaleDecorator>
                 <RoutineCard
                   routine={item}
+                  onPress={() => router.push(`/routine/${item.id}`)}
                   onDrag={drag}
                   isActive={isActive}
                   isFirst={index === 0}

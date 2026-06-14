@@ -1,13 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import type { AccessibilityActionEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
-import { Icon, IconButton, Text, useTheme } from 'react-native-paper';
+import { Icon, IconButton, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { formatTime } from '../utils/time';
 import type { Routine } from '../types/routine';
 
 interface RoutineCardProps {
   routine: Routine;
+  onPress?: () => void;
   onDrag?: () => void;
   isActive?: boolean;
   isFirst?: boolean;
@@ -18,6 +19,7 @@ interface RoutineCardProps {
 
 export function RoutineCard({
   routine,
+  onPress,
   onDrag,
   isActive = false,
   isFirst = false,
@@ -51,7 +53,10 @@ export function RoutineCard({
   }
 
   return (
-    <View
+    <TouchableRipple
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Edit ${routine.name}`}
       style={[
         styles.card,
         { backgroundColor: isActive ? colors.elevation.level3 : colors.surface },
@@ -80,7 +85,7 @@ export function RoutineCard({
         </View>
         <IconButton icon="play" mode="contained" accessibilityLabel={`Start ${routine.name}`} />
       </View>
-    </View>
+    </TouchableRipple>
   );
 }
 
