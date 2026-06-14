@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, Image, Pressable, StyleSheet, View } from 'react-native';
-import { Appbar, HelperText, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, HelperText, IconButton, Modal, Text, TextInput, useTheme } from 'react-native-paper';
 
 import { IconPicker } from '../../../../components/IconPicker';
 import { getTaskIcon } from '../../../../constants/taskIcons';
@@ -41,6 +41,10 @@ export default function TaskDetail() {
   }
 
   function handleBack() {
+    if (isPickerExpanded) {
+      setIsPickerExpanded(false);
+      return;
+    }
     if (isEditingName) {
       if (isNameDraftEmpty) {
         setIsEditingName(false);
@@ -130,7 +134,7 @@ export default function TaskDetail() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Choose task icon"
-            onPress={() => setIsPickerExpanded((current) => !current)}
+            onPress={() => setIsPickerExpanded(true)}
             style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
           >
             {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
@@ -151,11 +155,19 @@ export default function TaskDetail() {
             </View>
           </View>
 
-          {isPickerExpanded && (
-            <View style={styles.pickerContainer}>
-              <IconPicker selectedIconId={task.icon} onSelect={handleSelectIcon} />
-            </View>
-          )}
+          <Modal
+            visible={isPickerExpanded}
+            onDismiss={() => setIsPickerExpanded(false)}
+            dismissableBackButton={false}
+            style={styles.pickerModal}
+            contentContainerStyle={[styles.pickerSheet, { backgroundColor: paperTheme.colors.surface }]}
+          >
+            <View
+              style={[styles.pickerHandle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
+              importantForAccessibility="no-hide-descendants"
+            />
+            <IconPicker selectedIconId={task.icon} onSelect={handleSelectIcon} />
+          </Modal>
         </View>
       )}
     </View>
@@ -213,8 +225,22 @@ const styles = StyleSheet.create({
     minWidth: 120,
     textAlign: 'center',
   },
-  pickerContainer: {
-    flex: 1,
-    marginTop: 8,
+  pickerModal: {
+    margin: 0,
+    justifyContent: 'flex-end',
+  },
+  pickerSheet: {
+    height: '75%',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    overflow: 'hidden',
+    paddingTop: 8,
+  },
+  pickerHandle: {
+    width: 32,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginVertical: 8,
   },
 });

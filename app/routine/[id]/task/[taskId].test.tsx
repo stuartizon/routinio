@@ -256,7 +256,32 @@ describe('TaskDetail', () => {
       await fireEvent.press(screen.getByLabelText('Bed icon'));
 
       expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { icon: 'bed' });
-      expect(screen.queryByPlaceholderText('Search icons')).toBeNull();
+      expect(screen.getByTestId('modal').props.pointerEvents).toBe('none');
+    });
+
+    it('closes the icon picker instead of navigating back when the hardware back button is pressed while it is open', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Choose task icon'));
+      const handled = await pressHardwareBack();
+
+      expect(screen.getByTestId('modal').props.pointerEvents).toBe('none');
+      expect(back).not.toHaveBeenCalled();
+      expect(handled).toBe(true);
+    });
+
+    it('closes the icon picker instead of navigating back when the Appbar back button is pressed while it is open', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Choose task icon'));
+      await fireEvent.press(screen.getByLabelText('Back'));
+
+      expect(screen.getByTestId('modal').props.pointerEvents).toBe('none');
+      expect(back).not.toHaveBeenCalled();
     });
   });
 

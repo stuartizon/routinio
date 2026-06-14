@@ -49,11 +49,7 @@ export function IconPicker({ selectedIconId, onSelect }: IconPickerProps) {
         keyExtractor={(row, index) => `${row.map((icon) => icon.id).join('-') || 'empty'}-${index}`}
         initialNumToRender={TASK_ICON_CATEGORIES.length * 2}
         renderSectionHeader={({ section }) =>
-          section.title ? (
-            <Text variant="titleSmall" style={[styles.sectionHeader, { backgroundColor: colors.background }]}>
-              {section.title}
-            </Text>
-          ) : null
+          section.title ? <Text variant="titleSmall" style={styles.sectionHeader}>{section.title}</Text> : null
         }
         renderItem={({ item: row }) => (
           <View style={styles.row}>
@@ -66,7 +62,7 @@ export function IconPicker({ selectedIconId, onSelect }: IconPickerProps) {
                   accessibilityLabel={`${icon.label} icon`}
                   accessibilityState={{ selected }}
                   onPress={() => onSelect(icon.id)}
-                  style={[styles.cell, selected && { backgroundColor: colors.secondaryContainer }]}
+                  style={[styles.cell, selected && { backgroundColor: colors.primaryContainer }]}
                 >
                   <Image source={icon.source} style={styles.cellImage} />
                 </Pressable>
