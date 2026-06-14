@@ -1,5 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Appbar, FAB, PaperProvider, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +12,7 @@ import { theme } from './theme';
 function HomeScreen() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
-  const { routines, isLoading } = useRoutines();
+  const { routines, isLoading, moveRoutine } = useRoutines();
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
@@ -22,10 +24,27 @@ function HomeScreen() {
           <Text variant="bodyLarge">No routines yet</Text>
         </View>
       ) : (
-        <FlatList
+        <DraggableFlatList
           data={routines}
           keyExtractor={(routine) => routine.id}
-          renderItem={({ item }) => <RoutineCard routine={item} />}
+          renderItem={({ item, getIndex, drag, isActive }) => {
+            const index = getIndex();
+
+            return (
+              <ScaleDecorator>
+                <RoutineCard
+                  routine={item}
+                  onDrag={drag}
+                  isActive={isActive}
+                  isFirst={index === 0}
+                  isLast={index === routines.length - 1}
+                  onMoveUp={() => index !== undefined && moveRoutine(index, index - 1)}
+                  onMoveDown={() => index !== undefined && moveRoutine(index, index + 1)}
+                />
+              </ScaleDecorator>
+            );
+          }}
+          onDragEnd={({ from, to }) => moveRoutine(from, to)}
           contentContainerStyle={styles.list}
         />
       )}
@@ -41,10 +60,12 @@ function HomeScreen() {
 
 export default function App() {
   return (
-    <PaperProvider theme={theme}>
-      <HomeScreen />
-      <StatusBar style="auto" />
-    </PaperProvider>
+    <GestureHandlerRootView style={styles.container}>
+      <PaperProvider theme={theme}>
+        <HomeScreen />
+        <StatusBar style="auto" />
+      </PaperProvider>
+    </GestureHandlerRootView>
   );
 }
 

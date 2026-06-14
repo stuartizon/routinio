@@ -16,6 +16,8 @@ have a one-time download price in future.
 - Android only for now (Material Design)
 - [React Native Paper](https://callstack.github.io/react-native-paper/) — Material components
 - `@react-native-async-storage/async-storage` — on-device persistence
+- `react-native-draggable-flatlist` (with `react-native-reanimated` and
+  `react-native-gesture-handler`) — drag-to-reorder routines
 
 ## Commands
 
@@ -34,8 +36,9 @@ This project targets **Expo SDK 54** so it works with the Expo Go app from the P
 ## Status
 
 Home screen ("My Routines" list) is in place, showing persisted routines or
-an empty state. Routine creation/editing, reordering, and running a routine
-are not yet implemented.
+an empty state, with drag-to-reorder (and an accessible move up/down
+alternative for screen readers). Routine creation/editing and running a
+routine are not yet implemented.
 
 ## License
 

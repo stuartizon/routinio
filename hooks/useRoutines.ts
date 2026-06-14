@@ -7,6 +7,7 @@ import type { Routine } from '../types/routine';
 export interface UseRoutinesResult {
   routines: Routine[];
   isLoading: boolean;
+  moveRoutine: (fromIndex: number, toIndex: number) => void;
 }
 
 export function useRoutines(): UseRoutinesResult {
@@ -38,5 +39,19 @@ export function useRoutines(): UseRoutinesResult {
     };
   }, []);
 
-  return { routines, isLoading };
+  function moveRoutine(fromIndex: number, toIndex: number) {
+    if (fromIndex === toIndex) {
+      return;
+    }
+
+    setRoutines((current) => {
+      const next = [...current];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      saveRoutines(next);
+      return next;
+    });
+  }
+
+  return { routines, isLoading, moveRoutine };
 }

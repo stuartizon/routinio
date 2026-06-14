@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import App from './App';
 import { useRoutines } from './hooks/useRoutines';
@@ -30,7 +30,7 @@ describe('App', () => {
   });
 
   it('renders the "My Routines" header', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn() });
 
     await render(<App />);
 
@@ -41,6 +41,7 @@ describe('App', () => {
     mockUseRoutines.mockReturnValue({
       routines: [morningRoutine, eveningRoutine],
       isLoading: false,
+      moveRoutine: jest.fn(),
     });
 
     await render(<App />);
@@ -50,7 +51,7 @@ describe('App', () => {
   });
 
   it('shows an empty state when there are no routines', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn() });
 
     await render(<App />);
 
@@ -58,7 +59,7 @@ describe('App', () => {
   });
 
   it('does not show the empty state while routines are loading', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: true });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: true, moveRoutine: jest.fn() });
 
     await render(<App />);
 
@@ -66,10 +67,44 @@ describe('App', () => {
   });
 
   it('renders an add routine button', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn() });
 
     await render(<App />);
 
     expect(screen.getByLabelText('Add routine')).toBeOnTheScreen();
+  });
+
+  it('calls moveRoutine when a routine is moved down via the accessibility action', async () => {
+    const moveRoutine = jest.fn();
+    mockUseRoutines.mockReturnValue({
+      routines: [morningRoutine, eveningRoutine],
+      isLoading: false,
+      moveRoutine,
+    });
+
+    await render(<App />);
+
+    fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'moveDown' },
+    });
+
+    expect(moveRoutine).toHaveBeenCalledWith(0, 1);
+  });
+
+  it('calls moveRoutine when a routine is moved up via the accessibility action', async () => {
+    const moveRoutine = jest.fn();
+    mockUseRoutines.mockReturnValue({
+      routines: [morningRoutine, eveningRoutine],
+      isLoading: false,
+      moveRoutine,
+    });
+
+    await render(<App />);
+
+    fireEvent(screen.getByLabelText('Reorder Evening Routine'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'moveUp' },
+    });
+
+    expect(moveRoutine).toHaveBeenCalledWith(1, 0);
   });
 });

@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useRoutines } from './useRoutines';
 import { loadRoutines, saveRoutines } from '../storage/routines';
@@ -16,6 +16,30 @@ const sampleRoutine: Routine = {
   time: '07:00',
   recurrenceLabel: 'Every day',
   tasks: [{ id: 'wake', name: 'Wake up', durationMinutes: 5 }],
+};
+
+const routineA: Routine = {
+  id: 'a',
+  name: 'Routine A',
+  time: '07:00',
+  recurrenceLabel: 'Every day',
+  tasks: [{ id: 'a-task', name: 'Task A', durationMinutes: 5 }],
+};
+
+const routineB: Routine = {
+  id: 'b',
+  name: 'Routine B',
+  time: '12:00',
+  recurrenceLabel: 'Every day',
+  tasks: [{ id: 'b-task', name: 'Task B', durationMinutes: 5 }],
+};
+
+const routineC: Routine = {
+  id: 'c',
+  name: 'Routine C',
+  time: '21:00',
+  recurrenceLabel: 'Every day',
+  tasks: [{ id: 'c-task', name: 'Task C', durationMinutes: 5 }],
 };
 
 describe('useRoutines', () => {
@@ -72,6 +96,54 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       expect(result.current.routines).toEqual([]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('moveRoutine', () => {
+    it('reorders the routines and persists the new order', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB, routineC]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.moveRoutine(0, 2);
+      });
+
+      expect(result.current.routines).toEqual([routineB, routineC, routineA]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([routineB, routineC, routineA]),
+      );
+    });
+
+    it('moving a routine downward shifts the routines in between up by one', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB, routineC]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.moveRoutine(2, 0);
+      });
+
+      expect(result.current.routines).toEqual([routineC, routineA, routineB]);
+    });
+
+    it('does nothing when the source and destination indexes are the same', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB, routineC]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.moveRoutine(1, 1);
+      });
+
+      expect(result.current.routines).toEqual([routineA, routineB, routineC]);
       expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
   });

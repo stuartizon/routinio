@@ -12,8 +12,12 @@
     "expo-status-bar": "~3.0.9",
     "react": "19.1.0",
     "react-native": "0.81.5",
+    "react-native-draggable-flatlist": "^4.0.3",
+    "react-native-gesture-handler": "~2.28.0",
     "react-native-paper": "^5.15.3",
-    "react-native-safe-area-context": "~5.6.0"
+    "react-native-reanimated": "~4.1.1",
+    "react-native-safe-area-context": "~5.6.0",
+    "react-native-worklets": "0.5.1"
   },
   "devDependencies": {
     "@emnapi/core": "^1.11.1",
@@ -43,7 +47,7 @@
       "./jest.setup.js"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo[^/]*|@expo[^/]*|@expo-google-fonts/.*|react-native-paper)/)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo[^/]*|@expo[^/]*|@expo-google-fonts/.*|react-native-paper|react-native-reanimated|react-native-worklets|react-native-gesture-handler|react-native-draggable-flatlist)/)"
     ]
   }
 }

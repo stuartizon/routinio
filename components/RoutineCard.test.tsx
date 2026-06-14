@@ -1,4 +1,6 @@
-import { render, screen } from '@testing-library/react-native';
+import type { ComponentProps } from 'react';
+
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { RoutineCard } from './RoutineCard';
@@ -23,10 +25,10 @@ const oneTaskRoutine: Routine = {
   tasks: [{ id: 'read', name: 'Read', durationMinutes: 20 }],
 };
 
-function renderWithPaper(routine: Routine) {
+function renderWithPaper(routine: Routine, props: Partial<ComponentProps<typeof RoutineCard>> = {}) {
   return render(
     <PaperProvider>
-      <RoutineCard routine={routine} />
+      <RoutineCard routine={routine} {...props} />
     </PaperProvider>,
   );
 }
@@ -66,5 +68,79 @@ describe('RoutineCard', () => {
     await renderWithPaper(morningRoutine);
 
     expect(screen.getByLabelText('Start Morning Routine')).toBeOnTheScreen();
+  });
+
+  describe('reordering', () => {
+    it('calls onDrag when the grab handle is long-pressed', async () => {
+      const onDrag = jest.fn();
+      await renderWithPaper(morningRoutine, { onDrag });
+
+      fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'longPress');
+
+      expect(onDrag).toHaveBeenCalled();
+    });
+
+    it('exposes Move up and Move down accessibility actions', async () => {
+      await renderWithPaper(morningRoutine, { onMoveUp: jest.fn(), onMoveDown: jest.fn() });
+
+      const handle = screen.getByLabelText('Reorder Morning Routine');
+
+      expect(handle.props.accessibilityActions).toEqual(
+        expect.arrayContaining([
+          { name: 'moveUp', label: 'Move up' },
+          { name: 'moveDown', label: 'Move down' },
+        ]),
+      );
+    });
+
+    it('calls onMoveUp when the Move up accessibility action is triggered', async () => {
+      const onMoveUp = jest.fn();
+      await renderWithPaper(morningRoutine, {
+        onDrag: jest.fn(),
+        onMoveUp,
+        onMoveDown: jest.fn(),
+      });
+
+      fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'moveUp' },
+      });
+
+      expect(onMoveUp).toHaveBeenCalled();
+    });
+
+    it('calls onMoveDown when the Move down accessibility action is triggered', async () => {
+      const onMoveDown = jest.fn();
+      await renderWithPaper(morningRoutine, {
+        onDrag: jest.fn(),
+        onMoveUp: jest.fn(),
+        onMoveDown,
+      });
+
+      fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'moveDown' },
+      });
+
+      expect(onMoveDown).toHaveBeenCalled();
+    });
+
+    it('omits the Move up action for the first routine', async () => {
+      await renderWithPaper(morningRoutine, { isFirst: true, onMoveDown: jest.fn() });
+
+      const handle = screen.getByLabelText('Reorder Morning Routine');
+
+      expect(handle.props.accessibilityActions ?? []).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ name: 'moveUp' })]),
+      );
+    });
+
+    it('omits the Move down action for the last routine', async () => {
+      await renderWithPaper(morningRoutine, { isLast: true, onMoveUp: jest.fn() });
+
+      const handle = screen.getByLabelText('Reorder Morning Routine');
+
+      expect(handle.props.accessibilityActions ?? []).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ name: 'moveDown' })]),
+      );
+    });
   });
 });

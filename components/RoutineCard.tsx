@@ -1,3 +1,4 @@
+import type { AccessibilityActionEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { Icon, IconButton, Text, useTheme } from 'react-native-paper';
 
@@ -6,20 +7,58 @@ import type { Routine } from '../types/routine';
 
 interface RoutineCardProps {
   routine: Routine;
+  onDrag?: () => void;
+  isActive?: boolean;
+  isFirst?: boolean;
+  isLast?: boolean;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
 }
 
-export function RoutineCard({ routine }: RoutineCardProps) {
+export function RoutineCard({
+  routine,
+  onDrag,
+  isActive = false,
+  isFirst = false,
+  isLast = false,
+  onMoveUp,
+  onMoveDown,
+}: RoutineCardProps) {
   const { colors } = useTheme();
   const totalMinutes = routine.tasks.reduce((total, task) => total + task.durationMinutes, 0);
   const taskLabel = routine.tasks.length === 1 ? 'task' : 'tasks';
 
+  const accessibilityActions = [
+    ...(!isFirst ? [{ name: 'moveUp', label: 'Move up' }] : []),
+    ...(!isLast ? [{ name: 'moveDown', label: 'Move down' }] : []),
+  ];
+
+  function handleAccessibilityAction(event: AccessibilityActionEvent) {
+    switch (event.nativeEvent.actionName) {
+      case 'moveUp':
+        onMoveUp?.();
+        break;
+      case 'moveDown':
+        onMoveDown?.();
+        break;
+    }
+  }
+
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface }]}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: isActive ? colors.elevation.level3 : colors.surface },
+      ]}
+    >
       <View style={styles.row}>
         <IconButton
           icon="drag-horizontal-variant"
           iconColor={colors.outline}
           accessibilityLabel={`Reorder ${routine.name}`}
+          accessibilityActions={accessibilityActions}
+          onAccessibilityAction={handleAccessibilityAction}
+          onLongPress={onDrag}
         />
         <View style={styles.info}>
           <Text variant="titleMedium">{routine.name}</Text>
