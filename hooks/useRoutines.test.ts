@@ -326,4 +326,59 @@ describe('useRoutines', () => {
       );
     });
   });
+
+  describe('addTask', () => {
+    it('appends a new task with default values to the matching routine and persists it', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      let newTask: Task | undefined;
+      await act(async () => {
+        newTask = result.current.addTask('multi');
+      });
+
+      expect(newTask).toMatchObject({ name: 'New task', durationMinutes: 5, icon: '' });
+      expect(newTask?.id).toBeTruthy();
+      expect(result.current.routines[0].tasks).toEqual([...routineWithTasks.tasks, newTask]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([
+          { ...routineWithTasks, tasks: [...routineWithTasks.tasks, newTask] },
+        ]),
+      );
+    });
+
+    it('does not affect other routines', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.addTask('multi');
+      });
+
+      expect(result.current.routines[0]).toEqual(routineA);
+    });
+
+    it('assigns each new task a unique id', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      let first: Task | undefined;
+      let second: Task | undefined;
+      await act(async () => {
+        first = result.current.addTask('multi');
+        second = result.current.addTask('multi');
+      });
+
+      expect(first?.id).not.toEqual(second?.id);
+    });
+  });
 });

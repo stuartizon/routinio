@@ -2,7 +2,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import { Appbar, Divider, HelperText, Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, Divider, FAB, HelperText, Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TaskRow } from '../../components/TaskRow';
 import { formatDuration, formatTime } from '../../utils/time';
@@ -10,9 +11,10 @@ import { useRoutinesContext } from '../../contexts/RoutinesContext';
 
 export default function RoutineDetail() {
   const paperTheme = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines, moveTask, renameRoutine } = useRoutinesContext();
+  const { routines, moveTask, renameRoutine, addTask } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
 
   const [isEditingName, setIsEditingName] = useState(false);
@@ -56,6 +58,14 @@ export default function RoutineDetail() {
     });
     return () => subscription.remove();
   });
+
+  function handleAddTask() {
+    if (!routine) {
+      return;
+    }
+    const newTask = addTask(routine.id);
+    router.push(`/routine/${routine.id}/task/${newTask.id}?focusName=1`);
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
@@ -138,6 +148,12 @@ export default function RoutineDetail() {
             onDragEnd={({ from, to }) => moveTask(routine.id, from, to)}
             animationConfig={{ stiffness: 400 }}
           />
+          <FAB
+            icon="plus"
+            accessibilityLabel="Add task"
+            style={[styles.fab, { bottom: 16 + insets.bottom }]}
+            onPress={handleAddTask}
+          />
         </View>
       )}
     </View>
@@ -194,5 +210,9 @@ const styles = StyleSheet.create({
   },
   taskList: {
     borderRadius: 28,
+  },
+  fab: {
+    position: 'absolute',
+    right: 24,
   },
 });

@@ -38,6 +38,20 @@ const morningRoutine: Routine = {
   ],
 };
 
+function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> = {}) {
+  mockUseRoutines.mockReturnValue({
+    routines: [morningRoutine],
+    isLoading: false,
+    moveRoutine: jest.fn(),
+    moveTask: jest.fn(),
+    renameRoutine: jest.fn(),
+    updateTask: jest.fn(),
+    addTask: jest.fn(),
+    loadSampleData: jest.fn(),
+    ...overrides,
+  });
+}
+
 function renderScreen() {
   return render(
     <PaperProvider>
@@ -51,13 +65,7 @@ describe('RoutineDetail', () => {
     jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() });
     mockUseLocalSearchParams.mockReturnValue({ id: 'morning' });
     mockUseRouter.mockReturnValue({ back: jest.fn(), push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-    mockUseRoutines.mockReturnValue({
-      routines: [morningRoutine],
-      isLoading: false,
-      moveRoutine: jest.fn(),
-      moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
-    });
+    mockRoutines();
   });
 
   afterEach(() => {
@@ -97,6 +105,28 @@ describe('RoutineDetail', () => {
     expect(screen.getByText('10 min')).toBeOnTheScreen();
   });
 
+  describe('adding a task', () => {
+    it('has an accessible add task control', async () => {
+      await renderScreen();
+
+      expect(screen.getByLabelText('Add task')).toBeOnTheScreen();
+    });
+
+    it('creates a new task and navigates to its detail screen with the name focused', async () => {
+      const push = jest.fn();
+      const newTask = { id: 'new-task', name: 'New task', durationMinutes: 5, icon: '' };
+      const addTask = jest.fn().mockReturnValue(newTask);
+      mockUseRouter.mockReturnValue({ back: jest.fn(), push } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addTask });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Add task'));
+
+      expect(addTask).toHaveBeenCalledWith('morning');
+      expect(push).toHaveBeenCalledWith('/routine/morning/task/new-task?focusName=1');
+    });
+  });
+
   describe('editing a task', () => {
     it('navigates to the task detail screen when pressed', async () => {
       const push = jest.fn();
@@ -133,13 +163,7 @@ describe('RoutineDetail', () => {
 
     it('calls moveTask when a task is moved down via the accessibility action', async () => {
       const moveTask = jest.fn();
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask,
-        renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
-      });
+      mockRoutines({ moveTask });
       await renderScreen();
 
       fireEvent(screen.getByLabelText('Reorder Wake up'), 'accessibilityAction', {
@@ -151,13 +175,7 @@ describe('RoutineDetail', () => {
 
     it('calls moveTask when a task is moved up via the accessibility action', async () => {
       const moveTask = jest.fn();
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask,
-        renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
-      });
+      mockRoutines({ moveTask });
       await renderScreen();
 
       fireEvent(screen.getByLabelText('Reorder Stretch'), 'accessibilityAction', {
@@ -179,7 +197,7 @@ describe('RoutineDetail', () => {
   });
 
   it('does not crash if the routine is not found', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
+    mockRoutines({ routines: [] });
 
     await renderScreen();
 
@@ -203,14 +221,7 @@ describe('RoutineDetail', () => {
 
     it('saves the new name when editing is submitted', async () => {
       const renameRoutine = jest.fn();
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask: jest.fn(),
-        renameRoutine,
-        loadSampleData: jest.fn(), updateTask: jest.fn(),
-      });
+      mockRoutines({ renameRoutine });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit routine name'));
@@ -225,14 +236,7 @@ describe('RoutineDetail', () => {
 
     it('saves the new name when the field loses focus', async () => {
       const renameRoutine = jest.fn();
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask: jest.fn(),
-        renameRoutine,
-        loadSampleData: jest.fn(), updateTask: jest.fn(),
-      });
+      mockRoutines({ renameRoutine });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit routine name'));
@@ -246,14 +250,7 @@ describe('RoutineDetail', () => {
 
     it('shows a validation error and does not save when the name is cleared', async () => {
       const renameRoutine = jest.fn();
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask: jest.fn(),
-        renameRoutine,
-        loadSampleData: jest.fn(), updateTask: jest.fn(),
-      });
+      mockRoutines({ renameRoutine });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit routine name'));
@@ -271,14 +268,7 @@ describe('RoutineDetail', () => {
       const back = jest.fn();
       const renameRoutine = jest.fn();
       mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask: jest.fn(),
-        renameRoutine,
-        loadSampleData: jest.fn(), updateTask: jest.fn(),
-      });
+      mockRoutines({ renameRoutine });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit routine name'));
@@ -295,14 +285,7 @@ describe('RoutineDetail', () => {
       const back = jest.fn();
       const renameRoutine = jest.fn();
       mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask: jest.fn(),
-        renameRoutine,
-        loadSampleData: jest.fn(), updateTask: jest.fn(),
-      });
+      mockRoutines({ renameRoutine });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit routine name'));
@@ -319,14 +302,7 @@ describe('RoutineDetail', () => {
       const back = jest.fn();
       const renameRoutine = jest.fn();
       mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask: jest.fn(),
-        renameRoutine,
-        loadSampleData: jest.fn(), updateTask: jest.fn(),
-      });
+      mockRoutines({ renameRoutine });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit routine name'));
@@ -344,14 +320,7 @@ describe('RoutineDetail', () => {
       const back = jest.fn();
       const renameRoutine = jest.fn();
       mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask: jest.fn(),
-        renameRoutine,
-        loadSampleData: jest.fn(), updateTask: jest.fn(),
-      });
+      mockRoutines({ renameRoutine });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit routine name'));

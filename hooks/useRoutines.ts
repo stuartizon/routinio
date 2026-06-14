@@ -4,6 +4,13 @@ import { loadRoutines, saveRoutines } from '../storage/routines';
 import { sampleRoutines } from '../storage/sampleRoutines';
 import type { Routine, Task } from '../types/routine';
 
+const NEW_TASK_NAME = 'New task';
+const NEW_TASK_DURATION_MINUTES = 5;
+
+function createTaskId(): string {
+  return `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export interface UseRoutinesResult {
   routines: Routine[];
   isLoading: boolean;
@@ -15,6 +22,7 @@ export interface UseRoutinesResult {
     taskId: string,
     updates: Partial<Pick<Task, 'name' | 'durationMinutes' | 'icon'>>,
   ) => void;
+  addTask: (routineId: string) => Task;
   loadSampleData: () => void;
 }
 
@@ -110,10 +118,29 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
+  function addTask(routineId: string): Task {
+    const newTask: Task = {
+      id: createTaskId(),
+      name: NEW_TASK_NAME,
+      durationMinutes: NEW_TASK_DURATION_MINUTES,
+      icon: '',
+    };
+
+    setRoutines((current) => {
+      const next = current.map((routine) =>
+        routine.id === routineId ? { ...routine, tasks: [...routine.tasks, newTask] } : routine,
+      );
+      saveRoutines(next);
+      return next;
+    });
+
+    return newTask;
+  }
+
   function loadSampleData() {
     setRoutines(sampleRoutines);
     saveRoutines(sampleRoutines);
   }
 
-  return { routines, isLoading, moveRoutine, moveTask, renameRoutine, updateTask, loadSampleData };
+  return { routines, isLoading, moveRoutine, moveTask, renameRoutine, updateTask, addTask, loadSampleData };
 }

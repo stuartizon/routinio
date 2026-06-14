@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Image, Pressable, StyleSheet, View } from 'react-native';
 import { Appbar, HelperText, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,7 +16,7 @@ export default function TaskDetail() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { id, taskId } = useLocalSearchParams<{ id: string; taskId: string }>();
+  const { id, taskId, focusName } = useLocalSearchParams<{ id: string; taskId: string; focusName?: string }>();
   const { routines, updateTask } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
   const task = routine?.tasks.find((candidate) => candidate.id === taskId);
@@ -64,6 +64,16 @@ export default function TaskDetail() {
     });
     return () => subscription.remove();
   });
+
+  const hasAutoFocusedName = useRef(false);
+
+  useEffect(() => {
+    if (focusName && task && !hasAutoFocusedName.current) {
+      hasAutoFocusedName.current = true;
+      setNameDraft(task.name);
+      setIsEditingName(true);
+    }
+  }, [focusName, task]);
 
   function decreaseDuration() {
     if (!routine || !task) {

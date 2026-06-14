@@ -30,6 +30,20 @@ const eveningRoutine: Routine = {
   tasks: [{ id: 'read', name: 'Read', durationMinutes: 20, icon: 'book' }],
 };
 
+function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> = {}) {
+  mockUseRoutines.mockReturnValue({
+    routines: [],
+    isLoading: false,
+    moveRoutine: jest.fn(),
+    moveTask: jest.fn(),
+    renameRoutine: jest.fn(),
+    updateTask: jest.fn(),
+    addTask: jest.fn(),
+    loadSampleData: jest.fn(),
+    ...overrides,
+  });
+}
+
 describe('Home', () => {
   beforeEach(() => {
     mockUseRouter.mockReturnValue({ push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
@@ -40,7 +54,7 @@ describe('Home', () => {
   });
 
   it('renders the "My Routines" header', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
+    mockRoutines();
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -48,13 +62,7 @@ describe('Home', () => {
   });
 
   it('renders a card for each routine', async () => {
-    mockUseRoutines.mockReturnValue({
-      routines: [morningRoutine, eveningRoutine],
-      isLoading: false,
-      moveRoutine: jest.fn(),
-      moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
-    });
+    mockRoutines({ routines: [morningRoutine, eveningRoutine] });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -63,7 +71,7 @@ describe('Home', () => {
   });
 
   it('shows an empty state when there are no routines', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
+    mockRoutines();
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -71,7 +79,7 @@ describe('Home', () => {
   });
 
   it('does not show the empty state while routines are loading', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: true, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
+    mockRoutines({ isLoading: true });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -79,7 +87,7 @@ describe('Home', () => {
   });
 
   it('renders an add routine button', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
+    mockRoutines();
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -88,15 +96,7 @@ describe('Home', () => {
 
   it('loads sample data when the dev-only button is pressed', async () => {
     const loadSampleData = jest.fn();
-    mockUseRoutines.mockReturnValue({
-      routines: [],
-      isLoading: false,
-      moveRoutine: jest.fn(),
-      moveTask: jest.fn(),
-      renameRoutine: jest.fn(),
-      updateTask: jest.fn(),
-      loadSampleData,
-    });
+    mockRoutines({ loadSampleData });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -107,13 +107,7 @@ describe('Home', () => {
 
   it('calls moveRoutine when a routine is moved down via the accessibility action', async () => {
     const moveRoutine = jest.fn();
-    mockUseRoutines.mockReturnValue({
-      routines: [morningRoutine, eveningRoutine],
-      isLoading: false,
-      moveRoutine,
-      moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
-    });
+    mockRoutines({ routines: [morningRoutine, eveningRoutine], moveRoutine });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -127,13 +121,7 @@ describe('Home', () => {
   it('navigates to the routine detail screen when a routine card is tapped', async () => {
     const push = jest.fn();
     mockUseRouter.mockReturnValue({ push } as unknown as ReturnType<typeof useRouter>);
-    mockUseRoutines.mockReturnValue({
-      routines: [morningRoutine, eveningRoutine],
-      isLoading: false,
-      moveRoutine: jest.fn(),
-      moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
-    });
+    mockRoutines({ routines: [morningRoutine, eveningRoutine] });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -145,7 +133,7 @@ describe('Home', () => {
   it('navigates to the about screen when the about action is pressed', async () => {
     const push = jest.fn();
     mockUseRouter.mockReturnValue({ push } as unknown as ReturnType<typeof useRouter>);
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
+    mockRoutines();
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
@@ -156,13 +144,7 @@ describe('Home', () => {
 
   it('calls moveRoutine when a routine is moved up via the accessibility action', async () => {
     const moveRoutine = jest.fn();
-    mockUseRoutines.mockReturnValue({
-      routines: [morningRoutine, eveningRoutine],
-      isLoading: false,
-      moveRoutine,
-      moveTask: jest.fn(),
-      renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn(),
-    });
+    mockRoutines({ routines: [morningRoutine, eveningRoutine], moveRoutine });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 

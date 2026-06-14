@@ -47,6 +47,7 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
     moveTask: jest.fn(),
     renameRoutine: jest.fn(),
     updateTask: jest.fn(),
+    addTask: jest.fn(),
     loadSampleData: jest.fn(),
     ...overrides,
   });
@@ -106,6 +107,22 @@ describe('TaskDetail', () => {
     await renderScreen();
 
     expect(screen.getByLabelText('Back')).toBeOnTheScreen();
+  });
+
+  describe('newly created tasks', () => {
+    it('auto-focuses the name field when navigated to with focusName', async () => {
+      mockUseLocalSearchParams.mockReturnValue({ id: 'morning', taskId: 'wake', focusName: '1' });
+
+      await renderScreen();
+
+      await waitFor(() => expect(screen.getByDisplayValue('Wake up')).toBeOnTheScreen());
+    });
+
+    it('does not auto-focus the name field without the focusName param', async () => {
+      await renderScreen();
+
+      expect(screen.queryByLabelText('Task name')).toBeNull();
+    });
   });
 
   describe('editing the task name', () => {
