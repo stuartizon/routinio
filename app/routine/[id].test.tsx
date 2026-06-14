@@ -56,7 +56,7 @@ describe('RoutineDetail', () => {
       isLoading: false,
       moveRoutine: jest.fn(),
       moveTask: jest.fn(),
-      renameRoutine: jest.fn(),
+      renameRoutine: jest.fn(), loadSampleData: jest.fn(),
     });
   });
 
@@ -126,7 +126,7 @@ describe('RoutineDetail', () => {
         isLoading: false,
         moveRoutine: jest.fn(),
         moveTask,
-        renameRoutine: jest.fn(),
+        renameRoutine: jest.fn(), loadSampleData: jest.fn(),
       });
       await renderScreen();
 
@@ -144,7 +144,7 @@ describe('RoutineDetail', () => {
         isLoading: false,
         moveRoutine: jest.fn(),
         moveTask,
-        renameRoutine: jest.fn(),
+        renameRoutine: jest.fn(), loadSampleData: jest.fn(),
       });
       await renderScreen();
 
@@ -167,7 +167,7 @@ describe('RoutineDetail', () => {
   });
 
   it('does not crash if the routine is not found', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn() });
 
     await renderScreen();
 
@@ -197,6 +197,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
+        loadSampleData: jest.fn(),
       });
       await renderScreen();
 
@@ -218,6 +219,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
+        loadSampleData: jest.fn(),
       });
       await renderScreen();
 
@@ -238,6 +240,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
+        loadSampleData: jest.fn(),
       });
       await renderScreen();
 
@@ -262,6 +265,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
+        loadSampleData: jest.fn(),
       });
       await renderScreen();
 
@@ -285,6 +289,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
+        loadSampleData: jest.fn(),
       });
       await renderScreen();
 
@@ -308,6 +313,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
+        loadSampleData: jest.fn(),
       });
       await renderScreen();
 
@@ -332,6 +338,7 @@ describe('RoutineDetail', () => {
         moveRoutine: jest.fn(),
         moveTask: jest.fn(),
         renameRoutine,
+        loadSampleData: jest.fn(),
       });
       await renderScreen();
 

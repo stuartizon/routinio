@@ -37,6 +37,18 @@ describe('TaskRow', () => {
     expect(screen.getByLabelText('Reorder Wake up')).toBeOnTheScreen();
   });
 
+  it('renders the task emoji when provided', async () => {
+    await renderWithPaper({ ...wakeUpTask, emoji: '🪥' });
+
+    expect(screen.getByText('🪥')).toBeOnTheScreen();
+  });
+
+  it('renders without an emoji when none is provided', async () => {
+    await renderWithPaper(wakeUpTask);
+
+    expect(screen.getByText('Wake up')).toBeOnTheScreen();
+  });
+
   describe('reordering', () => {
     it('calls onDrag as soon as the grab handle is pressed', async () => {
       const onDrag = jest.fn();

@@ -79,36 +79,31 @@ describe('useRoutines', () => {
     expect(result.current.routines).toEqual([]);
   });
 
-  describe('first launch (storage never initialized)', () => {
-    const devFlag = globalThis as unknown as { __DEV__: boolean };
-    const originalDev = devFlag.__DEV__;
+  it('starts empty when storage was never initialized, without persisting anything', async () => {
+    mockLoadRoutines.mockResolvedValue(null);
 
-    afterEach(() => {
-      devFlag.__DEV__ = originalDev;
-    });
+    const { result } = await renderHook(() => useRoutines());
 
-    it('seeds and persists sample routines in development', async () => {
-      devFlag.__DEV__ = true;
-      mockLoadRoutines.mockResolvedValue(null);
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.routines).toEqual([]);
+    expect(mockSaveRoutines).not.toHaveBeenCalled();
+  });
+
+  describe('loadSampleData', () => {
+    it('replaces the routines with the sample data and persists it', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
 
       const { result } = await renderHook(() => useRoutines());
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.loadSampleData();
+      });
 
       expect(result.current.routines).toEqual(sampleRoutines);
       expect(mockSaveRoutines).toHaveBeenCalledWith(sampleRoutines);
-    });
-
-    it('starts empty in production, without persisting anything', async () => {
-      devFlag.__DEV__ = false;
-      mockLoadRoutines.mockResolvedValue(null);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      expect(result.current.routines).toEqual([]);
-      expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
   });
 

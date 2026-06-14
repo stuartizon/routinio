@@ -10,6 +10,7 @@ export interface UseRoutinesResult {
   moveRoutine: (fromIndex: number, toIndex: number) => void;
   moveTask: (routineId: string, fromIndex: number, toIndex: number) => void;
   renameRoutine: (id: string, name: string) => void;
+  loadSampleData: () => void;
 }
 
 export function useRoutines(): UseRoutinesResult {
@@ -21,17 +22,9 @@ export function useRoutines(): UseRoutinesResult {
 
     (async () => {
       const loaded = await loadRoutines();
-      let result = loaded;
-
-      if (result === null) {
-        result = __DEV__ ? sampleRoutines : [];
-        if (__DEV__) {
-          await saveRoutines(result);
-        }
-      }
 
       if (isMounted) {
-        setRoutines(result);
+        setRoutines(loaded ?? []);
         setIsLoading(false);
       }
     })();
@@ -91,5 +84,10 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
-  return { routines, isLoading, moveRoutine, moveTask, renameRoutine };
+  function loadSampleData() {
+    setRoutines(sampleRoutines);
+    saveRoutines(sampleRoutines);
+  }
+
+  return { routines, isLoading, moveRoutine, moveTask, renameRoutine, loadSampleData };
 }

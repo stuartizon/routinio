@@ -11,12 +11,15 @@ export default function Home() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { routines, isLoading, moveRoutine } = useRoutinesContext();
+  const { routines, isLoading, moveRoutine, loadSampleData } = useRoutinesContext();
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
         <Appbar.Content title="My Routines" />
+        {__DEV__ && (
+          <Appbar.Action icon="database-import" accessibilityLabel="Load sample data" onPress={loadSampleData} />
+        )}
       </Appbar.Header>
       {!isLoading && routines.length === 0 ? (
         <View style={styles.emptyState}>

@@ -59,6 +59,9 @@ export function TaskRow({
           onAccessibilityAction={handleAccessibilityAction}
           onPressIn={handleDragStart}
         />
+        <Text variant="titleLarge" style={styles.emoji} accessible={false}>
+          {task.emoji ?? ''}
+        </Text>
         <View style={styles.info}>
           <Text variant="titleMedium">{task.name}</Text>
           <Text variant="bodySmall" style={styles.detail}>
@@ -77,6 +80,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 4,
     paddingRight: 16,
+  },
+  emoji: {
+    width: 32,
+    textAlign: 'center',
+    marginLeft: -8,
+    marginRight: 8,
   },
   info: {
     flex: 1,
