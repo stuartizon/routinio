@@ -64,4 +64,12 @@ describe('App', () => {
 
     expect(screen.queryByText('No routines yet')).not.toBeOnTheScreen();
   });
+
+  it('renders an add routine button', async () => {
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false });
+
+    await render(<App />);
+
+    expect(screen.getByLabelText('Add routine')).toBeOnTheScreen();
+  });
 });

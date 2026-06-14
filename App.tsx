@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { Appbar, PaperProvider, Text, useTheme } from 'react-native-paper';
+import { Appbar, FAB, PaperProvider, Text, useTheme } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RoutineCard } from './components/RoutineCard';
 import { useRoutines } from './hooks/useRoutines';
@@ -8,6 +9,7 @@ import { theme } from './theme';
 
 function HomeScreen() {
   const paperTheme = useTheme();
+  const insets = useSafeAreaInsets();
   const { routines, isLoading } = useRoutines();
 
   return (
@@ -27,6 +29,12 @@ function HomeScreen() {
           contentContainerStyle={styles.list}
         />
       )}
+      <FAB
+        icon="plus"
+        accessibilityLabel="Add routine"
+        style={[styles.fab, { bottom: 16 + insets.bottom }]}
+        onPress={() => {}}
+      />
     </View>
   );
 }
@@ -52,5 +60,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
+  },
+  fab: {
+    position: 'absolute',
+    right: 24,
   },
 });
