@@ -5,6 +5,10 @@ export const theme: MD3Theme = {
   ...MD3LightTheme,
   colors: {
     ...MD3LightTheme.colors,
+    primary: '#007FD6',
+    onPrimary: '#FFFFFF',
+    primaryContainer: '#9ECAFF',
+    onPrimaryContainer: '#001D36',
     background: '#ECECF0',
     surface: '#FFFFFF',
     surfaceVariant: '#E0E0E0',
