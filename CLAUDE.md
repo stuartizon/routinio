@@ -168,5 +168,8 @@ management.
   larger font sizes.
 - No new dependencies added unless necessary, and noted in the PR/commit
   description if so.
+- If `package.json`/`package-lock.json` changed, `npm ci` succeeds locally
+  (matches the clean-install CI uses — `npm install` alone can mask
+  peer-dependency conflicts that `npm ci` treats as errors).
 - Considered whether README.md needs updating (stack, commands, status, or
   product description) and updated it if so.
