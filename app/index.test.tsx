@@ -19,7 +19,7 @@ const morningRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'wake', name: 'Wake up', durationMinutes: 5 }],
+  tasks: [{ id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' }],
 };
 
 const eveningRoutine: Routine = {
@@ -27,7 +27,7 @@ const eveningRoutine: Routine = {
   name: 'Evening Routine',
   time: '21:30',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'read', name: 'Read', durationMinutes: 20 }],
+  tasks: [{ id: 'read', name: 'Read', durationMinutes: 20, icon: 'book' }],
 };
 
 describe('Home', () => {
@@ -140,6 +140,18 @@ describe('Home', () => {
     fireEvent.press(screen.getByLabelText('Edit Morning Routine'));
 
     expect(push).toHaveBeenCalledWith('/routine/morning');
+  });
+
+  it('navigates to the about screen when the about action is pressed', async () => {
+    const push = jest.fn();
+    mockUseRouter.mockReturnValue({ push } as unknown as ReturnType<typeof useRouter>);
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), moveTask: jest.fn(), renameRoutine: jest.fn(), loadSampleData: jest.fn(), updateTask: jest.fn() });
+
+    await render(<PaperProvider><Home /></PaperProvider>);
+
+    fireEvent.press(screen.getByLabelText('About'));
+
+    expect(push).toHaveBeenCalledWith('/about');
   });
 
   it('calls moveRoutine when a routine is moved up via the accessibility action', async () => {

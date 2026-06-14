@@ -1,0 +1,57 @@
+import { useRouter } from 'expo-router';
+import { Linking, StyleSheet, View } from 'react-native';
+import { Appbar, Text, useTheme } from 'react-native-paper';
+
+const TWEMOJI_LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/';
+
+export default function About() {
+  const paperTheme = useTheme();
+  const router = useRouter();
+
+  return (
+    <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
+      <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
+        <Appbar.BackAction onPress={() => router.back()} />
+        <Appbar.Content title="About" />
+      </Appbar.Header>
+      <View style={styles.content}>
+        <Text variant="headlineMedium">Routinio</Text>
+        <Text variant="bodyMedium" style={styles.version}>
+          Version 1.0.0
+        </Text>
+        <Text variant="titleMedium" style={styles.creditsHeading}>
+          Credits
+        </Text>
+        <Text variant="bodyMedium">
+          Task icons by Twemoji, licensed under{' '}
+          <Text
+            variant="bodyMedium"
+            style={{ color: paperTheme.colors.primary }}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(TWEMOJI_LICENSE_URL)}
+          >
+            CC BY 4.0
+          </Text>
+          .
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  version: {
+    marginTop: 4,
+  },
+  creditsHeading: {
+    marginTop: 24,
+    marginBottom: 8,
+  },
+});

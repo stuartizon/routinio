@@ -9,8 +9,8 @@ const sampleRoutine: Routine = {
   time: '07:00',
   recurrenceLabel: 'Every day',
   tasks: [
-    { id: 'wake', name: 'Wake up', durationMinutes: 5 },
-    { id: 'stretch', name: 'Stretch', durationMinutes: 10 },
+    { id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' },
+    { id: 'stretch', name: 'Stretch', durationMinutes: 10, icon: 'stretch' },
   ],
 };
 

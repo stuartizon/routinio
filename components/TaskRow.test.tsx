@@ -9,7 +9,7 @@ import type { Task } from '../types/routine';
 
 const mockImpactAsync = Haptics.impactAsync as jest.Mock;
 
-const wakeUpTask: Task = { id: 'wake', name: 'Wake up', durationMinutes: 5 };
+const wakeUpTask: Task = { id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' };
 
 function renderWithPaper(task: Task, props: Partial<ComponentProps<typeof TaskRow>> = {}) {
   return render(
@@ -37,16 +37,16 @@ describe('TaskRow', () => {
     expect(screen.getByLabelText('Reorder Wake up')).toBeOnTheScreen();
   });
 
-  it('renders the task emoji when provided', async () => {
-    await renderWithPaper({ ...wakeUpTask, emoji: '🪥' });
-
-    expect(screen.getByText('🪥')).toBeOnTheScreen();
-  });
-
-  it('renders without an emoji when none is provided', async () => {
+  it('renders the task icon', async () => {
     await renderWithPaper(wakeUpTask);
 
-    expect(screen.getByText('Wake up')).toBeOnTheScreen();
+    expect(screen.getByTestId('task-icon')).toBeOnTheScreen();
+  });
+
+  it('renders nothing when the icon id is not recognized', async () => {
+    await renderWithPaper({ ...wakeUpTask, icon: 'not-a-real-icon' });
+
+    expect(screen.queryByTestId('task-icon')).toBeNull();
   });
 
   describe('reordering', () => {

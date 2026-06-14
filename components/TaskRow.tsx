@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import type { AccessibilityActionEvent } from 'react-native';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { Divider, IconButton, Text, useTheme } from 'react-native-paper';
 
+import { getTaskIcon } from '../constants/taskIcons';
 import type { Task } from '../types/routine';
 import { formatDuration } from '../utils/time';
 
@@ -28,6 +29,7 @@ export function TaskRow({
   onMoveDown,
 }: TaskRowProps) {
   const { colors } = useTheme();
+  const icon = getTaskIcon(task.icon);
 
   const accessibilityActions = [
     ...(!isFirst ? [{ name: 'moveUp', label: 'Move up' }] : []),
@@ -62,9 +64,9 @@ export function TaskRow({
           onAccessibilityAction={handleAccessibilityAction}
           onPressIn={handleDragStart}
         />
-        <Text variant="titleLarge" style={styles.emoji} accessible={false}>
-          {task.emoji ?? ''}
-        </Text>
+        <View style={styles.icon}>
+          {icon && <Image testID="task-icon" source={icon.source} style={styles.iconImage} accessible={false} />}
+        </View>
         <View style={styles.info}>
           <Text variant="titleMedium">{task.name}</Text>
           <Text variant="bodySmall" style={styles.detail}>
@@ -89,11 +91,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 4,
   },
-  emoji: {
+  icon: {
     width: 32,
-    textAlign: 'center',
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginLeft: -8,
     marginRight: 8,
+  },
+  iconImage: {
+    width: 24,
+    height: 24,
   },
   info: {
     flex: 1,

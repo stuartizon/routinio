@@ -15,8 +15,8 @@ const morningRoutine: Routine = {
   time: '07:00',
   recurrenceLabel: 'Every day',
   tasks: [
-    { id: 'wake', name: 'Wake up', durationMinutes: 5 },
-    { id: 'stretch', name: 'Stretch', durationMinutes: 10 },
+    { id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' },
+    { id: 'stretch', name: 'Stretch', durationMinutes: 10, icon: 'stretch' },
   ],
 };
 
@@ -25,7 +25,7 @@ const oneTaskRoutine: Routine = {
   name: 'Wind Down',
   time: '21:30',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'read', name: 'Read', durationMinutes: 20 }],
+  tasks: [{ id: 'read', name: 'Read', durationMinutes: 20, icon: 'book' }],
 };
 
 function renderWithPaper(routine: Routine, props: Partial<ComponentProps<typeof RoutineCard>> = {}) {

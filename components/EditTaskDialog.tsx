@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Button, Dialog, HelperText, IconButton, Portal, Text, TextInput } from 'react-native-paper';
 
+import { IconPickerModal } from './IconPickerModal';
+import { getTaskIcon } from '../constants/taskIcons';
 import type { Task } from '../types/routine';
 import { formatDuration } from '../utils/time';
 
@@ -11,6 +13,7 @@ const MIN_DURATION_MINUTES = 0.5;
 export interface TaskUpdates {
   name: string;
   durationMinutes: number;
+  icon: string;
 }
 
 interface EditTaskDialogProps {
@@ -23,12 +26,15 @@ interface EditTaskDialogProps {
 export function EditTaskDialog({ visible, task, onDismiss, onSave }: EditTaskDialogProps) {
   const [nameDraft, setNameDraft] = useState('');
   const [durationDraft, setDurationDraft] = useState(MIN_DURATION_MINUTES);
+  const [iconDraft, setIconDraft] = useState('');
+  const [isPickerVisible, setIsPickerVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
   useEffect(() => {
     if (task) {
       setNameDraft(task.name);
       setDurationDraft(task.durationMinutes);
+      setIconDraft(task.icon);
     }
   }, [task]);
 
@@ -36,7 +42,12 @@ export function EditTaskDialog({ visible, task, onDismiss, onSave }: EditTaskDia
     if (isNameDraftEmpty) {
       return;
     }
-    onSave({ name: nameDraft.trim(), durationMinutes: durationDraft });
+    onSave({ name: nameDraft.trim(), durationMinutes: durationDraft, icon: iconDraft });
+  }
+
+  function handleSelectIcon(iconId: string) {
+    setIconDraft(iconId);
+    setIsPickerVisible(false);
   }
 
   function decreaseDuration() {
@@ -47,20 +58,45 @@ export function EditTaskDialog({ visible, task, onDismiss, onSave }: EditTaskDia
     setDurationDraft((current) => current + DURATION_STEP_MINUTES);
   }
 
+  const icon = getTaskIcon(iconDraft);
+
+  if (isPickerVisible) {
+    return (
+      <IconPickerModal
+        visible
+        selectedIconId={iconDraft}
+        onSelect={handleSelectIcon}
+        onDismiss={() => setIsPickerVisible(false)}
+      />
+    );
+  }
+
   return (
     <Portal>
       <Dialog visible={visible} onDismiss={onDismiss}>
         <Dialog.Title>Edit task</Dialog.Title>
         <Dialog.Content>
-          <TextInput
-            mode="flat"
-            label="Task name"
-            value={nameDraft}
-            onChangeText={setNameDraft}
-            error={isNameDraftEmpty}
-            accessibilityLabel="Task name"
-            style={styles.nameInput}
-          />
+          <View style={styles.nameRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Choose task icon"
+              onPress={() => setIsPickerVisible(true)}
+              style={styles.iconPreview}
+            >
+              {icon && (
+                <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />
+              )}
+            </Pressable>
+            <TextInput
+              mode="flat"
+              label="Task name"
+              value={nameDraft}
+              onChangeText={setNameDraft}
+              error={isNameDraftEmpty}
+              accessibilityLabel="Task name"
+              style={[styles.nameInput, styles.nameInputFlex]}
+            />
+          </View>
           {isNameDraftEmpty && (
             <HelperText type="error" visible>
               Task name can&apos;t be empty
@@ -94,9 +130,27 @@ export function EditTaskDialog({ visible, task, onDismiss, onSave }: EditTaskDia
 }
 
 const styles = StyleSheet.create({
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconPreview: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 4,
+  },
+  iconPreviewImage: {
+    width: 32,
+    height: 32,
+  },
   nameInput: {
     backgroundColor: 'transparent',
     paddingHorizontal: 0,
+  },
+  nameInputFlex: {
+    flex: 1,
   },
   durationLabel: {
     marginTop: 16,

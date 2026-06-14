@@ -20,6 +20,7 @@ export default function Home() {
         {__DEV__ && (
           <Appbar.Action icon="database-import" accessibilityLabel="Load sample data" onPress={loadSampleData} />
         )}
+        <Appbar.Action icon="information-outline" accessibilityLabel="About" onPress={() => router.push('/about')} />
       </Appbar.Header>
       {!isLoading && routines.length === 0 ? (
         <View style={styles.emptyState}>

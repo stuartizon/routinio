@@ -2,8 +2,8 @@ export interface Task {
   id: string;
   name: string;
   durationMinutes: number;
-  /** Optional emoji shown next to the task, e.g. "🪥" */
-  emoji?: string;
+  /** Icon id from constants/taskIcons, e.g. "toothbrush" */
+  icon: string;
 }
 
 export interface Routine {

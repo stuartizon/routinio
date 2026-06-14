@@ -15,7 +15,7 @@ const sampleRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'wake', name: 'Wake up', durationMinutes: 5 }],
+  tasks: [{ id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' }],
 };
 
 const routineA: Routine = {
@@ -23,7 +23,7 @@ const routineA: Routine = {
   name: 'Routine A',
   time: '07:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'a-task', name: 'Task A', durationMinutes: 5 }],
+  tasks: [{ id: 'a-task', name: 'Task A', durationMinutes: 5, icon: 'book' }],
 };
 
 const routineB: Routine = {
@@ -31,7 +31,7 @@ const routineB: Routine = {
   name: 'Routine B',
   time: '12:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'b-task', name: 'Task B', durationMinutes: 5 }],
+  tasks: [{ id: 'b-task', name: 'Task B', durationMinutes: 5, icon: 'laptop' }],
 };
 
 const routineC: Routine = {
@@ -39,7 +39,7 @@ const routineC: Routine = {
   name: 'Routine C',
   time: '21:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'c-task', name: 'Task C', durationMinutes: 5 }],
+  tasks: [{ id: 'c-task', name: 'Task C', durationMinutes: 5, icon: 'pencil' }],
 };
 
 const routineWithTasks: Routine = {
@@ -48,9 +48,9 @@ const routineWithTasks: Routine = {
   time: '07:00',
   recurrenceLabel: 'Every day',
   tasks: [
-    { id: 'task-1', name: 'Task 1', durationMinutes: 5 },
-    { id: 'task-2', name: 'Task 2', durationMinutes: 10 },
-    { id: 'task-3', name: 'Task 3', durationMinutes: 15 },
+    { id: 'task-1', name: 'Task 1', durationMinutes: 5, icon: 'book' },
+    { id: 'task-2', name: 'Task 2', durationMinutes: 10, icon: 'laptop' },
+    { id: 'task-3', name: 'Task 3', durationMinutes: 15, icon: 'pencil' },
   ],
 };
 
@@ -300,6 +300,30 @@ describe('useRoutines', () => {
       });
 
       expect(result.current.routines[0]).toEqual(routineA);
+    });
+
+    it('updates the icon of the matching task and persists it', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.updateTask('multi', 'task-2', { icon: 'bed' });
+      });
+
+      const updatedTask: Task = { ...routineWithTasks.tasks[1], icon: 'bed' };
+      expect(result.current.routines[0].tasks).toEqual([
+        routineWithTasks.tasks[0],
+        updatedTask,
+        routineWithTasks.tasks[2],
+      ]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([
+          { ...routineWithTasks, tasks: [routineWithTasks.tasks[0], updatedTask, routineWithTasks.tasks[2]] },
+        ]),
+      );
     });
   });
 });
