@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { PaperProvider } from 'react-native-paper';
 
-import App from './App';
-import { useRoutines } from './hooks/useRoutines';
-import type { Routine } from './types/routine';
+import { useRoutines } from '../hooks/useRoutines';
+import type { Routine } from '../types/routine';
+import Home from './index';
 
-jest.mock('./hooks/useRoutines');
+jest.mock('../hooks/useRoutines');
 
 const mockUseRoutines = useRoutines as jest.MockedFunction<typeof useRoutines>;
 
@@ -24,7 +25,7 @@ const eveningRoutine: Routine = {
   tasks: [{ id: 'read', name: 'Read', durationMinutes: 20 }],
 };
 
-describe('App', () => {
+describe('Home', () => {
   afterEach(() => {
     jest.resetAllMocks();
   });
@@ -32,7 +33,7 @@ describe('App', () => {
   it('renders the "My Routines" header', async () => {
     mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn() });
 
-    await render(<App />);
+    await render(<PaperProvider><Home /></PaperProvider>);
 
     expect(screen.getByText('My Routines')).toBeOnTheScreen();
   });
@@ -44,7 +45,7 @@ describe('App', () => {
       moveRoutine: jest.fn(),
     });
 
-    await render(<App />);
+    await render(<PaperProvider><Home /></PaperProvider>);
 
     expect(screen.getByText('Morning Routine')).toBeOnTheScreen();
     expect(screen.getByText('Evening Routine')).toBeOnTheScreen();
@@ -53,7 +54,7 @@ describe('App', () => {
   it('shows an empty state when there are no routines', async () => {
     mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn() });
 
-    await render(<App />);
+    await render(<PaperProvider><Home /></PaperProvider>);
 
     expect(screen.getByText('No routines yet')).toBeOnTheScreen();
   });
@@ -61,7 +62,7 @@ describe('App', () => {
   it('does not show the empty state while routines are loading', async () => {
     mockUseRoutines.mockReturnValue({ routines: [], isLoading: true, moveRoutine: jest.fn() });
 
-    await render(<App />);
+    await render(<PaperProvider><Home /></PaperProvider>);
 
     expect(screen.queryByText('No routines yet')).not.toBeOnTheScreen();
   });
@@ -69,7 +70,7 @@ describe('App', () => {
   it('renders an add routine button', async () => {
     mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn() });
 
-    await render(<App />);
+    await render(<PaperProvider><Home /></PaperProvider>);
 
     expect(screen.getByLabelText('Add routine')).toBeOnTheScreen();
   });
@@ -82,7 +83,7 @@ describe('App', () => {
       moveRoutine,
     });
 
-    await render(<App />);
+    await render(<PaperProvider><Home /></PaperProvider>);
 
     fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'accessibilityAction', {
       nativeEvent: { actionName: 'moveDown' },
@@ -99,7 +100,7 @@ describe('App', () => {
       moveRoutine,
     });
 
-    await render(<App />);
+    await render(<PaperProvider><Home /></PaperProvider>);
 
     fireEvent(screen.getByLabelText('Reorder Evening Routine'), 'accessibilityAction', {
       nativeEvent: { actionName: 'moveUp' },

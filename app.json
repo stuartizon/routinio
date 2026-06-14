@@ -3,6 +3,7 @@
     "name": "Routinio",
     "slug": "routinio",
     "version": "1.0.0",
+    "scheme": "routinio",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -24,12 +25,16 @@
     },
     "plugins": [
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      "expo-router"
     ],
     "extra": {
       "eas": {
         "projectId": "2f87d994-e363-4eec-8db1-938b041b01cd"
       }
+    },
+    "experiments": {
+      "typedRoutes": true
     },
     "owner": "stuart.izon"
   }

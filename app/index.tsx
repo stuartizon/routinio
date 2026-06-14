@@ -1,15 +1,12 @@
-import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { Appbar, FAB, PaperProvider, Text, useTheme } from 'react-native-paper';
+import { Appbar, FAB, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { RoutineCard } from './components/RoutineCard';
-import { useRoutines } from './hooks/useRoutines';
-import { theme } from './theme';
+import { RoutineCard } from '../components/RoutineCard';
+import { useRoutines } from '../hooks/useRoutines';
 
-function HomeScreen() {
+export default function Home() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
   const { routines, isLoading, moveRoutine } = useRoutines();
@@ -59,17 +56,6 @@ function HomeScreen() {
         onPress={() => {}}
       />
     </View>
-  );
-}
-
-export default function App() {
-  return (
-    <GestureHandlerRootView style={styles.container}>
-      <PaperProvider theme={theme}>
-        <HomeScreen />
-        <StatusBar style="auto" />
-      </PaperProvider>
-    </GestureHandlerRootView>
   );
 }
 
