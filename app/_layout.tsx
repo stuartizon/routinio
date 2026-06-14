@@ -4,19 +4,22 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 
+import { RoutinesProvider } from '../contexts/RoutinesContext';
 import { theme } from '../theme';
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.container}>
       <PaperProvider theme={theme}>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.colors.background },
-          }}
-        />
-        <StatusBar style="auto" />
+        <RoutinesProvider>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: theme.colors.background },
+            }}
+          />
+          <StatusBar style="auto" />
+        </RoutinesProvider>
       </PaperProvider>
     </GestureHandlerRootView>
   );

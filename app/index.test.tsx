@@ -2,16 +2,16 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useRouter } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
-import { useRoutines } from '../hooks/useRoutines';
+import { useRoutinesContext } from '../contexts/RoutinesContext';
 import type { Routine } from '../types/routine';
 import Home from './index';
 
-jest.mock('../hooks/useRoutines');
+jest.mock('../contexts/RoutinesContext');
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
 }));
 
-const mockUseRoutines = useRoutines as jest.MockedFunction<typeof useRoutines>;
+const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 
 const morningRoutine: Routine = {

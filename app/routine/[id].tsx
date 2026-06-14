@@ -4,13 +4,13 @@ import { StyleSheet, View } from 'react-native';
 import { Appbar, Divider, HelperText, Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
 
 import { formatTime } from '../../utils/time';
-import { useRoutines } from '../../hooks/useRoutines';
+import { useRoutinesContext } from '../../contexts/RoutinesContext';
 
 export default function RoutineDetail() {
   const paperTheme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines, renameRoutine } = useRoutines();
+  const { routines, renameRoutine } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
 
   const [isEditingName, setIsEditingName] = useState(false);

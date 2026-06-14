@@ -5,13 +5,13 @@ import { Appbar, FAB, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RoutineCard } from '../components/RoutineCard';
-import { useRoutines } from '../hooks/useRoutines';
+import { useRoutinesContext } from '../contexts/RoutinesContext';
 
 export default function Home() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { routines, isLoading, moveRoutine } = useRoutines();
+  const { routines, isLoading, moveRoutine } = useRoutinesContext();
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>

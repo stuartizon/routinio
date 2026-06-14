@@ -2,17 +2,17 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
-import { useRoutines } from '../../hooks/useRoutines';
+import { useRoutinesContext } from '../../contexts/RoutinesContext';
 import type { Routine } from '../../types/routine';
 import RoutineDetail from './[id]';
 
-jest.mock('../../hooks/useRoutines');
+jest.mock('../../contexts/RoutinesContext');
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
   useLocalSearchParams: jest.fn(),
 }));
 
-const mockUseRoutines = useRoutines as jest.MockedFunction<typeof useRoutines>;
+const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 const mockUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<typeof useLocalSearchParams>;
 
