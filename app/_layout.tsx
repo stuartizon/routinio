@@ -10,7 +10,12 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.container}>
       <PaperProvider theme={theme}>
-        <Stack screenOptions={{ headerShown: false }} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: theme.colors.background },
+          }}
+        />
         <StatusBar style="auto" />
       </PaperProvider>
     </GestureHandlerRootView>
@@ -20,5 +25,6 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: theme.colors.background,
   },
 });
