@@ -4,22 +4,19 @@ import { BackHandler, StyleSheet, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import { Appbar, Divider, HelperText, Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
 
-import { EditTaskDialog } from '../../components/EditTaskDialog';
 import { TaskRow } from '../../components/TaskRow';
 import { formatDuration, formatTime } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
-import type { Task } from '../../types/routine';
 
 export default function RoutineDetail() {
   const paperTheme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines, moveTask, renameRoutine, updateTask } = useRoutinesContext();
+  const { routines, moveTask, renameRoutine } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
 
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
   const totalMinutes = routine?.tasks.reduce((total, task) => total + task.durationMinutes, 0) ?? 0;
@@ -128,7 +125,7 @@ export default function RoutineDetail() {
               return (
                 <TaskRow
                   task={item}
-                  onPress={() => setEditingTask(item)}
+                  onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
                   onDrag={drag}
                   isActive={isActive}
                   isFirst={index === 0}
@@ -140,17 +137,6 @@ export default function RoutineDetail() {
             }}
             onDragEnd={({ from, to }) => moveTask(routine.id, from, to)}
             animationConfig={{ stiffness: 400 }}
-          />
-          <EditTaskDialog
-            visible={editingTask !== null}
-            task={editingTask}
-            onDismiss={() => setEditingTask(null)}
-            onSave={(updates) => {
-              if (editingTask) {
-                updateTask(routine.id, editingTask.id, updates);
-              }
-              setEditingTask(null);
-            }}
           />
         </View>
       )}

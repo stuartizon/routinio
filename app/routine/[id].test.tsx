@@ -50,7 +50,7 @@ describe('RoutineDetail', () => {
   beforeEach(() => {
     jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() });
     mockUseLocalSearchParams.mockReturnValue({ id: 'morning' });
-    mockUseRouter.mockReturnValue({ back: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+    mockUseRouter.mockReturnValue({ back: jest.fn(), push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
     mockUseRoutines.mockReturnValue({
       routines: [morningRoutine],
       isLoading: false,
@@ -98,58 +98,14 @@ describe('RoutineDetail', () => {
   });
 
   describe('editing a task', () => {
-    it('opens an edit dialog pre-filled with the task details when pressed', async () => {
+    it('navigates to the task detail screen when pressed', async () => {
+      const push = jest.fn();
+      mockUseRouter.mockReturnValue({ back: jest.fn(), push } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Edit Wake up'));
 
-      expect(screen.getByDisplayValue('Wake up')).toBeOnTheScreen();
-      expect(screen.getAllByText('5 min')).toHaveLength(2);
-    });
-
-    it('saves the edited name and duration when Save is pressed', async () => {
-      const updateTask = jest.fn();
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask: jest.fn(),
-        renameRoutine: jest.fn(),
-        updateTask,
-        loadSampleData: jest.fn(),
-      });
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Edit Wake up'));
-      await fireEvent.changeText(screen.getByLabelText('Task name'), 'Wake up slowly');
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-      await fireEvent.press(screen.getByText('Save'));
-
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', {
-        name: 'Wake up slowly',
-        durationMinutes: 5.5,
-        icon: 'alarm-clock',
-      });
-    });
-
-    it('does not save changes when Cancel is pressed', async () => {
-      const updateTask = jest.fn();
-      mockUseRoutines.mockReturnValue({
-        routines: [morningRoutine],
-        isLoading: false,
-        moveRoutine: jest.fn(),
-        moveTask: jest.fn(),
-        renameRoutine: jest.fn(),
-        updateTask,
-        loadSampleData: jest.fn(),
-      });
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Edit Wake up'));
-      await fireEvent.changeText(screen.getByLabelText('Task name'), 'Changed name');
-      await fireEvent.press(screen.getByText('Cancel'));
-
-      expect(updateTask).not.toHaveBeenCalled();
+      expect(push).toHaveBeenCalledWith('/routine/morning/task/wake');
     });
   });
 

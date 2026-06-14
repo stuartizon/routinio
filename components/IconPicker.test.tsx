@@ -3,32 +3,26 @@ import type { ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 
-import { IconPickerModal } from './IconPickerModal';
+import { IconPicker } from './IconPicker';
 
-function renderModal(props: Partial<ComponentProps<typeof IconPickerModal>> = {}) {
+function renderPicker(props: Partial<ComponentProps<typeof IconPicker>> = {}) {
   return render(
     <PaperProvider>
-      <IconPickerModal visible selectedIconId="toothbrush" onSelect={jest.fn()} onDismiss={jest.fn()} {...props} />
+      <IconPicker selectedIconId="toothbrush" onSelect={jest.fn()} {...props} />
     </PaperProvider>,
   );
 }
 
-describe('IconPickerModal', () => {
-  it('renders nothing when not visible', async () => {
-    await renderModal({ visible: false });
-
-    expect(screen.queryByLabelText('Toothbrush icon')).toBeNull();
-  });
-
-  it('shows category headers and icons when visible', async () => {
-    await renderModal();
+describe('IconPicker', () => {
+  it('shows category headers and icons', async () => {
+    await renderPicker();
 
     expect(screen.getByText('Hygiene')).toBeOnTheScreen();
     expect(screen.getByLabelText('Toothbrush icon')).toBeOnTheScreen();
   });
 
   it('marks the currently selected icon as selected', async () => {
-    await renderModal({ selectedIconId: 'toothbrush' });
+    await renderPicker({ selectedIconId: 'toothbrush' });
 
     expect(screen.getByLabelText('Toothbrush icon').props.accessibilityState).toMatchObject({ selected: true });
     expect(screen.getByLabelText('Shower icon').props.accessibilityState).toMatchObject({ selected: false });
@@ -36,7 +30,7 @@ describe('IconPickerModal', () => {
 
   it('calls onSelect with the icon id when an icon is pressed', async () => {
     const onSelect = jest.fn();
-    await renderModal({ onSelect });
+    await renderPicker({ onSelect });
 
     await fireEvent.press(screen.getByLabelText('Toothbrush icon'));
 
@@ -45,7 +39,7 @@ describe('IconPickerModal', () => {
 
   describe('search', () => {
     it('filters icons by search query and hides category headers', async () => {
-      await renderModal();
+      await renderPicker();
 
       await fireEvent.changeText(screen.getByPlaceholderText('Search icons'), 'teeth');
 
@@ -55,22 +49,11 @@ describe('IconPickerModal', () => {
     });
 
     it('matches by category name', async () => {
-      await renderModal();
+      await renderPicker();
 
       await fireEvent.changeText(screen.getByPlaceholderText('Search icons'), 'chores');
 
       expect(screen.getByLabelText('Broom icon')).toBeOnTheScreen();
-    });
-  });
-
-  describe('dismissing', () => {
-    it('calls onDismiss when the back action is pressed', async () => {
-      const onDismiss = jest.fn();
-      await renderModal({ onDismiss });
-
-      await fireEvent.press(screen.getByLabelText('Close icon picker'));
-
-      expect(onDismiss).toHaveBeenCalled();
     });
   });
 });

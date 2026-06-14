@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import type { AccessibilityActionEvent } from 'react-native';
 import { Image, StyleSheet, View } from 'react-native';
-import { Divider, IconButton, Text, useTheme } from 'react-native-paper';
+import { Divider, IconButton, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { getTaskIcon } from '../constants/taskIcons';
 import type { Task } from '../types/routine';
@@ -64,21 +64,24 @@ export function TaskRow({
           onAccessibilityAction={handleAccessibilityAction}
           onPressIn={handleDragStart}
         />
-        <View style={styles.icon}>
-          {icon && <Image testID="task-icon" source={icon.source} style={styles.iconImage} accessible={false} />}
-        </View>
-        <View style={styles.info}>
-          <Text variant="titleMedium">{task.name}</Text>
-          <Text variant="bodySmall" style={styles.detail}>
-            {formatDuration(task.durationMinutes)}
-          </Text>
-        </View>
-        <IconButton
-          icon="pencil"
-          iconColor={colors.outline}
-          accessibilityLabel={`Edit ${task.name}`}
+        <TouchableRipple
           onPress={onPress}
-        />
+          accessibilityRole="button"
+          accessibilityLabel={`Edit ${task.name}`}
+          style={styles.pressable}
+        >
+          <>
+            <View style={styles.icon}>
+              {icon && <Image testID="task-icon" source={icon.source} style={styles.iconImage} accessible={false} />}
+            </View>
+            <View style={styles.info}>
+              <Text variant="titleMedium">{task.name}</Text>
+              <Text variant="bodySmall" style={styles.detail}>
+                {formatDuration(task.durationMinutes)}
+              </Text>
+            </View>
+          </>
+        </TouchableRipple>
       </View>
       {!isLast && <Divider testID="task-divider" style={styles.divider} />}
     </View>
@@ -90,6 +93,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 4,
+  },
+  pressable: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+    paddingRight: 16,
   },
   icon: {
     width: 32,
