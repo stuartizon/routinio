@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { BackHandler } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
@@ -15,6 +16,16 @@ jest.mock('expo-router', () => ({
 const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 const mockUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<typeof useLocalSearchParams>;
+
+async function pressHardwareBack() {
+  const addEventListener = BackHandler.addEventListener as jest.Mock;
+  const [, handler] = addEventListener.mock.calls[addEventListener.mock.calls.length - 1];
+  let result: boolean | null | undefined;
+  await act(async () => {
+    result = handler();
+  });
+  return result;
+}
 
 const morningRoutine: Routine = {
   id: 'morning',
@@ -37,6 +48,7 @@ function renderScreen() {
 
 describe('RoutineDetail', () => {
   beforeEach(() => {
+    jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() });
     mockUseLocalSearchParams.mockReturnValue({ id: 'morning' });
     mockUseRouter.mockReturnValue({ back: jest.fn() } as unknown as ReturnType<typeof useRouter>);
     mockUseRoutines.mockReturnValue({
@@ -169,6 +181,96 @@ describe('RoutineDetail', () => {
       await waitFor(() => expect(screen.getByText("Routine name can't be empty")).toBeOnTheScreen());
       expect(renameRoutine).not.toHaveBeenCalled();
       expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
+    });
+
+    it('saves an in-progress edit when navigating back', async () => {
+      const back = jest.fn();
+      const renameRoutine = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        renameRoutine,
+      });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit routine name'));
+      const input = await screen.findByLabelText('Routine name');
+      fireEvent.changeText(input, 'Evening Routine');
+      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
+      fireEvent.press(screen.getByLabelText('Back'));
+
+      expect(renameRoutine).toHaveBeenCalledWith('morning', 'Evening Routine');
+      expect(back).toHaveBeenCalled();
+    });
+
+    it('discards an empty edit when navigating back, without saving or warning', async () => {
+      const back = jest.fn();
+      const renameRoutine = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        renameRoutine,
+      });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit routine name'));
+      const input = await screen.findByLabelText('Routine name');
+      fireEvent.changeText(input, '   ');
+      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
+      fireEvent.press(screen.getByLabelText('Back'));
+
+      expect(renameRoutine).not.toHaveBeenCalled();
+      expect(back).toHaveBeenCalled();
+    });
+
+    it('saves an in-progress edit when the hardware back button is pressed', async () => {
+      const back = jest.fn();
+      const renameRoutine = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        renameRoutine,
+      });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit routine name'));
+      const input = await screen.findByLabelText('Routine name');
+      fireEvent.changeText(input, 'Evening Routine');
+      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
+      const handled = await pressHardwareBack();
+
+      expect(renameRoutine).toHaveBeenCalledWith('morning', 'Evening Routine');
+      expect(back).toHaveBeenCalled();
+      expect(handled).toBe(true);
+    });
+
+    it('discards an empty edit when the hardware back button is pressed, without saving or warning', async () => {
+      const back = jest.fn();
+      const renameRoutine = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        renameRoutine,
+      });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit routine name'));
+      const input = await screen.findByLabelText('Routine name');
+      fireEvent.changeText(input, '   ');
+      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
+      const handled = await pressHardwareBack();
+
+      expect(renameRoutine).not.toHaveBeenCalled();
+      expect(back).toHaveBeenCalled();
+      expect(handled).toBe(true);
     });
   });
 });

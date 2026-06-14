@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { Appbar, Divider, HelperText, Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
 
 import { formatTime } from '../../utils/time';
@@ -36,10 +36,29 @@ export default function RoutineDetail() {
     setIsEditingName(false);
   }
 
+  function handleBack() {
+    if (isEditingName) {
+      if (isNameDraftEmpty) {
+        setIsEditingName(false);
+      } else {
+        commitNameEdit();
+      }
+    }
+    router.back();
+  }
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      handleBack();
+      return true;
+    });
+    return () => subscription.remove();
+  });
+
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
-        <Appbar.BackAction onPress={() => router.back()} />
+        <Appbar.BackAction onPress={handleBack} />
       </Appbar.Header>
       {routine && (
         <View style={styles.content}>
