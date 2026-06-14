@@ -8,6 +8,7 @@ export interface UseRoutinesResult {
   routines: Routine[];
   isLoading: boolean;
   moveRoutine: (fromIndex: number, toIndex: number) => void;
+  renameRoutine: (id: string, name: string) => void;
 }
 
 export function useRoutines(): UseRoutinesResult {
@@ -53,5 +54,20 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
-  return { routines, isLoading, moveRoutine };
+  function renameRoutine(id: string, name: string) {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      return;
+    }
+
+    setRoutines((current) => {
+      const next = current.map((routine) =>
+        routine.id === id ? { ...routine, name: trimmed } : routine,
+      );
+      saveRoutines(next);
+      return next;
+    });
+  }
+
+  return { routines, isLoading, moveRoutine, renameRoutine };
 }

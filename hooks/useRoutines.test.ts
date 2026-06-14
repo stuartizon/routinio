@@ -147,4 +147,58 @@ describe('useRoutines', () => {
       expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
   });
+
+  describe('renameRoutine', () => {
+    it('updates the name of the matching routine and persists it', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.renameRoutine('a', 'Renamed Routine');
+      });
+
+      expect(result.current.routines).toEqual([
+        { ...routineA, name: 'Renamed Routine' },
+        routineB,
+      ]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([
+          { ...routineA, name: 'Renamed Routine' },
+          routineB,
+        ]),
+      );
+    });
+
+    it('trims surrounding whitespace from the new name', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.renameRoutine('a', '  Renamed Routine  ');
+      });
+
+      expect(result.current.routines).toEqual([{ ...routineA, name: 'Renamed Routine' }]);
+    });
+
+    it('does not update or persist when the new name is empty or whitespace-only', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.renameRoutine('a', '   ');
+      });
+
+      expect(result.current.routines).toEqual([routineA]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+  });
 });

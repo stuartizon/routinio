@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
@@ -43,6 +43,7 @@ describe('RoutineDetail', () => {
       routines: [morningRoutine],
       isLoading: false,
       moveRoutine: jest.fn(),
+      renameRoutine: jest.fn(),
     });
   });
 
@@ -88,10 +89,86 @@ describe('RoutineDetail', () => {
   });
 
   it('does not crash if the routine is not found', async () => {
-    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn() });
+    mockUseRoutines.mockReturnValue({ routines: [], isLoading: false, moveRoutine: jest.fn(), renameRoutine: jest.fn() });
 
     await renderScreen();
 
     expect(screen.getByLabelText('Back')).toBeOnTheScreen();
+  });
+
+  describe('editing the routine name', () => {
+    it('has an accessible edit control', async () => {
+      await renderScreen();
+
+      expect(screen.getByLabelText('Edit routine name')).toBeOnTheScreen();
+    });
+
+    it('shows an editable field pre-filled with the current name when pressed', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit routine name'));
+
+      await waitFor(() => expect(screen.getByDisplayValue('Morning Routine')).toBeOnTheScreen());
+    });
+
+    it('saves the new name when editing is submitted', async () => {
+      const renameRoutine = jest.fn();
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        renameRoutine,
+      });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit routine name'));
+      const input = await screen.findByLabelText('Routine name');
+      fireEvent.changeText(input, 'Evening Routine');
+      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
+      fireEvent(input, 'submitEditing');
+
+      await waitFor(() => expect(renameRoutine).toHaveBeenCalledWith('morning', 'Evening Routine'));
+      expect(screen.getByLabelText('Edit routine name')).toBeOnTheScreen();
+    });
+
+    it('saves the new name when the field loses focus', async () => {
+      const renameRoutine = jest.fn();
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        renameRoutine,
+      });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit routine name'));
+      const input = await screen.findByLabelText('Routine name');
+      fireEvent.changeText(input, 'Evening Routine');
+      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
+      fireEvent(input, 'blur');
+
+      await waitFor(() => expect(renameRoutine).toHaveBeenCalledWith('morning', 'Evening Routine'));
+    });
+
+    it('shows a validation error and does not save when the name is cleared', async () => {
+      const renameRoutine = jest.fn();
+      mockUseRoutines.mockReturnValue({
+        routines: [morningRoutine],
+        isLoading: false,
+        moveRoutine: jest.fn(),
+        renameRoutine,
+      });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit routine name'));
+      const input = await screen.findByLabelText('Routine name');
+      fireEvent.changeText(input, '   ');
+      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
+      fireEvent(input, 'submitEditing');
+
+      await waitFor(() => expect(screen.getByText("Routine name can't be empty")).toBeOnTheScreen());
+      expect(renameRoutine).not.toHaveBeenCalled();
+      expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
+    });
   });
 });

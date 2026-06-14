@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Appbar, Divider, Icon, Text, useTheme } from 'react-native-paper';
+import { Appbar, Divider, HelperText, Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
 
 import { formatTime } from '../../utils/time';
 import { useRoutines } from '../../hooks/useRoutines';
@@ -9,11 +10,31 @@ export default function RoutineDetail() {
   const paperTheme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines } = useRoutines();
+  const { routines, renameRoutine } = useRoutines();
   const routine = routines.find((candidate) => candidate.id === id);
+
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const isNameDraftEmpty = nameDraft.trim().length === 0;
 
   const totalMinutes = routine?.tasks.reduce((total, task) => total + task.durationMinutes, 0) ?? 0;
   const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
+
+  function startEditingName() {
+    if (!routine) {
+      return;
+    }
+    setNameDraft(routine.name);
+    setIsEditingName(true);
+  }
+
+  function commitNameEdit() {
+    if (!routine || isNameDraftEmpty) {
+      return;
+    }
+    renameRoutine(routine.id, nameDraft);
+    setIsEditingName(false);
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
@@ -22,7 +43,36 @@ export default function RoutineDetail() {
       </Appbar.Header>
       {routine && (
         <View style={styles.content}>
-          <Text variant="headlineMedium">{routine.name}</Text>
+          <View style={styles.nameRow}>
+            {isEditingName ? (
+              <TextInput
+                mode="flat"
+                dense
+                value={nameDraft}
+                onChangeText={setNameDraft}
+                onSubmitEditing={commitNameEdit}
+                onBlur={commitNameEdit}
+                error={isNameDraftEmpty}
+                autoFocus
+                selectTextOnFocus
+                accessibilityLabel="Routine name"
+                style={styles.nameInput}
+                contentStyle={[styles.nameInputContent, paperTheme.fonts.headlineMedium]}
+              />
+            ) : (
+              <>
+                <Text variant="headlineMedium" style={styles.nameText}>
+                  {routine.name}
+                </Text>
+                <IconButton icon="pencil" accessibilityLabel="Edit routine name" onPress={startEditingName} />
+              </>
+            )}
+          </View>
+          {isEditingName && isNameDraftEmpty && (
+            <HelperText type="error" visible>
+              Routine name can&apos;t be empty
+            </HelperText>
+          )}
           <View style={[styles.detail, styles.timeRow]}>
             <Icon source="alarm" size={16} color={paperTheme.colors.onSurfaceVariant} />
             <Text variant="bodyMedium" style={styles.timeText}>
@@ -64,6 +114,21 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: 16,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  nameText: {
+    flex: 1,
+  },
+  nameInput: {
+    flex: 1,
+    height: 40,
+    backgroundColor: 'transparent',
+  },
+  nameInputContent: {
+    paddingHorizontal: 0,
   },
   detail: {
     marginTop: 2,
