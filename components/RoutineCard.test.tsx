@@ -1,10 +1,13 @@
 import type { ComponentProps } from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import * as Haptics from 'expo-haptics';
 import { PaperProvider } from 'react-native-paper';
 
 import { RoutineCard } from './RoutineCard';
 import type { Routine } from '../types/routine';
+
+const mockImpactAsync = Haptics.impactAsync as jest.Mock;
 
 const morningRoutine: Routine = {
   id: 'morning',
@@ -34,6 +37,10 @@ function renderWithPaper(routine: Routine, props: Partial<ComponentProps<typeof 
 }
 
 describe('RoutineCard', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   it('renders the routine name', async () => {
     await renderWithPaper(morningRoutine);
 
@@ -78,6 +85,14 @@ describe('RoutineCard', () => {
       fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'longPress');
 
       expect(onDrag).toHaveBeenCalled();
+    });
+
+    it('triggers a haptic tick when the grab handle is long-pressed', async () => {
+      await renderWithPaper(morningRoutine, { onDrag: jest.fn() });
+
+      fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'longPress');
+
+      expect(mockImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Medium);
     });
 
     it('exposes Move up and Move down accessibility actions', async () => {

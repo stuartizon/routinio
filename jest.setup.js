@@ -2,6 +2,12 @@ require('react-native-gesture-handler/jestSetup');
 
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 
+// expo-haptics requires a native module that isn't available under Jest.
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy', Soft: 'soft', Rigid: 'rigid' },
+}));
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );

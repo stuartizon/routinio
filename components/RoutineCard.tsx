@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import type { AccessibilityActionEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { Icon, IconButton, Text, useTheme } from 'react-native-paper';
@@ -44,6 +45,11 @@ export function RoutineCard({
     }
   }
 
+  function handleDragStart() {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    onDrag?.();
+  }
+
   return (
     <View
       style={[
@@ -58,7 +64,7 @@ export function RoutineCard({
           accessibilityLabel={`Reorder ${routine.name}`}
           accessibilityActions={accessibilityActions}
           onAccessibilityAction={handleAccessibilityAction}
-          onLongPress={onDrag}
+          onLongPress={handleDragStart}
         />
         <View style={styles.info}>
           <Text variant="titleMedium">{routine.name}</Text>
