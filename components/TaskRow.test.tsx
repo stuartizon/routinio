@@ -124,7 +124,7 @@ describe('TaskRow', () => {
   });
 
   describe('editing', () => {
-    it('calls onPress when the task row is pressed', async () => {
+    it('calls onPress when the edit button is pressed', async () => {
       const onPress = jest.fn();
       await renderWithPaper(wakeUpTask, { onPress });
 

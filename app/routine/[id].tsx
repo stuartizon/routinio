@@ -87,7 +87,12 @@ export default function RoutineDetail() {
                 <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
                   {routine.name}
                 </Text>
-                <IconButton icon="pencil" accessibilityLabel="Edit routine name" onPress={startEditingName} />
+                <IconButton
+                  icon="pencil"
+                  iconColor={paperTheme.colors.outline}
+                  accessibilityLabel="Edit routine name"
+                  onPress={startEditingName}
+                />
               </>
             )}
           </View>
