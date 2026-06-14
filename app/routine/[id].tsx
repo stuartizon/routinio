@@ -60,7 +60,7 @@ export default function RoutineDetail() {
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
-        <Appbar.BackAction onPress={handleBack} />
+        <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
       </Appbar.Header>
       {routine && (
         <View style={styles.content}>

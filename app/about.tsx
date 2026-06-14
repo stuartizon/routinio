@@ -11,7 +11,7 @@ export default function About() {
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
-        <Appbar.BackAction onPress={() => router.back()} />
+        <Appbar.BackAction onPress={() => router.back()} rippleColor="transparent" />
         <Appbar.Content title="About" />
       </Appbar.Header>
       <View style={styles.content}>

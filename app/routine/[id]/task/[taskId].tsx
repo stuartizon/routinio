@@ -94,7 +94,7 @@ export default function TaskDetail() {
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
-        <Appbar.BackAction onPress={handleBack} />
+        <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
       </Appbar.Header>
       {task && (
         <>
