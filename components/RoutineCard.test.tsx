@@ -93,19 +93,19 @@ describe('RoutineCard', () => {
   });
 
   describe('reordering', () => {
-    it('calls onDrag when the grab handle is long-pressed', async () => {
+    it('calls onDrag as soon as the grab handle is pressed', async () => {
       const onDrag = jest.fn();
       await renderWithPaper(morningRoutine, { onDrag });
 
-      fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'longPress');
+      fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'pressIn');
 
       expect(onDrag).toHaveBeenCalled();
     });
 
-    it('triggers a haptic tick when the grab handle is long-pressed', async () => {
+    it('triggers a haptic tick as soon as the grab handle is pressed', async () => {
       await renderWithPaper(morningRoutine, { onDrag: jest.fn() });
 
-      fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'longPress');
+      fireEvent(screen.getByLabelText('Reorder Morning Routine'), 'pressIn');
 
       expect(mockImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Medium);
     });

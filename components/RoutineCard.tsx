@@ -66,10 +66,11 @@ export function RoutineCard({
         <IconButton
           icon="drag-horizontal-variant"
           iconColor={colors.outline}
+          rippleColor="transparent"
           accessibilityLabel={`Reorder ${routine.name}`}
           accessibilityActions={accessibilityActions}
           onAccessibilityAction={handleAccessibilityAction}
-          onLongPress={handleDragStart}
+          onPressIn={handleDragStart}
         />
         <View style={styles.info}>
           <Text variant="titleMedium">{routine.name}</Text>
