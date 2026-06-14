@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { IconButton, Text, useTheme } from 'react-native-paper';
+import { Icon, IconButton, Text, useTheme } from 'react-native-paper';
 
 import { formatTime } from '../utils/time';
 import type { Routine } from '../types/routine';
@@ -23,9 +23,12 @@ export function RoutineCard({ routine }: RoutineCardProps) {
         />
         <View style={styles.info}>
           <Text variant="titleMedium">{routine.name}</Text>
-          <Text variant="bodyMedium" style={styles.detail}>
-            {formatTime(routine.time)} · {routine.recurrenceLabel}
-          </Text>
+          <View style={[styles.detail, styles.timeRow]}>
+            <Icon source="alarm" size={16} color={colors.onSurfaceVariant} />
+            <Text variant="bodyMedium" style={styles.timeText}>
+              {formatTime(routine.time)} · {routine.recurrenceLabel}
+            </Text>
+          </View>
           <Text variant="bodySmall" style={styles.detail}>
             {routine.tasks.length} {taskLabel} · {totalMinutes} min
           </Text>
@@ -53,5 +56,12 @@ const styles = StyleSheet.create({
   },
   detail: {
     marginTop: 2,
+  },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  timeText: {
+    marginLeft: 4,
   },
 });
