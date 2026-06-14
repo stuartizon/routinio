@@ -150,11 +150,17 @@ export default function TaskDetail() {
                   accessibilityLabel="Decrease duration"
                   onPress={decreaseDuration}
                   disabled={task.durationMinutes <= MIN_DURATION_MINUTES}
+                  rippleColor="transparent"
                 />
                 <Text variant="titleMedium" style={styles.durationValue}>
                   {formatDuration(task.durationMinutes)}
                 </Text>
-                <IconButton icon="plus" accessibilityLabel="Increase duration" onPress={increaseDuration} />
+                <IconButton
+                  icon="plus"
+                  accessibilityLabel="Increase duration"
+                  onPress={increaseDuration}
+                  rippleColor="transparent"
+                />
               </View>
             </View>
           </View>
