@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Image, Pressable, SectionList, StyleSheet, View } from 'react-native';
-import { Searchbar, Text, useTheme } from 'react-native-paper';
+import { Image, Pressable, SectionList, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Searchbar, Text } from 'react-native-paper';
 
 import { TASK_ICONS, TASK_ICON_CATEGORIES, searchTaskIcons, type TaskIconOption } from '../constants/taskIcons';
 
 const NUM_COLUMNS = 5;
+const CELL_MARGIN = 4;
+const LIST_HORIZONTAL_PADDING = 12;
 
 interface IconPickerProps {
   selectedIconId: string;
@@ -25,8 +27,9 @@ function chunk<T>(items: T[], size: number): T[][] {
 }
 
 export function IconPicker({ selectedIconId, onSelect }: IconPickerProps) {
-  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
   const [query, setQuery] = useState('');
+  const cellSize = (width - LIST_HORIZONTAL_PADDING * 2) / NUM_COLUMNS - CELL_MARGIN * 2;
 
   const sections: IconSection[] = useMemo(() => {
     if (query.trim()) {
@@ -62,7 +65,7 @@ export function IconPicker({ selectedIconId, onSelect }: IconPickerProps) {
                   accessibilityLabel={`${icon.label} icon`}
                   accessibilityState={{ selected }}
                   onPress={() => onSelect(icon.id)}
-                  style={[styles.cell, selected && { backgroundColor: colors.primaryContainer }]}
+                  style={[styles.cell, { width: cellSize, height: cellSize }]}
                 >
                   <Image source={icon.source} style={styles.cellImage} />
                 </Pressable>
@@ -85,7 +88,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   list: {
-    paddingHorizontal: 12,
+    paddingHorizontal: LIST_HORIZONTAL_PADDING,
     paddingBottom: 24,
   },
   sectionHeader: {
@@ -96,11 +99,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   cell: {
-    flex: 1,
-    aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    margin: 4,
+    margin: CELL_MARGIN,
     borderRadius: 8,
   },
   cellImage: {

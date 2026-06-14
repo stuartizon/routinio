@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { IconPicker } from './IconPicker';
@@ -54,6 +55,18 @@ describe('IconPicker', () => {
       await fireEvent.changeText(screen.getByPlaceholderText('Search icons'), 'chores');
 
       expect(screen.getByLabelText('Broom icon')).toBeOnTheScreen();
+    });
+
+    it('sizes a single search result the same as a cell in the full grid, instead of stretching to fill the row', async () => {
+      await renderPicker();
+      const fullGridCell = StyleSheet.flatten(screen.getByLabelText('Toothbrush icon').props.style);
+
+      await fireEvent.changeText(screen.getByPlaceholderText('Search icons'), 'teeth');
+
+      const searchResultCell = StyleSheet.flatten(screen.getByLabelText('Toothbrush icon').props.style);
+      expect(searchResultCell.width).toBeGreaterThan(0);
+      expect(searchResultCell.width).toEqual(fullGridCell.width);
+      expect(searchResultCell.flex).toBeUndefined();
     });
   });
 });

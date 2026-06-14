@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, Image, Pressable, StyleSheet, View } from 'react-native';
-import { Appbar, HelperText, IconButton, Modal, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, HelperText, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconPicker } from '../../../../components/IconPicker';
 import { getTaskIcon } from '../../../../constants/taskIcons';
@@ -13,6 +14,7 @@ const MIN_DURATION_MINUTES = 0.5;
 
 export default function TaskDetail() {
   const paperTheme = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id, taskId } = useLocalSearchParams<{ id: string; taskId: string }>();
   const { routines, updateTask } = useRoutinesContext();
@@ -95,80 +97,91 @@ export default function TaskDetail() {
         <Appbar.BackAction onPress={handleBack} />
       </Appbar.Header>
       {task && (
-        <View style={styles.content}>
-          <View style={styles.nameRow}>
-            {isEditingName ? (
-              <TextInput
-                mode="flat"
-                dense
-                value={nameDraft}
-                onChangeText={setNameDraft}
-                onSubmitEditing={commitNameEdit}
-                onBlur={commitNameEdit}
-                error={isNameDraftEmpty}
-                autoFocus
-                accessibilityLabel="Task name"
-                style={styles.nameInput}
-                contentStyle={paperTheme.fonts.headlineMedium}
-              />
-            ) : (
-              <>
-                <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
-                  {task.name}
-                </Text>
-                <IconButton
-                  icon="pencil"
-                  iconColor={paperTheme.colors.outline}
-                  accessibilityLabel="Edit task name"
-                  onPress={startEditingName}
+        <>
+          <View style={styles.content}>
+            <View style={styles.nameRow}>
+              {isEditingName ? (
+                <TextInput
+                  mode="flat"
+                  dense
+                  value={nameDraft}
+                  onChangeText={setNameDraft}
+                  onSubmitEditing={commitNameEdit}
+                  onBlur={commitNameEdit}
+                  error={isNameDraftEmpty}
+                  autoFocus
+                  accessibilityLabel="Task name"
+                  style={styles.nameInput}
+                  contentStyle={paperTheme.fonts.headlineMedium}
                 />
-              </>
+              ) : (
+                <>
+                  <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
+                    {task.name}
+                  </Text>
+                  <IconButton
+                    icon="pencil"
+                    iconColor={paperTheme.colors.outline}
+                    accessibilityLabel="Edit task name"
+                    onPress={startEditingName}
+                  />
+                </>
+              )}
+            </View>
+            {isEditingName && isNameDraftEmpty && (
+              <HelperText type="error" visible>
+                Task name can&apos;t be empty
+              </HelperText>
             )}
-          </View>
-          {isEditingName && isNameDraftEmpty && (
-            <HelperText type="error" visible>
-              Task name can&apos;t be empty
-            </HelperText>
-          )}
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Choose task icon"
-            onPress={() => setIsPickerExpanded(true)}
-            style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
-          >
-            {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
-          </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Choose task icon"
+              onPress={() => setIsPickerExpanded(true)}
+              style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
+            >
+              {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
+            </Pressable>
 
-          <View style={[styles.durationCard, { backgroundColor: paperTheme.colors.surface }]}>
-            <View style={styles.durationRow}>
-              <IconButton
-                icon="minus"
-                accessibilityLabel="Decrease duration"
-                onPress={decreaseDuration}
-                disabled={task.durationMinutes <= MIN_DURATION_MINUTES}
-              />
-              <Text variant="titleMedium" style={styles.durationValue}>
-                {formatDuration(task.durationMinutes)}
-              </Text>
-              <IconButton icon="plus" accessibilityLabel="Increase duration" onPress={increaseDuration} />
+            <View style={[styles.durationCard, { backgroundColor: paperTheme.colors.surface }]}>
+              <View style={styles.durationRow}>
+                <IconButton
+                  icon="minus"
+                  accessibilityLabel="Decrease duration"
+                  onPress={decreaseDuration}
+                  disabled={task.durationMinutes <= MIN_DURATION_MINUTES}
+                />
+                <Text variant="titleMedium" style={styles.durationValue}>
+                  {formatDuration(task.durationMinutes)}
+                </Text>
+                <IconButton icon="plus" accessibilityLabel="Increase duration" onPress={increaseDuration} />
+              </View>
             </View>
           </View>
 
-          <Modal
-            visible={isPickerExpanded}
-            onDismiss={() => setIsPickerExpanded(false)}
-            dismissableBackButton={false}
-            style={styles.pickerModal}
-            contentContainerStyle={[styles.pickerSheet, { backgroundColor: paperTheme.colors.surface }]}
-          >
-            <View
-              style={[styles.pickerHandle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
-              importantForAccessibility="no-hide-descendants"
-            />
-            <IconPicker selectedIconId={task.icon} onSelect={handleSelectIcon} />
-          </Modal>
-        </View>
+          {isPickerExpanded && (
+            <View style={styles.overlay} accessibilityViewIsModal>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close icon picker"
+                onPress={() => setIsPickerExpanded(false)}
+                style={[styles.scrim, { backgroundColor: paperTheme.colors.backdrop }]}
+              />
+              <View
+                style={[
+                  styles.pickerSheet,
+                  { backgroundColor: paperTheme.colors.surface, paddingBottom: insets.bottom },
+                ]}
+              >
+                <View
+                  style={[styles.pickerHandle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
+                  importantForAccessibility="no-hide-descendants"
+                />
+                <IconPicker selectedIconId={task.icon} onSelect={handleSelectIcon} />
+              </View>
+            </View>
+          )}
+        </>
       )}
     </View>
   );
@@ -225,9 +238,12 @@ const styles = StyleSheet.create({
     minWidth: 120,
     textAlign: 'center',
   },
-  pickerModal: {
-    margin: 0,
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
     justifyContent: 'flex-end',
+  },
+  scrim: {
+    ...StyleSheet.absoluteFillObject,
   },
   pickerSheet: {
     height: '75%',
