@@ -1,8 +1,9 @@
+import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import { Appbar, Divider, FAB, HelperText, Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, Divider, FAB, HelperText, Icon, IconButton, Portal, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TaskRow } from '../../components/TaskRow';
@@ -15,13 +16,14 @@ export default function RoutineDetail() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines, moveTask, renameRoutine } = useRoutinesContext();
+  const { routines, moveTask, renameRoutine, deleteRoutine } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
 
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const isNameDraftEmpty = nameDraft.trim().length === 0;
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
+  const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
 
   const totalMinutes = routine?.tasks.reduce((total, task) => total + task.durationMinutes, 0) ?? 0;
   const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
@@ -43,6 +45,10 @@ export default function RoutineDetail() {
   }
 
   function handleBack() {
+    if (isDeleteDialogVisible) {
+      setIsDeleteDialogVisible(false);
+      return;
+    }
     if (isEditingName) {
       if (isNameDraftEmpty) {
         setIsEditingName(false);
@@ -50,6 +56,16 @@ export default function RoutineDetail() {
         commitNameEdit();
       }
     }
+    router.back();
+  }
+
+  function handleDelete() {
+    if (!routine) {
+      return;
+    }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    deleteRoutine(routine.id);
+    setIsDeleteDialogVisible(false);
     router.back();
   }
 
@@ -67,6 +83,17 @@ export default function RoutineDetail() {
     }
     router.push(`/routine/${routine.id}/task/new`);
   }
+
+  const deleteRoutineButton = (
+    <Button
+      mode="outlined"
+      textColor={paperTheme.colors.error}
+      style={[styles.deleteButton, { borderColor: paperTheme.colors.error }]}
+      onPress={() => setIsDeleteDialogVisible(true)}
+    >
+      Delete routine
+    </Button>
+  );
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
@@ -144,6 +171,7 @@ export default function RoutineDetail() {
               >
                 Tap the + button to add a task to this routine.
               </Text>
+              {deleteRoutineButton}
             </View>
           ) : (
             <DraggableFlatList
@@ -188,6 +216,7 @@ export default function RoutineDetail() {
                 setDragIndices(null);
               }}
               animationConfig={{ stiffness: 400 }}
+              ListFooterComponent={deleteRoutineButton}
             />
           )}
           <FAB
@@ -198,6 +227,18 @@ export default function RoutineDetail() {
           />
         </View>
       )}
+      <Portal>
+        <Dialog visible={isDeleteDialogVisible} onDismiss={() => setIsDeleteDialogVisible(false)}>
+          <Dialog.Title>Delete this routine?</Dialog.Title>
+          <Dialog.Content>
+            <Text variant="bodyMedium">This will also remove all of its tasks.</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setIsDeleteDialogVisible(false)}>Cancel</Button>
+            <Button onPress={handleDelete} textColor={paperTheme.colors.error}>Delete</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </View>
   );
 }
@@ -277,5 +318,9 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: 24,
+  },
+  deleteButton: {
+    alignSelf: 'center',
+    marginTop: 16,
   },
 });

@@ -419,4 +419,35 @@ describe('useRoutines', () => {
       expect(result.current.routines[0]).toEqual(routineA);
     });
   });
+
+  describe('deleteRoutine', () => {
+    it('removes the matching routine and persists the new list', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.deleteRoutine('a');
+      });
+
+      expect(result.current.routines).toEqual([routineB]);
+      await waitFor(() => expect(mockSaveRoutines).toHaveBeenCalledWith([routineB]));
+    });
+
+    it('does not affect other routines', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB, routineC]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.deleteRoutine('b');
+      });
+
+      expect(result.current.routines).toEqual([routineA, routineC]);
+    });
+  });
 });

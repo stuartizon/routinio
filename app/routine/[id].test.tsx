@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { BackHandler } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
@@ -13,6 +14,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(),
 }));
 
+const mockImpactAsync = Haptics.impactAsync as jest.Mock;
 const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 const mockUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<typeof useLocalSearchParams>;
@@ -56,6 +58,7 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
     updateTask: jest.fn(),
     addTask: jest.fn(),
     deleteTask: jest.fn(),
+    deleteRoutine: jest.fn(),
     loadSampleData: jest.fn(),
     ...overrides,
   });
@@ -363,6 +366,76 @@ describe('RoutineDetail', () => {
 
       expect(renameRoutine).not.toHaveBeenCalled();
       expect(back).toHaveBeenCalled();
+      expect(handled).toBe(true);
+    });
+  });
+
+  describe('deleting the routine', () => {
+    it('renders an accessible delete action', async () => {
+      await renderScreen();
+
+      expect(screen.getByText('Delete routine')).toBeOnTheScreen();
+    });
+
+    it('shows a confirmation dialog when the delete action is pressed', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByText('Delete routine'));
+
+      expect(await screen.findByText('Delete this routine?')).toBeOnTheScreen();
+    });
+
+    it('keeps the routine and stays on the screen when the dialog is cancelled', async () => {
+      const back = jest.fn();
+      const deleteRoutine = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ deleteRoutine });
+      await renderScreen();
+
+      fireEvent.press(screen.getByText('Delete routine'));
+      await screen.findByText('Delete this routine?');
+      fireEvent.press(screen.getByText('Cancel'));
+
+      expect(deleteRoutine).not.toHaveBeenCalled();
+      expect(back).not.toHaveBeenCalled();
+      expect(screen.getAllByText('Morning Routine').length).toBeGreaterThan(0);
+    });
+
+    it('deletes the routine and navigates back when confirmed', async () => {
+      const back = jest.fn();
+      const deleteRoutine = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ deleteRoutine });
+      await renderScreen();
+
+      fireEvent.press(screen.getByText('Delete routine'));
+      await screen.findByText('Delete this routine?');
+      fireEvent.press(screen.getByText('Delete'));
+
+      expect(deleteRoutine).toHaveBeenCalledWith('morning');
+      expect(back).toHaveBeenCalled();
+    });
+
+    it('triggers a light impact haptic when the deletion is confirmed', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByText('Delete routine'));
+      await screen.findByText('Delete this routine?');
+      fireEvent.press(screen.getByText('Delete'));
+
+      expect(mockImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+    });
+
+    it('dismisses the dialog instead of navigating back when the hardware back button is pressed while it is open', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(screen.getByText('Delete routine'));
+      await screen.findByText('Delete this routine?');
+      const handled = await pressHardwareBack();
+
+      expect(back).not.toHaveBeenCalled();
       expect(handled).toBe(true);
     });
   });

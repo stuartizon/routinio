@@ -21,6 +21,7 @@ export interface UseRoutinesResult {
   ) => void;
   addTask: (routineId: string, input: Omit<Task, 'id'>) => Task;
   deleteTask: (routineId: string, taskId: string) => void;
+  deleteRoutine: (id: string) => void;
   loadSampleData: () => void;
 }
 
@@ -147,10 +148,29 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
+  function deleteRoutine(id: string) {
+    setRoutines((current) => {
+      const next = current.filter((routine) => routine.id !== id);
+      saveRoutines(next);
+      return next;
+    });
+  }
+
   function loadSampleData() {
     setRoutines(sampleRoutines);
     saveRoutines(sampleRoutines);
   }
 
-  return { routines, isLoading, moveRoutine, moveTask, renameRoutine, updateTask, addTask, deleteTask, loadSampleData };
+  return {
+    routines,
+    isLoading,
+    moveRoutine,
+    moveTask,
+    renameRoutine,
+    updateTask,
+    addTask,
+    deleteTask,
+    deleteRoutine,
+    loadSampleData,
+  };
 }
