@@ -47,24 +47,30 @@ export function DurationPicker({ durationMinutes, onChange }: DurationPickerProp
         <WheelColumn
           values={HOURS}
           selectedValue={hours}
-          unitLabel="hr"
           accessibilityLabel="Hours"
           onChange={(value) => handleChange({ hours: value })}
         />
+        <Text variant="bodyLarge" style={[styles.unit, { color: paperTheme.colors.outline }]}>
+          hr
+        </Text>
         <WheelColumn
           values={MINUTES}
           selectedValue={minutes}
-          unitLabel="min"
           accessibilityLabel="Minutes"
           onChange={(value) => handleChange({ minutes: value })}
         />
+        <Text variant="bodyLarge" style={[styles.unit, { color: paperTheme.colors.outline }]}>
+          min
+        </Text>
         <WheelColumn
           values={SECONDS}
           selectedValue={seconds}
-          unitLabel="sec"
           accessibilityLabel="Seconds"
           onChange={(value) => handleChange({ seconds: value })}
         />
+        <Text variant="bodyLarge" style={[styles.unit, styles.lastUnit, { color: paperTheme.colors.outline }]}>
+          sec
+        </Text>
       </View>
     </View>
   );
@@ -73,12 +79,11 @@ export function DurationPicker({ durationMinutes, onChange }: DurationPickerProp
 interface WheelColumnProps {
   values: number[];
   selectedValue: number;
-  unitLabel: string;
   accessibilityLabel: string;
   onChange: (value: number) => void;
 }
 
-function WheelColumn({ values, selectedValue, unitLabel, accessibilityLabel, onChange }: WheelColumnProps) {
+function WheelColumn({ values, selectedValue, accessibilityLabel, onChange }: WheelColumnProps) {
   const paperTheme = useTheme();
   const scrollRef = useRef<ScrollView>(null);
   const selectedIndex = values.indexOf(selectedValue);
@@ -134,9 +139,6 @@ function WheelColumn({ values, selectedValue, unitLabel, accessibilityLabel, onC
           </View>
         ))}
       </ScrollView>
-      <Text variant="labelSmall" style={[styles.unitLabel, { color: paperTheme.colors.outline }]}>
-        {unitLabel}
-      </Text>
     </View>
   );
 }
@@ -158,15 +160,14 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
   },
   column: {
     flex: 1,
-    alignItems: 'center',
   },
   scroll: {
     height: DURATION_PICKER_ITEM_HEIGHT * VISIBLE_ROWS,
-    alignSelf: 'stretch',
   },
   scrollContent: {
     paddingVertical: DURATION_PICKER_ITEM_HEIGHT,
@@ -176,8 +177,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  unitLabel: {
-    marginTop: 4,
-    marginBottom: 8,
+  unit: {
+    marginHorizontal: 4,
+  },
+  lastUnit: {
+    marginRight: 12,
   },
 });
