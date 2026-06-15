@@ -162,6 +162,23 @@ describe('AddTask', () => {
       await waitFor(() => expect(screen.getByText('Brush teeth')).toBeOnTheScreen());
       expect(screen.getByLabelText('Edit task name')).toBeOnTheScreen();
     });
+
+    it('disables the save action when a committed name is re-edited and cleared', async () => {
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      fireEvent(input, 'submitEditing');
+      await waitFor(() => expect(screen.getByText('Brush teeth')).toBeOnTheScreen());
+
+      fireEvent.press(screen.getByLabelText('Edit task name'));
+      await waitFor(() => expect(screen.getByLabelText('Task name')).toBeOnTheScreen());
+      fireEvent.changeText(screen.getByLabelText('Task name'), '');
+
+      await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
+      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
+    });
   });
 
   describe('icon', () => {

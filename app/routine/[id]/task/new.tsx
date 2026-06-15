@@ -27,7 +27,7 @@ export default function AddTask() {
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
   const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
-  const isSaveDisabled = effectiveName.length === 0;
+  const isSaveDisabled = effectiveName.length === 0 || (isEditingName && isNameDraftEmpty);
   const showNameError = isEditingName && isNameDraftEmpty && hasTouchedName;
 
   function startEditingName() {
