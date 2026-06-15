@@ -75,7 +75,9 @@ export function RoutineCard({
         <View style={styles.info}>
           <Text variant="titleMedium">{routine.name}</Text>
           <View style={[styles.detail, styles.timeRow]}>
-            <Icon source="alarm" size={16} color={colors.onSurfaceVariant} />
+            <View style={styles.timeIcon}>
+              <Icon source="alarm" size={16} color={colors.onSurfaceVariant} />
+            </View>
             <Text variant="bodyMedium" style={styles.timeText}>
               {formatTime(routine.time)} · {routine.recurrenceLabel}
             </Text>
@@ -110,7 +112,10 @@ const styles = StyleSheet.create({
   },
   timeRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+  },
+  timeIcon: {
+    marginTop: 2,
   },
   timeText: {
     marginLeft: 4,
