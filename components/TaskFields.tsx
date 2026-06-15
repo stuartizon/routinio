@@ -1,5 +1,5 @@
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { HelperText, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import { HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTaskIcon } from '../constants/taskIcons';
@@ -120,26 +120,28 @@ export function TaskFields({
       </View>
 
       {isPickerExpanded && (
-        <View style={styles.overlay} accessibilityViewIsModal>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close icon picker"
-            onPress={onClosePicker}
-            style={[styles.scrim, { backgroundColor: paperTheme.colors.backdrop }]}
-          />
-          <View
-            style={[
-              styles.pickerSheet,
-              { backgroundColor: paperTheme.colors.surface, paddingBottom: insets.bottom },
-            ]}
-          >
-            <View
-              style={[styles.pickerHandle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
-              importantForAccessibility="no-hide-descendants"
+        <Portal>
+          <View style={styles.overlay} accessibilityViewIsModal>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close icon picker"
+              onPress={onClosePicker}
+              style={[styles.scrim, { backgroundColor: paperTheme.colors.backdrop }]}
             />
-            <IconPicker selectedIconId={iconId} onSelect={onSelectIcon} />
+            <View
+              style={[
+                styles.pickerSheet,
+                { backgroundColor: paperTheme.colors.surface, paddingBottom: insets.bottom },
+              ]}
+            >
+              <View
+                style={[styles.pickerHandle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
+                importantForAccessibility="no-hide-descendants"
+              />
+              <IconPicker selectedIconId={iconId} onSelect={onSelectIcon} />
+            </View>
           </View>
-        </View>
+        </Portal>
       )}
     </>
   );
