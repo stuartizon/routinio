@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import { Appbar, Button, Icon, Text, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, Icon, Portal, Text, useTheme } from 'react-native-paper';
 
 import { EditableTitle } from '../../components/EditableTitle';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
@@ -19,6 +19,7 @@ export default function NewRoutine() {
   const [nameDraft, setNameDraft] = useState('');
   const [hasTouchedName, setHasTouchedName] = useState(false);
   const [draftName, setDraftName] = useState('');
+  const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
   const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
@@ -44,7 +45,7 @@ export default function NewRoutine() {
     setHasTouchedName(true);
   }
 
-  function handleSave() {
+  function handleSave(destination: 'routine' | 'home' = 'routine') {
     if (isSaveDisabled) {
       return;
     }
@@ -53,11 +54,18 @@ export default function NewRoutine() {
       time: DEFAULT_ROUTINE_TIME,
       recurrenceLabel: DEFAULT_ROUTINE_RECURRENCE_LABEL,
     });
-    router.replace(`/routine/${routine.id}`);
+    router.replace(destination === 'home' ? '/' : `/routine/${routine.id}`);
   }
 
   function handleBack() {
-    router.back();
+    if (isDiscardDialogVisible) {
+      setIsDiscardDialogVisible(false);
+      return;
+    }
+    if (isEditingName && !isNameDraftEmpty) {
+      commitNameEdit();
+    }
+    setIsDiscardDialogVisible(true);
   }
 
   useEffect(() => {
@@ -105,13 +113,26 @@ export default function NewRoutine() {
           <Button
             mode="contained"
             style={styles.actionButton}
-            onPress={handleSave}
+            onPress={() => handleSave()}
             disabled={isSaveDisabled}
           >
             Save Routine
           </Button>
         </View>
       </View>
+      <Portal>
+        <Dialog visible={isDiscardDialogVisible} onDismiss={() => setIsDiscardDialogVisible(false)}>
+          <Dialog.Title>Discard changes?</Dialog.Title>
+          <Dialog.Content>
+            <Text variant="bodyMedium">Your changes haven&apos;t been saved.</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
+            <Button onPress={() => router.back()}>Discard</Button>
+            <Button onPress={() => handleSave('home')} disabled={isSaveDisabled}>Save</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </View>
   );
 }

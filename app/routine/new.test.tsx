@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useRouter } from 'expo-router';
 import { BackHandler } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
@@ -173,15 +173,108 @@ describe('NewRoutine', () => {
     });
   });
 
-  describe('navigating back', () => {
-    it('navigates back when the back action is pressed', async () => {
+  describe('unsaved changes warning', () => {
+    async function pressHardwareBack() {
+      const addEventListener = BackHandler.addEventListener as jest.Mock;
+      const [, handler] = addEventListener.mock.calls[addEventListener.mock.calls.length - 1];
+      let result: boolean | null | undefined;
+      await act(async () => {
+        result = handler();
+      });
+      return result;
+    }
+
+    it('shows a warning dialog instead of navigating back, even with no changes made', async () => {
       const back = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Back'));
 
+      expect(await screen.findByText('Discard changes?')).toBeOnTheScreen();
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('shows the warning dialog when the hardware back button is pressed', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      const handled = await pressHardwareBack();
+
+      expect(await screen.findByText('Discard changes?')).toBeOnTheScreen();
+      expect(back).not.toHaveBeenCalled();
+      expect(handled).toBe(true);
+    });
+
+    it('keeps the user on the screen and preserves the draft when Cancel is pressed', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      const input = screen.getByLabelText('Routine name');
+      fireEvent.changeText(input, 'Evening Routine');
+      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
+      fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      fireEvent.press(screen.getByText('Cancel'));
+
+      expect(back).not.toHaveBeenCalled();
+      expect(screen.getByText('Evening Routine')).toBeOnTheScreen();
+    });
+
+    it('discards without persisting and navigates back when Discard is pressed', async () => {
+      const back = jest.fn();
+      const addRoutine = jest.fn().mockReturnValue(newRoutine);
+      mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addRoutine });
+      await renderScreen();
+
+      const input = screen.getByLabelText('Routine name');
+      fireEvent.changeText(input, 'Evening Routine');
+      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
+      fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      const dialogDiscardButtons = screen.getAllByText('Discard');
+      fireEvent.press(dialogDiscardButtons[dialogDiscardButtons.length - 1]);
+
+      expect(addRoutine).not.toHaveBeenCalled();
       expect(back).toHaveBeenCalled();
+    });
+
+    it('disables Save in the dialog while the name is empty', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+
+      const dialogSaveButtons = screen.getAllByText('Save');
+      expect(dialogSaveButtons[dialogSaveButtons.length - 1]).toBeDisabled();
+    });
+
+    it('creates the routine and navigates to the home screen when Save is pressed in the dialog', async () => {
+      const back = jest.fn();
+      const replace = jest.fn();
+      const addRoutine = jest.fn().mockReturnValue(newRoutine);
+      mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addRoutine });
+      await renderScreen();
+
+      const input = screen.getByLabelText('Routine name');
+      fireEvent.changeText(input, 'Evening Routine');
+      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
+      fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      fireEvent.press(screen.getByText('Save'));
+
+      expect(addRoutine).toHaveBeenCalledWith({
+        name: 'Evening Routine',
+        time: '08:00',
+        recurrenceLabel: 'Every day',
+      });
+      expect(replace).toHaveBeenCalledWith('/');
     });
   });
 });
