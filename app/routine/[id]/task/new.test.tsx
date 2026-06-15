@@ -123,7 +123,7 @@ describe('AddTask', () => {
       await renderScreen();
 
       expect(screen.getByLabelText('Hours').props.accessibilityValue).toMatchObject({ now: 0 });
-      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 2 });
+      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 1 });
       expect(screen.getByLabelText('Seconds').props.accessibilityValue).toMatchObject({ now: 0 });
     });
 
@@ -238,7 +238,7 @@ describe('AddTask', () => {
 
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
-      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 3 });
+      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 2 });
       expect(addTask).not.toHaveBeenCalled();
     });
 
@@ -269,7 +269,7 @@ describe('AddTask', () => {
 
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
 
-      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 1 });
+      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 0 });
       expect(addTask).not.toHaveBeenCalled();
     });
   });
@@ -294,7 +294,7 @@ describe('AddTask', () => {
       expect(addTask).toHaveBeenCalledWith('morning', {
         name: 'Brush teeth',
         icon: 'bed',
-        durationMinutes: 3,
+        durationMinutes: 2,
       });
       expect(back).toHaveBeenCalled();
     });
@@ -412,7 +412,7 @@ describe('AddTask', () => {
       expect(addTask).toHaveBeenCalledWith('morning', {
         name: 'Brush teeth',
         icon: 'check-mark',
-        durationMinutes: 2,
+        durationMinutes: 1,
       });
       expect(back).toHaveBeenCalled();
     });

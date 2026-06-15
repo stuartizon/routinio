@@ -7,7 +7,7 @@ import { TaskFields } from '../../../../components/TaskFields';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 
 const DEFAULT_TASK_ICON = 'check-mark';
-const DEFAULT_TASK_DURATION_MINUTES = 2;
+const DEFAULT_TASK_DURATION_MINUTES = 1;
 
 export default function AddTask() {
   const paperTheme = useTheme();
