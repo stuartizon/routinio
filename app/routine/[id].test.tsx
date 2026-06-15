@@ -105,12 +105,28 @@ describe('RoutineDetail', () => {
     expect(screen.getByText('2 tasks · 15 min total')).toBeOnTheScreen();
   });
 
-  it('renders "No tasks" without a duration for a routine with no tasks', async () => {
+  it('does not render a task count for a routine with no tasks', async () => {
     mockUseLocalSearchParams.mockReturnValue({ id: 'empty' });
 
     await renderScreen();
 
-    expect(screen.getByText('No tasks')).toBeOnTheScreen();
+    expect(screen.queryByText(/tasks? ·/)).not.toBeOnTheScreen();
+  });
+
+  it('shows an empty state with a hint to use the add button for a routine with no tasks', async () => {
+    mockUseLocalSearchParams.mockReturnValue({ id: 'empty' });
+
+    await renderScreen();
+
+    expect(screen.getByText('No tasks yet')).toBeOnTheScreen();
+    expect(screen.getByText('Tap the + button to add a task to this routine.')).toBeOnTheScreen();
+  });
+
+  it('does not show the empty-routine state for a routine with tasks', async () => {
+    await renderScreen();
+
+    expect(screen.queryByText('No tasks yet')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Tap the + button to add a task to this routine.')).not.toBeOnTheScreen();
   });
 
   it('renders each task with its name and duration', async () => {

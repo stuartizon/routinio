@@ -117,59 +117,79 @@ export default function RoutineDetail() {
           </View>
           <View style={styles.summaryRow}>
             <Divider style={styles.summaryDivider} />
-            <Text
-              variant="bodyMedium"
-              style={[styles.summaryText, { color: paperTheme.colors.onSurfaceVariant }]}
-            >
-              {routine.tasks.length === 0
-                ? 'No tasks'
-                : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalMinutes)} total`}
-            </Text>
-            <Divider style={styles.summaryDivider} />
+            {routine.tasks.length > 0 && (
+              <>
+                <Text
+                  variant="bodyMedium"
+                  style={[styles.summaryText, { color: paperTheme.colors.onSurfaceVariant }]}
+                >
+                  {`${routine.tasks.length} ${taskLabel} · ${formatDuration(totalMinutes)} total`}
+                </Text>
+                <Divider style={styles.summaryDivider} />
+              </>
+            )}
           </View>
-          <DraggableFlatList
-            data={routine.tasks}
-            keyExtractor={(task) => task.id}
-            containerStyle={[styles.taskListContainer, { marginBottom: insets.bottom }]}
-            style={styles.taskList}
-            contentContainerStyle={styles.taskListContent}
-            renderItem={({ item, getIndex, drag, isActive }) => {
-              const index = getIndex();
-              const lastIndex = routine.tasks.length - 1;
+          {routine.tasks.length === 0 ? (
+            <View style={[styles.emptyState, { marginBottom: insets.bottom }]}>
+              <Icon source="clipboard-text-outline" size={48} color={paperTheme.colors.onSurfaceVariant} />
+              <Text
+                variant="titleMedium"
+                style={[styles.emptyStateTitle, { color: paperTheme.colors.onSurfaceVariant }]}
+              >
+                No tasks yet
+              </Text>
+              <Text
+                variant="bodyMedium"
+                style={[styles.emptyStateHint, { color: paperTheme.colors.onSurfaceVariant }]}
+              >
+                Tap the + button to add a task to this routine.
+              </Text>
+            </View>
+          ) : (
+            <DraggableFlatList
+              data={routine.tasks}
+              keyExtractor={(task) => task.id}
+              containerStyle={[styles.taskListContainer, { marginBottom: insets.bottom }]}
+              style={styles.taskList}
+              contentContainerStyle={styles.taskListContent}
+              renderItem={({ item, getIndex, drag, isActive }) => {
+                const index = getIndex();
+                const lastIndex = routine.tasks.length - 1;
 
-              let isFirst = index === 0;
-              let isLast = index === lastIndex;
+                let isFirst = index === 0;
+                let isLast = index === lastIndex;
 
-              if (isActive) {
-                isFirst = false;
-                isLast = false;
-              } else if (dragIndices && index !== undefined) {
-                const displayIndex = getDisplayIndex(index, dragIndices.from, dragIndices.to);
-                isFirst = displayIndex === 0;
-                isLast = displayIndex === lastIndex;
-              }
+                if (isActive) {
+                  isFirst = false;
+                  isLast = false;
+                } else if (dragIndices && index !== undefined) {
+                  const displayIndex = getDisplayIndex(index, dragIndices.from, dragIndices.to);
+                  isFirst = displayIndex === 0;
+                  isLast = displayIndex === lastIndex;
+                }
 
-              return (
-                <TaskRow
-                  task={item}
-                  onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
-                  onDrag={drag}
-                  isActive={isActive}
-                  isFirst={isFirst}
-                  isLast={isLast}
-                  onMoveUp={() => index !== undefined && moveTask(routine.id, index, index - 1)}
-                  onMoveDown={() => index !== undefined && moveTask(routine.id, index, index + 1)}
-                />
-              );
-            }}
-            onDragBegin={(index) => setDragIndices({ from: index, to: index })}
-            onPlaceholderIndexChange={(to) => setDragIndices((current) => (current ? { ...current, to } : current))}
-            onDragEnd={({ from, to }) => {
-              moveTask(routine.id, from, to);
-              setDragIndices(null);
-            }}
-            animationConfig={{ stiffness: 400 }}
-          />
+                return (
+                  <TaskRow
+                    task={item}
+                    onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
+                    onDrag={drag}
+                    isActive={isActive}
+                    isFirst={isFirst}
+                    isLast={isLast}
+                    onMoveUp={() => index !== undefined && moveTask(routine.id, index, index - 1)}
+                    onMoveDown={() => index !== undefined && moveTask(routine.id, index, index + 1)}
+                  />
+                );
+              }}
+              onDragBegin={(index) => setDragIndices({ from: index, to: index })}
+              onPlaceholderIndexChange={(to) => setDragIndices((current) => (current ? { ...current, to } : current))}
+              onDragEnd={({ from, to }) => {
+                moveTask(routine.id, from, to);
+                setDragIndices(null);
+              }}
+              animationConfig={{ stiffness: 400 }}
+            />
+          )}
           <FAB
             icon="plus"
             accessibilityLabel="Add task"
@@ -226,6 +246,20 @@ const styles = StyleSheet.create({
   },
   summaryText: {
     marginHorizontal: 12,
+  },
+  emptyState: {
+    flex: 1,
+    marginTop: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+  },
+  emptyStateTitle: {
+    marginTop: 12,
+  },
+  emptyStateHint: {
+    marginTop: 4,
+    textAlign: 'center',
   },
   taskListContainer: {
     flex: 1,
