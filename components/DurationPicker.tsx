@@ -41,7 +41,7 @@ export function DurationPicker({ durationMinutes, onChange }: DurationPickerProp
     <View style={[styles.card, { backgroundColor: paperTheme.colors.surface }]}>
       <View
         pointerEvents="none"
-        style={[styles.highlight, { backgroundColor: paperTheme.colors.secondaryContainer }]}
+        style={[styles.highlight, { backgroundColor: paperTheme.colors.primaryContainer }]}
       />
       <View style={styles.row}>
         <WheelColumn
