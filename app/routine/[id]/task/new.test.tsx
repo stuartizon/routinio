@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { BackHandler } from 'react-native';
 import { MD3LightTheme, PaperProvider } from 'react-native-paper';
 
@@ -14,6 +15,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(),
 }));
 
+const mockImpactAsync = Haptics.impactAsync as jest.Mock;
 const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 const mockUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<typeof useLocalSearchParams>;
@@ -213,6 +215,14 @@ describe('AddTask', () => {
 
       expect(screen.getByText('Brush teeth')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Task name')).toBeNull();
+    });
+
+    it('triggers a light impact haptic when the icon preview is pressed', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Choose task icon'));
+
+      expect(mockImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
     });
   });
 

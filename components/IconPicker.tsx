@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
 import { Image, Pressable, SectionList, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Searchbar, Text } from 'react-native-paper';
@@ -64,7 +65,10 @@ export function IconPicker({ selectedIconId, onSelect }: IconPickerProps) {
                   accessibilityRole="button"
                   accessibilityLabel={`${icon.label} icon`}
                   accessibilityState={{ selected }}
-                  onPress={() => onSelect(icon.id)}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    onSelect(icon.id);
+                  }}
                   style={[styles.cell, { width: cellSize, height: cellSize }]}
                 >
                   <Image source={icon.source} style={styles.cellImage} />

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { BackHandler } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
@@ -14,6 +15,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(),
 }));
 
+const mockImpactAsync = Haptics.impactAsync as jest.Mock;
 const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 const mockUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<typeof useLocalSearchParams>;
@@ -531,6 +533,16 @@ describe('TaskDetail', () => {
 
       expect(deleteTask).toHaveBeenCalledWith('morning', 'wake');
       expect(back).toHaveBeenCalled();
+    });
+
+    it('triggers a light impact haptic when the deletion is confirmed', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByText('Delete task'));
+      await screen.findByText('Delete this task?');
+      fireEvent.press(screen.getByText('Delete'));
+
+      expect(mockImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
     });
 
     it('does not show the unsaved changes dialog when navigating back after deleting', async () => {

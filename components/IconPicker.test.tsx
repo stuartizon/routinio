@@ -1,10 +1,13 @@
 import type { ComponentProps } from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import * as Haptics from 'expo-haptics';
 import { StyleSheet } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { IconPicker } from './IconPicker';
+
+const mockSelectionAsync = Haptics.selectionAsync as jest.Mock;
 
 function renderPicker(props: Partial<ComponentProps<typeof IconPicker>> = {}) {
   return render(
@@ -15,6 +18,10 @@ function renderPicker(props: Partial<ComponentProps<typeof IconPicker>> = {}) {
 }
 
 describe('IconPicker', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   it('shows category headers and icons', async () => {
     await renderPicker();
 
@@ -36,6 +43,14 @@ describe('IconPicker', () => {
     await fireEvent.press(screen.getByLabelText('Toothbrush icon'));
 
     expect(onSelect).toHaveBeenCalledWith('toothbrush');
+  });
+
+  it('triggers a selection haptic when an icon is pressed', async () => {
+    await renderPicker();
+
+    await fireEvent.press(screen.getByLabelText('Toothbrush icon'));
+
+    expect(mockSelectionAsync).toHaveBeenCalledTimes(1);
   });
 
   describe('search', () => {

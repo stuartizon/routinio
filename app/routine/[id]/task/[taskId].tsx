@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
@@ -69,6 +70,7 @@ export default function TaskDetail() {
     if (!routine || !task) {
       return;
     }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     deleteTask(routine.id, task.id);
     setIsDeleteDialogVisible(false);
     router.back();

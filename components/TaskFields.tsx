@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -101,6 +102,7 @@ export function TaskFields({
         accessibilityRole="button"
         accessibilityLabel="Choose task icon"
         onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           dismissNameEditing();
           onOpenPicker();
         }}
