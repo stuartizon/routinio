@@ -53,7 +53,14 @@ export function TaskRow({
   }
 
   return (
-    <View style={{ backgroundColor: isActive ? colors.elevation.level3 : 'transparent' }}>
+    <View
+      testID="task-row"
+      style={[
+        { backgroundColor: isActive ? colors.elevation.level3 : colors.surface },
+        isFirst && styles.firstRow,
+        isLast && styles.lastRow,
+      ]}
+    >
       <View style={styles.row}>
         <IconButton
           icon="drag-horizontal-variant"
@@ -89,6 +96,14 @@ export function TaskRow({
 }
 
 const styles = StyleSheet.create({
+  firstRow: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+  },
+  lastRow: {
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

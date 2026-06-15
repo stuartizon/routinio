@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
+import { StyleSheet } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { TaskRow } from './TaskRow';
@@ -140,6 +141,52 @@ describe('TaskRow', () => {
       fireEvent(screen.getByLabelText('Reorder Wake up'), 'pressIn');
 
       expect(onPress).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('rounded corners', () => {
+    it('rounds the top corners for the first task', async () => {
+      await renderWithPaper(wakeUpTask, { isFirst: true });
+
+      const style = StyleSheet.flatten(screen.getByTestId('task-row').props.style);
+
+      expect(style.borderTopLeftRadius).toBe(28);
+      expect(style.borderTopRightRadius).toBe(28);
+      expect(style.borderBottomLeftRadius).toBeUndefined();
+      expect(style.borderBottomRightRadius).toBeUndefined();
+    });
+
+    it('rounds the bottom corners for the last task', async () => {
+      await renderWithPaper(wakeUpTask, { isLast: true });
+
+      const style = StyleSheet.flatten(screen.getByTestId('task-row').props.style);
+
+      expect(style.borderBottomLeftRadius).toBe(28);
+      expect(style.borderBottomRightRadius).toBe(28);
+      expect(style.borderTopLeftRadius).toBeUndefined();
+      expect(style.borderTopRightRadius).toBeUndefined();
+    });
+
+    it('does not round any corners for a middle task', async () => {
+      await renderWithPaper(wakeUpTask);
+
+      const style = StyleSheet.flatten(screen.getByTestId('task-row').props.style);
+
+      expect(style.borderTopLeftRadius).toBeUndefined();
+      expect(style.borderTopRightRadius).toBeUndefined();
+      expect(style.borderBottomLeftRadius).toBeUndefined();
+      expect(style.borderBottomRightRadius).toBeUndefined();
+    });
+
+    it('rounds all corners when a single task is both first and last', async () => {
+      await renderWithPaper(wakeUpTask, { isFirst: true, isLast: true });
+
+      const style = StyleSheet.flatten(screen.getByTestId('task-row').props.style);
+
+      expect(style.borderTopLeftRadius).toBe(28);
+      expect(style.borderTopRightRadius).toBe(28);
+      expect(style.borderBottomLeftRadius).toBe(28);
+      expect(style.borderBottomRightRadius).toBe(28);
     });
   });
 

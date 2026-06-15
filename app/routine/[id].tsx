@@ -126,8 +126,9 @@ export default function RoutineDetail() {
           <DraggableFlatList
             data={routine.tasks}
             keyExtractor={(task) => task.id}
-            containerStyle={styles.taskListContainer}
-            style={[styles.taskList, { backgroundColor: paperTheme.colors.surface }]}
+            containerStyle={[styles.taskListContainer, { marginBottom: insets.bottom }]}
+            style={styles.taskList}
+            contentContainerStyle={styles.taskListContent}
             renderItem={({ item, getIndex, drag, isActive }) => {
               const index = getIndex();
 
@@ -205,10 +206,16 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
   taskListContainer: {
+    flex: 1,
     marginTop: 16,
   },
   taskList: {
-    borderRadius: 28,
+    flex: 1,
+  },
+  taskListContent: {
+    // Leaves room for the FAB (56dp + 16dp margin, plus a small gap) so the
+    // last task can be scrolled fully into view above it.
+    paddingBottom: 88,
   },
   fab: {
     position: 'absolute',
