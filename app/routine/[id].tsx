@@ -6,6 +6,7 @@ import { Appbar, Divider, FAB, HelperText, Icon, IconButton, Text, TextInput, us
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TaskRow } from '../../components/TaskRow';
+import { getDisplayIndex } from '../../utils/dragReorder';
 import { formatDuration, formatTime } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
 
@@ -20,6 +21,7 @@ export default function RoutineDetail() {
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const isNameDraftEmpty = nameDraft.trim().length === 0;
+  const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
 
   const totalMinutes = routine?.tasks.reduce((total, task) => total + task.durationMinutes, 0) ?? 0;
   const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
@@ -131,6 +133,19 @@ export default function RoutineDetail() {
             contentContainerStyle={styles.taskListContent}
             renderItem={({ item, getIndex, drag, isActive }) => {
               const index = getIndex();
+              const lastIndex = routine.tasks.length - 1;
+
+              let isFirst = index === 0;
+              let isLast = index === lastIndex;
+
+              if (isActive) {
+                isFirst = false;
+                isLast = false;
+              } else if (dragIndices && index !== undefined) {
+                const displayIndex = getDisplayIndex(index, dragIndices.from, dragIndices.to);
+                isFirst = displayIndex === 0;
+                isLast = displayIndex === lastIndex;
+              }
 
               return (
                 <TaskRow
@@ -138,14 +153,19 @@ export default function RoutineDetail() {
                   onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
                   onDrag={drag}
                   isActive={isActive}
-                  isFirst={index === 0}
-                  isLast={index === routine.tasks.length - 1}
+                  isFirst={isFirst}
+                  isLast={isLast}
                   onMoveUp={() => index !== undefined && moveTask(routine.id, index, index - 1)}
                   onMoveDown={() => index !== undefined && moveTask(routine.id, index, index + 1)}
                 />
               );
             }}
-            onDragEnd={({ from, to }) => moveTask(routine.id, from, to)}
+            onDragBegin={(index) => setDragIndices({ from: index, to: index })}
+            onPlaceholderIndexChange={(to) => setDragIndices((current) => (current ? { ...current, to } : current))}
+            onDragEnd={({ from, to }) => {
+              moveTask(routine.id, from, to);
+              setDragIndices(null);
+            }}
             animationConfig={{ stiffness: 400 }}
           />
           <FAB
