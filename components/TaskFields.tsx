@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -50,6 +50,13 @@ export function TaskFields({
   const insets = useSafeAreaInsets();
   const icon = getTaskIcon(iconId);
 
+  function dismissNameEditing() {
+    if (isEditingName) {
+      Keyboard.dismiss();
+      onCommitNameEdit();
+    }
+  }
+
   return (
     <>
       <View style={styles.nameRow}>
@@ -92,7 +99,10 @@ export function TaskFields({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Choose task icon"
-        onPress={onOpenPicker}
+        onPress={() => {
+          dismissNameEditing();
+          onOpenPicker();
+        }}
         style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
       >
         {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
@@ -103,7 +113,10 @@ export function TaskFields({
           <IconButton
             icon="minus"
             accessibilityLabel="Decrease duration"
-            onPress={onDecreaseDuration}
+            onPress={() => {
+              dismissNameEditing();
+              onDecreaseDuration();
+            }}
             disabled={durationMinutes <= MIN_DURATION_MINUTES}
             rippleColor="transparent"
           />
@@ -113,7 +126,10 @@ export function TaskFields({
           <IconButton
             icon="plus"
             accessibilityLabel="Increase duration"
-            onPress={onIncreaseDuration}
+            onPress={() => {
+              dismissNameEditing();
+              onIncreaseDuration();
+            }}
             rippleColor="transparent"
           />
         </View>

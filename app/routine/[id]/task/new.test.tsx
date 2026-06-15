@@ -176,6 +176,27 @@ describe('AddTask', () => {
       expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('bed')?.source);
       expect(addTask).not.toHaveBeenCalled();
     });
+
+    it('keeps the name field editable without a validation error when the icon preview is pressed before typing a name', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Choose task icon'));
+
+      expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
+      expect(screen.queryByText("Task name can't be empty")).toBeNull();
+    });
+
+    it('commits the typed name and switches to display mode when the icon preview is pressed', async () => {
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      await fireEvent.press(screen.getByLabelText('Choose task icon'));
+
+      expect(screen.getByText('Brush teeth')).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Task name')).toBeNull();
+    });
   });
 
   describe('duration stepper', () => {
@@ -188,6 +209,18 @@ describe('AddTask', () => {
 
       expect(screen.getByText('5 min 30 sec')).toBeOnTheScreen();
       expect(addTask).not.toHaveBeenCalled();
+    });
+
+    it('commits the typed name and switches to display mode when a duration button is pressed', async () => {
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      await fireEvent.press(screen.getByLabelText('Increase duration'));
+
+      expect(screen.getByText('Brush teeth')).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Task name')).toBeNull();
     });
 
     it('decreases the displayed duration without persisting', async () => {

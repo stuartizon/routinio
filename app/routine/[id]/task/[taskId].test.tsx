@@ -171,6 +171,45 @@ describe('TaskDetail', () => {
       expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
     });
 
+    it('commits the edited name and hides the editable field when the icon preview is pressed', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit task name'));
+      const input = await screen.findByLabelText('Task name');
+      fireEvent.changeText(input, 'Wake up slowly');
+      await waitFor(() => expect(screen.getByDisplayValue('Wake up slowly')).toBeOnTheScreen());
+      await fireEvent.press(screen.getByLabelText('Choose task icon'));
+
+      expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Task name')).toBeNull();
+    });
+
+    it('commits the edited name and hides the editable field when a duration button is pressed', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit task name'));
+      const input = await screen.findByLabelText('Task name');
+      fireEvent.changeText(input, 'Wake up slowly');
+      await waitFor(() => expect(screen.getByDisplayValue('Wake up slowly')).toBeOnTheScreen());
+      await fireEvent.press(screen.getByLabelText('Increase duration'));
+
+      expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Task name')).toBeNull();
+    });
+
+    it('keeps the editable field with a validation error when the icon preview is pressed while the name is cleared', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit task name'));
+      const input = await screen.findByLabelText('Task name');
+      fireEvent.changeText(input, '   ');
+      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
+      await fireEvent.press(screen.getByLabelText('Choose task icon'));
+
+      expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen();
+      expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
+    });
+
     it('does not show a warning or persist when navigating back after clearing the name field', async () => {
       const back = jest.fn();
       const updateTask = jest.fn();
