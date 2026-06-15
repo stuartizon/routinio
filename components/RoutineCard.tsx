@@ -3,7 +3,7 @@ import type { AccessibilityActionEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { Icon, IconButton, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
-import { formatTime } from '../utils/time';
+import { formatDuration, formatTime } from '../utils/time';
 import type { Routine } from '../types/routine';
 
 interface RoutineCardProps {
@@ -81,7 +81,7 @@ export function RoutineCard({
             </Text>
           </View>
           <Text variant="bodySmall" style={styles.detail}>
-            {routine.tasks.length} {taskLabel} · {totalMinutes} min
+            {routine.tasks.length} {taskLabel} · {formatDuration(totalMinutes)}
           </Text>
         </View>
         <IconButton icon="play" mode="contained" accessibilityLabel={`Start ${routine.name}`} />

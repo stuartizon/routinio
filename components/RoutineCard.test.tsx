@@ -28,6 +28,17 @@ const oneTaskRoutine: Routine = {
   tasks: [{ id: 'read', name: 'Read', durationMinutes: 20, icon: 'book' }],
 };
 
+const longRoutine: Routine = {
+  id: 'long',
+  name: 'Long Routine',
+  time: '08:00',
+  recurrenceLabel: 'Every day',
+  tasks: [
+    { id: 'task-1', name: 'Task 1', durationMinutes: 30, icon: 'book' },
+    { id: 'task-2', name: 'Task 2', durationMinutes: 32, icon: 'book' },
+  ],
+};
+
 function renderWithPaper(routine: Routine, props: Partial<ComponentProps<typeof RoutineCard>> = {}) {
   return render(
     <PaperProvider>
@@ -63,6 +74,12 @@ describe('RoutineCard', () => {
     await renderWithPaper(oneTaskRoutine);
 
     expect(screen.getByText('1 task · 20 min')).toBeOnTheScreen();
+  });
+
+  it('formats a total duration over an hour as hours and minutes', async () => {
+    await renderWithPaper(longRoutine);
+
+    expect(screen.getByText('2 tasks · 1 hr 2 min')).toBeOnTheScreen();
   });
 
   it('has an accessible reorder control', async () => {
