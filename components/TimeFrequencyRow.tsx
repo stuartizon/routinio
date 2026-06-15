@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Chip, Portal, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -25,7 +25,10 @@ export function TimeFrequencyRow({ time, frequency, onChangeTime, onChangeFreque
       <Chip
         icon="alarm"
         accessibilityLabel="Edit alarm time and frequency"
-        onPress={() => setIsOpen(true)}
+        onPress={() => {
+          Keyboard.dismiss();
+          setIsOpen(true);
+        }}
         style={{ backgroundColor: paperTheme.colors.primaryContainer }}
         textStyle={{ color: paperTheme.colors.onPrimaryContainer }}
       >

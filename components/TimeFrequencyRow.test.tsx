@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Keyboard } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { TimeFrequencyRow } from './TimeFrequencyRow';
@@ -53,6 +54,15 @@ describe('TimeFrequencyRow', () => {
     expect(screen.getByLabelText('Minute')).toBeOnTheScreen();
     expect(screen.getByLabelText('AM or PM')).toBeOnTheScreen();
     expect(screen.getByLabelText('Monday')).toBeOnTheScreen();
+  });
+
+  it('dismisses the keyboard when the pill is pressed, so the sheet is not hidden behind it', async () => {
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
+    await renderRow();
+
+    await openSheet();
+
+    expect(dismissSpy).toHaveBeenCalled();
   });
 
   it('calls onChangeTime when a time wheel settles on a new value', async () => {
