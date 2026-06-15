@@ -416,6 +416,26 @@ describe('TaskDetail', () => {
       expect(back).toHaveBeenCalled();
     });
 
+    it('saves changes and navigates back when Save is pressed', async () => {
+      const back = jest.fn();
+      const updateTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ updateTask });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Increase duration'));
+      fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      fireEvent.press(screen.getByText('Save'));
+
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', {
+        name: 'Wake up',
+        icon: 'alarm-clock',
+        durationMinutes: 5.5,
+      });
+      expect(back).toHaveBeenCalled();
+    });
+
     it('shows the warning dialog when the hardware back button is pressed with unsaved changes', async () => {
       const back = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);

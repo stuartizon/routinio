@@ -267,6 +267,7 @@ export default function TaskDetail() {
           <Dialog.Actions>
             <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
             <Button onPress={() => router.back()}>Discard</Button>
+            <Button onPress={handleSave} disabled={isSaveDisabled}>Save</Button>
           </Dialog.Actions>
         </Dialog>
         <Dialog visible={isDeleteDialogVisible} onDismiss={() => setIsDeleteDialogVisible(false)}>
