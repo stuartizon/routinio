@@ -28,6 +28,14 @@ const oneTaskRoutine: Routine = {
   tasks: [{ id: 'read', name: 'Read', durationMinutes: 20, icon: 'book' }],
 };
 
+const emptyRoutine: Routine = {
+  id: 'empty',
+  name: 'Empty Routine',
+  time: '06:00',
+  recurrenceLabel: 'Every day',
+  tasks: [],
+};
+
 const longRoutine: Routine = {
   id: 'long',
   name: 'Long Routine',
@@ -80,6 +88,12 @@ describe('RoutineCard', () => {
     await renderWithPaper(longRoutine);
 
     expect(screen.getByText('2 tasks · 1 hr 2 min')).toBeOnTheScreen();
+  });
+
+  it('renders "No tasks" without a duration for a routine with no tasks', async () => {
+    await renderWithPaper(emptyRoutine);
+
+    expect(screen.getByText('No tasks')).toBeOnTheScreen();
   });
 
   it('has an accessible reorder control', async () => {

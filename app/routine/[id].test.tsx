@@ -38,9 +38,17 @@ const morningRoutine: Routine = {
   ],
 };
 
+const emptyRoutine: Routine = {
+  id: 'empty',
+  name: 'Empty Routine',
+  time: '06:00',
+  recurrenceLabel: 'Every day',
+  tasks: [],
+};
+
 function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> = {}) {
   mockUseRoutines.mockReturnValue({
-    routines: [morningRoutine],
+    routines: [morningRoutine, emptyRoutine],
     isLoading: false,
     moveRoutine: jest.fn(),
     moveTask: jest.fn(),
@@ -95,6 +103,14 @@ describe('RoutineDetail', () => {
     await renderScreen();
 
     expect(screen.getByText('2 tasks · 15 min total')).toBeOnTheScreen();
+  });
+
+  it('renders "No tasks" without a duration for a routine with no tasks', async () => {
+    mockUseLocalSearchParams.mockReturnValue({ id: 'empty' });
+
+    await renderScreen();
+
+    expect(screen.getByText('No tasks')).toBeOnTheScreen();
   });
 
   it('renders each task with its name and duration', async () => {

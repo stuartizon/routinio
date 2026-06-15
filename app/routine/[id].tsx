@@ -121,7 +121,9 @@ export default function RoutineDetail() {
               variant="bodyMedium"
               style={[styles.summaryText, { color: paperTheme.colors.onSurfaceVariant }]}
             >
-              {routine.tasks.length} {taskLabel} · {formatDuration(totalMinutes)} total
+              {routine.tasks.length === 0
+                ? 'No tasks'
+                : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalMinutes)} total`}
             </Text>
             <Divider style={styles.summaryDivider} />
           </View>

@@ -83,7 +83,9 @@ export function RoutineCard({
             </Text>
           </View>
           <Text variant="bodySmall" style={styles.detail}>
-            {routine.tasks.length} {taskLabel} · {formatDuration(totalMinutes)}
+            {routine.tasks.length === 0
+              ? 'No tasks'
+              : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalMinutes)}`}
           </Text>
         </View>
         <IconButton icon="play" mode="contained" accessibilityLabel={`Start ${routine.name}`} />
