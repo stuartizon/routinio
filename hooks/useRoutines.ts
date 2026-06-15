@@ -6,6 +6,7 @@ import type { Routine, Task } from '../types/routine';
 
 const NEW_TASK_NAME = 'New task';
 const NEW_TASK_DURATION_MINUTES = 5;
+const NEW_TASK_ICON = 'check-mark';
 
 function createTaskId(): string {
   return `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -123,7 +124,7 @@ export function useRoutines(): UseRoutinesResult {
       id: createTaskId(),
       name: NEW_TASK_NAME,
       durationMinutes: NEW_TASK_DURATION_MINUTES,
-      icon: '',
+      icon: NEW_TASK_ICON,
     };
 
     setRoutines((current) => {

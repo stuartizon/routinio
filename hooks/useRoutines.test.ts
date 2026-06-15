@@ -340,7 +340,7 @@ describe('useRoutines', () => {
         newTask = result.current.addTask('multi');
       });
 
-      expect(newTask).toMatchObject({ name: 'New task', durationMinutes: 5, icon: '' });
+      expect(newTask).toMatchObject({ name: 'New task', durationMinutes: 5, icon: 'check-mark' });
       expect(newTask?.id).toBeTruthy();
       expect(result.current.routines[0].tasks).toEqual([...routineWithTasks.tasks, newTask]);
       await waitFor(() =>

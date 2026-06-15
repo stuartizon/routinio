@@ -9,6 +9,15 @@ export interface TaskIconOption {
 }
 
 export const TASK_ICONS: TaskIconOption[] = [
+  // General
+  {
+    id: 'check-mark',
+    label: 'Check mark',
+    category: 'General',
+    keywords: ['done', 'complete', 'task', 'default', 'tick'],
+    source: require('../assets/task-icons/check-mark.png'),
+  },
+
   // Morning & sleep
   {
     id: 'alarm-clock',
