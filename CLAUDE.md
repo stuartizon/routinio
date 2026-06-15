@@ -70,6 +70,29 @@ complexity without benefit.
 **Persistence**: AsyncStorage, accessed only through a small `storage/`
 module so it can be mocked in tests. No remote sync, no backend.
 
+## Adding Task Icons
+
+Task icons live in `assets/task-icons/` (192x192 PNGs) and are registered in
+`constants/taskIcons.ts`. They're sourced from
+[Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0, credited on the
+About screen) — don't draw new icons from scratch.
+
+To add one:
+
+1. Find the emoji's codepoint and download its SVG, e.g.:
+   `https://raw.githubusercontent.com/jdecked/twemoji/main/assets/svg/2714.svg`
+2. Before rasterizing, set `width="192" height="192"` on the `<svg>` root
+   element. Without this, ImageMagick's SVG renderer rasterizes at the SVG's
+   tiny intrinsic size and upscales the result, producing a blurry icon.
+3. Convert to PNG with a transparent background:
+   `magick -background none <input>-192.svg -depth 8 -type PaletteAlpha PNG8:assets/task-icons/<id>.png`
+   — `-background none` is required, otherwise the canvas is filled with
+   opaque white instead of being transparent.
+4. Verify with `identify -verbose assets/task-icons/<id>.png` that the size
+   is `192x192` and `Type: PaletteAlpha` (i.e. it has transparency).
+5. Add an entry to `TASK_ICONS` in `constants/taskIcons.ts` (`id`, `label`,
+   `category`, `keywords`, `source: require(...)`).
+
 ## Coding Conventions
 
 - TypeScript strict mode is on — no `any`, no implicit `undefined`/`null`
