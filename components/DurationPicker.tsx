@@ -38,7 +38,7 @@ export function DurationPicker({ durationMinutes, onChange }: DurationPickerProp
   }
 
   return (
-    <View style={[styles.card, { backgroundColor: paperTheme.colors.surface }]}>
+    <View style={styles.card}>
       <View
         pointerEvents="none"
         style={[styles.highlight, { backgroundColor: paperTheme.colors.primaryContainer }]}
@@ -146,7 +146,6 @@ function WheelColumn({ values, selectedValue, accessibilityLabel, onChange }: Wh
 const styles = StyleSheet.create({
   card: {
     marginTop: 24,
-    borderRadius: 28,
     paddingHorizontal: 8,
     paddingTop: 8,
   },
