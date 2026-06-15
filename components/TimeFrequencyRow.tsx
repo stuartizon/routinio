@@ -22,7 +22,13 @@ export function TimeFrequencyRow({ time, frequency, onChangeTime, onChangeFreque
 
   return (
     <>
-      <Chip icon="alarm" accessibilityLabel="Edit alarm time and frequency" onPress={() => setIsOpen(true)}>
+      <Chip
+        icon="alarm"
+        accessibilityLabel="Edit alarm time and frequency"
+        onPress={() => setIsOpen(true)}
+        style={{ backgroundColor: paperTheme.colors.primaryContainer }}
+        textStyle={{ color: paperTheme.colors.onPrimaryContainer }}
+      >
         {formatTime(time)} · <FrequencyLabel frequency={frequency} />
       </Chip>
 
