@@ -297,7 +297,7 @@ describe('TaskDetail', () => {
     it('renders an accessible save action', async () => {
       await renderScreen();
 
-      expect(screen.getByLabelText('Save task')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Save task' })).toBeOnTheScreen();
     });
 
     it('persists all draft changes and navigates back when the save action is pressed', async () => {
@@ -319,7 +319,7 @@ describe('TaskDetail', () => {
 
       await fireEvent.press(screen.getByLabelText('Increase duration'));
 
-      fireEvent.press(screen.getByLabelText('Save task'));
+      fireEvent.press(screen.getByRole('button', { name: 'Save task' }));
 
       expect(updateTask).toHaveBeenCalledWith('morning', 'wake', {
         name: 'Wake up slowly',
@@ -337,7 +337,21 @@ describe('TaskDetail', () => {
       fireEvent.changeText(input, '   ');
       await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
 
-      expect(screen.getByLabelText('Save task')).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
+    });
+
+    it('disables the save action when there are no unsaved changes', async () => {
+      await renderScreen();
+
+      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
+    });
+
+    it('enables the save action once a change is made', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Increase duration'));
+
+      expect(screen.getByRole('button', { name: 'Save task' })).toBeEnabled();
     });
   });
 

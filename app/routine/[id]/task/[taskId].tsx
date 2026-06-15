@@ -46,7 +46,7 @@ export default function TaskDetail() {
   const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
   const isDirty = !!task
     && (effectiveName !== task.name || draftIcon !== task.icon || draftDurationMinutes !== task.durationMinutes);
-  const isSaveDisabled = isEditingName && isNameDraftEmpty;
+  const isSaveDisabled = (isEditingName && isNameDraftEmpty) || !isDirty;
 
   function startEditingName() {
     if (!task) {
@@ -145,14 +145,6 @@ export default function TaskDetail() {
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
         <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
-        <Appbar.Content title="" />
-        <Appbar.Action
-          icon="check"
-          accessibilityLabel="Save task"
-          onPress={handleSave}
-          disabled={isSaveDisabled}
-          rippleColor="transparent"
-        />
       </Appbar.Header>
       {task && (
         <>
@@ -222,14 +214,24 @@ export default function TaskDetail() {
               </View>
             </View>
 
-            <Button
-              mode="outlined"
-              textColor={paperTheme.colors.error}
-              style={[styles.deleteButton, { borderColor: paperTheme.colors.error }]}
-              onPress={() => setIsDeleteDialogVisible(true)}
-            >
-              Delete task
-            </Button>
+            <View style={styles.actionsRow}>
+              <Button
+                mode="outlined"
+                textColor={paperTheme.colors.error}
+                style={[styles.actionButton, { borderColor: paperTheme.colors.error }]}
+                onPress={() => setIsDeleteDialogVisible(true)}
+              >
+                Delete task
+              </Button>
+              <Button
+                mode="contained"
+                style={styles.actionButton}
+                onPress={handleSave}
+                disabled={isSaveDisabled}
+              >
+                Save task
+              </Button>
+            </View>
           </View>
 
           {isPickerExpanded && (
@@ -333,9 +335,13 @@ const styles = StyleSheet.create({
     minWidth: 120,
     textAlign: 'center',
   },
-  deleteButton: {
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 12,
     marginTop: 40,
-    alignSelf: 'center',
+  },
+  actionButton: {
+    flex: 1,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
