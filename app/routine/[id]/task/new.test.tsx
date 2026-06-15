@@ -1,0 +1,348 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { BackHandler } from 'react-native';
+import { MD3LightTheme, PaperProvider } from 'react-native-paper';
+
+import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
+import { getTaskIcon } from '../../../../constants/taskIcons';
+import type { Routine } from '../../../../types/routine';
+import AddTask from './new';
+
+jest.mock('../../../../contexts/RoutinesContext');
+jest.mock('expo-router', () => ({
+  useRouter: jest.fn(),
+  useLocalSearchParams: jest.fn(),
+}));
+
+const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
+const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
+const mockUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<typeof useLocalSearchParams>;
+
+async function pressHardwareBack() {
+  const addEventListener = BackHandler.addEventListener as jest.Mock;
+  const [, handler] = addEventListener.mock.calls[addEventListener.mock.calls.length - 1];
+  let result: boolean | null | undefined;
+  await act(async () => {
+    result = handler();
+  });
+  return result;
+}
+
+const morningRoutine: Routine = {
+  id: 'morning',
+  name: 'Morning Routine',
+  time: '07:00',
+  recurrenceLabel: 'Every day',
+  tasks: [
+    { id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' },
+  ],
+};
+
+function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> = {}) {
+  mockUseRoutines.mockReturnValue({
+    routines: [morningRoutine],
+    isLoading: false,
+    moveRoutine: jest.fn(),
+    moveTask: jest.fn(),
+    renameRoutine: jest.fn(),
+    updateTask: jest.fn(),
+    addTask: jest.fn(),
+    deleteTask: jest.fn(),
+    loadSampleData: jest.fn(),
+    ...overrides,
+  });
+}
+
+function renderScreen() {
+  return render(
+    <PaperProvider>
+      <AddTask />
+    </PaperProvider>,
+  );
+}
+
+describe('AddTask', () => {
+  beforeEach(() => {
+    jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() });
+    mockUseLocalSearchParams.mockReturnValue({ id: 'morning' });
+    mockUseRouter.mockReturnValue({ back: jest.fn(), push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+    mockRoutines();
+  });
+
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
+
+  it('does not crash if the routine is not found', async () => {
+    mockRoutines({ routines: [] });
+
+    await renderScreen();
+
+    expect(screen.getByLabelText('Back')).toBeOnTheScreen();
+  });
+
+  describe('initial state', () => {
+    it('shows an empty, focused name field', async () => {
+      await renderScreen();
+
+      expect(screen.getByLabelText('Task name')).toHaveDisplayValue('');
+    });
+
+    it('does not show a validation error for the empty name', async () => {
+      await renderScreen();
+
+      expect(screen.queryByText("Task name can't be empty")).toBeNull();
+    });
+
+    it('shows placeholder text in the empty name field', async () => {
+      await renderScreen();
+
+      expect(screen.getByPlaceholderText('e.g. Brush teeth')).toBeOnTheScreen();
+    });
+
+    it('shows the placeholder text in a lighter grey', async () => {
+      await renderScreen();
+
+      await waitFor(() =>
+        expect(screen.getByPlaceholderText('e.g. Brush teeth').props.placeholderTextColor)
+          .toBe(MD3LightTheme.colors.outline),
+      );
+    });
+
+    it('renders the default icon', async () => {
+      await renderScreen();
+
+      expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('check-mark')?.source);
+    });
+
+    it('renders the default duration', async () => {
+      await renderScreen();
+
+      expect(screen.getByText('5 min')).toBeOnTheScreen();
+    });
+
+    it('disables the save action while the name is empty', async () => {
+      await renderScreen();
+
+      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
+    });
+  });
+
+  describe('entering a name', () => {
+    it('enables the save action once a name is typed, without requiring the field to be committed', async () => {
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+
+      expect(screen.getByRole('button', { name: 'Save task' })).toBeEnabled();
+    });
+
+    it('shows a validation error once the name field is cleared after being typed in', async () => {
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      fireEvent.changeText(input, '');
+
+      await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
+      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
+    });
+
+    it('switches to display mode with an edit control once a name is committed', async () => {
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      fireEvent(input, 'submitEditing');
+
+      await waitFor(() => expect(screen.getByText('Brush teeth')).toBeOnTheScreen());
+      expect(screen.getByLabelText('Edit task name')).toBeOnTheScreen();
+    });
+  });
+
+  describe('icon', () => {
+    it('updates the icon preview when an icon is selected, without persisting', async () => {
+      const addTask = jest.fn();
+      mockRoutines({ addTask });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Choose task icon'));
+      await fireEvent.press(screen.getByLabelText('Bed icon'));
+
+      expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('bed')?.source);
+      expect(addTask).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('duration stepper', () => {
+    it('increases the displayed duration without persisting', async () => {
+      const addTask = jest.fn();
+      mockRoutines({ addTask });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Increase duration'));
+
+      expect(screen.getByText('5 min 30 sec')).toBeOnTheScreen();
+      expect(addTask).not.toHaveBeenCalled();
+    });
+
+    it('decreases the displayed duration without persisting', async () => {
+      const addTask = jest.fn();
+      mockRoutines({ addTask });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Decrease duration'));
+
+      expect(screen.getByText('4 min 30 sec')).toBeOnTheScreen();
+      expect(addTask).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('saving', () => {
+    it('creates the task with the entered values and navigates back when Save is pressed', async () => {
+      const back = jest.fn();
+      const addTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addTask });
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      await fireEvent.press(screen.getByLabelText('Choose task icon'));
+      await fireEvent.press(screen.getByLabelText('Bed icon'));
+      await fireEvent.press(screen.getByLabelText('Increase duration'));
+
+      fireEvent.press(screen.getByRole('button', { name: 'Save task' }));
+
+      expect(addTask).toHaveBeenCalledWith('morning', {
+        name: 'Brush teeth',
+        icon: 'bed',
+        durationMinutes: 5.5,
+      });
+      expect(back).toHaveBeenCalled();
+    });
+  });
+
+  describe('discard action', () => {
+    it('renders an accessible discard action that navigates back without persisting', async () => {
+      const back = jest.fn();
+      const addTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addTask });
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      fireEvent.press(screen.getByRole('button', { name: 'Discard' }));
+
+      expect(addTask).not.toHaveBeenCalled();
+      expect(back).toHaveBeenCalled();
+    });
+
+    it('does not render a delete action', async () => {
+      await renderScreen();
+
+      expect(screen.queryByText('Delete task')).toBeNull();
+    });
+  });
+
+  describe('unsaved changes warning', () => {
+    it('shows a warning dialog instead of navigating back, even with no changes made', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Back'));
+
+      expect(await screen.findByText('Discard changes?')).toBeOnTheScreen();
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('shows the warning dialog when the hardware back button is pressed', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      const handled = await pressHardwareBack();
+
+      expect(await screen.findByText('Discard changes?')).toBeOnTheScreen();
+      expect(back).not.toHaveBeenCalled();
+      expect(handled).toBe(true);
+    });
+
+    it('keeps the user on the screen and preserves the draft when Cancel is pressed', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      fireEvent.press(screen.getByText('Cancel'));
+
+      expect(back).not.toHaveBeenCalled();
+      expect(screen.getByText('Brush teeth')).toBeOnTheScreen();
+    });
+
+    it('discards without persisting and navigates back when Discard is pressed', async () => {
+      const back = jest.fn();
+      const addTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addTask });
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      const dialogDiscardButtons = screen.getAllByText('Discard');
+      fireEvent.press(dialogDiscardButtons[dialogDiscardButtons.length - 1]);
+
+      expect(addTask).not.toHaveBeenCalled();
+      expect(back).toHaveBeenCalled();
+    });
+
+    it('disables Save in the dialog while the name is empty', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+
+      const dialogSaveButtons = screen.getAllByText('Save');
+      expect(dialogSaveButtons[dialogSaveButtons.length - 1]).toBeDisabled();
+    });
+
+    it('creates the task and navigates back when Save is pressed in the dialog', async () => {
+      const back = jest.fn();
+      const addTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addTask });
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Brush teeth');
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      fireEvent.press(screen.getByText('Save'));
+
+      expect(addTask).toHaveBeenCalledWith('morning', {
+        name: 'Brush teeth',
+        icon: 'check-mark',
+        durationMinutes: 5,
+      });
+      expect(back).toHaveBeenCalled();
+    });
+  });
+});

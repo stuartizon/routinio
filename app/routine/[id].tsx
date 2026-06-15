@@ -14,7 +14,7 @@ export default function RoutineDetail() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines, moveTask, renameRoutine, addTask } = useRoutinesContext();
+  const { routines, moveTask, renameRoutine } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
 
   const [isEditingName, setIsEditingName] = useState(false);
@@ -63,8 +63,7 @@ export default function RoutineDetail() {
     if (!routine) {
       return;
     }
-    const newTask = addTask(routine.id);
-    router.push(`/routine/${routine.id}/task/${newTask.id}?focusName=1`);
+    router.push(`/routine/${routine.id}/task/new`);
   }
 
   return (

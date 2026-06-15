@@ -113,18 +113,17 @@ describe('RoutineDetail', () => {
       expect(screen.getByLabelText('Add task')).toBeOnTheScreen();
     });
 
-    it('creates a new task and navigates to its detail screen with the name focused', async () => {
+    it('navigates to the add task screen', async () => {
       const push = jest.fn();
-      const newTask = { id: 'new-task', name: 'New task', durationMinutes: 5, icon: '' };
-      const addTask = jest.fn().mockReturnValue(newTask);
+      const addTask = jest.fn();
       mockUseRouter.mockReturnValue({ back: jest.fn(), push } as unknown as ReturnType<typeof useRouter>);
       mockRoutines({ addTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Add task'));
 
-      expect(addTask).toHaveBeenCalledWith('morning');
-      expect(push).toHaveBeenCalledWith('/routine/morning/task/new-task?focusName=1');
+      expect(addTask).not.toHaveBeenCalled();
+      expect(push).toHaveBeenCalledWith('/routine/morning/task/new');
     });
   });
 

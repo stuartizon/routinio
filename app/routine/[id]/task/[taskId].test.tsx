@@ -110,22 +110,6 @@ describe('TaskDetail', () => {
     expect(screen.getByLabelText('Back')).toBeOnTheScreen();
   });
 
-  describe('newly created tasks', () => {
-    it('auto-focuses the name field when navigated to with focusName', async () => {
-      mockUseLocalSearchParams.mockReturnValue({ id: 'morning', taskId: 'wake', focusName: '1' });
-
-      await renderScreen();
-
-      await waitFor(() => expect(screen.getByDisplayValue('Wake up')).toBeOnTheScreen());
-    });
-
-    it('does not auto-focus the name field without the focusName param', async () => {
-      await renderScreen();
-
-      expect(screen.queryByLabelText('Task name')).toBeNull();
-    });
-  });
-
   describe('editing the task name', () => {
     it('has an accessible edit control', async () => {
       await renderScreen();

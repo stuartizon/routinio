@@ -328,7 +328,7 @@ describe('useRoutines', () => {
   });
 
   describe('addTask', () => {
-    it('appends a new task with default values to the matching routine and persists it', async () => {
+    it('appends a new task with the given values to the matching routine and persists it', async () => {
       mockLoadRoutines.mockResolvedValue([routineWithTasks]);
 
       const { result } = await renderHook(() => useRoutines());
@@ -337,10 +337,10 @@ describe('useRoutines', () => {
 
       let newTask: Task | undefined;
       await act(async () => {
-        newTask = result.current.addTask('multi');
+        newTask = result.current.addTask('multi', { name: 'Brush teeth', durationMinutes: 2, icon: 'toothbrush' });
       });
 
-      expect(newTask).toMatchObject({ name: 'New task', durationMinutes: 5, icon: 'check-mark' });
+      expect(newTask).toMatchObject({ name: 'Brush teeth', durationMinutes: 2, icon: 'toothbrush' });
       expect(newTask?.id).toBeTruthy();
       expect(result.current.routines[0].tasks).toEqual([...routineWithTasks.tasks, newTask]);
       await waitFor(() =>
@@ -358,7 +358,7 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.addTask('multi');
+        result.current.addTask('multi', { name: 'Brush teeth', durationMinutes: 2, icon: 'toothbrush' });
       });
 
       expect(result.current.routines[0]).toEqual(routineA);
@@ -374,8 +374,8 @@ describe('useRoutines', () => {
       let first: Task | undefined;
       let second: Task | undefined;
       await act(async () => {
-        first = result.current.addTask('multi');
-        second = result.current.addTask('multi');
+        first = result.current.addTask('multi', { name: 'Brush teeth', durationMinutes: 2, icon: 'toothbrush' });
+        second = result.current.addTask('multi', { name: 'Floss', durationMinutes: 1, icon: 'floss' });
       });
 
       expect(first?.id).not.toEqual(second?.id);

@@ -1,22 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Image, Pressable, StyleSheet, View } from 'react-native';
-import { Appbar, Button, Dialog, HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react-native-paper';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackHandler, StyleSheet, View } from 'react-native';
+import { Appbar, Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
 
-import { IconPicker } from '../../../../components/IconPicker';
-import { getTaskIcon } from '../../../../constants/taskIcons';
+import { DURATION_STEP_MINUTES, MIN_DURATION_MINUTES, TaskFields } from '../../../../components/TaskFields';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
-import { formatDuration } from '../../../../utils/time';
-
-const DURATION_STEP_MINUTES = 0.5;
-const MIN_DURATION_MINUTES = 0.5;
 
 export default function TaskDetail() {
   const paperTheme = useTheme();
-  const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { id, taskId, focusName } = useLocalSearchParams<{ id: string; taskId: string; focusName?: string }>();
+  const { id, taskId } = useLocalSearchParams<{ id: string; taskId: string }>();
   const { routines, updateTask, deleteTask } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
   const task = routine?.tasks.find((candidate) => candidate.id === taskId);
@@ -116,16 +109,6 @@ export default function TaskDetail() {
     return () => subscription.remove();
   });
 
-  const hasAutoFocusedName = useRef(false);
-
-  useEffect(() => {
-    if (focusName && task && !hasAutoFocusedName.current) {
-      hasAutoFocusedName.current = true;
-      setNameDraft(draftName);
-      setIsEditingName(true);
-    }
-  }, [focusName, task, draftName]);
-
   function decreaseDuration() {
     setDraftDurationMinutes((current) => Math.max(MIN_DURATION_MINUTES, current - DURATION_STEP_MINUTES));
   }
@@ -139,124 +122,50 @@ export default function TaskDetail() {
     setIsPickerExpanded(false);
   }
 
-  const icon = getTaskIcon(draftIcon);
-
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
         <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
       </Appbar.Header>
       {task && (
-        <>
-          <View style={styles.content}>
-            <View style={styles.nameRow}>
-              {isEditingName ? (
-                <TextInput
-                  mode="flat"
-                  dense
-                  value={nameDraft}
-                  onChangeText={setNameDraft}
-                  onSubmitEditing={commitNameEdit}
-                  onBlur={commitNameEdit}
-                  error={isNameDraftEmpty}
-                  autoFocus
-                  accessibilityLabel="Task name"
-                  style={styles.nameInput}
-                  contentStyle={paperTheme.fonts.headlineMedium}
-                />
-              ) : (
-                <>
-                  <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
-                    {draftName}
-                  </Text>
-                  <IconButton
-                    icon="pencil"
-                    iconColor={paperTheme.colors.outline}
-                    accessibilityLabel="Edit task name"
-                    onPress={startEditingName}
-                  />
-                </>
-              )}
-            </View>
-            {isEditingName && isNameDraftEmpty && (
-              <HelperText type="error" visible>
-                Task name can&apos;t be empty
-              </HelperText>
-            )}
+        <View style={styles.content}>
+          <TaskFields
+            name={draftName}
+            isEditingName={isEditingName}
+            nameDraft={nameDraft}
+            onChangeNameDraft={setNameDraft}
+            onStartEditingName={startEditingName}
+            onCommitNameEdit={commitNameEdit}
+            showNameError={isEditingName && isNameDraftEmpty}
+            icon={draftIcon}
+            isPickerExpanded={isPickerExpanded}
+            onOpenPicker={() => setIsPickerExpanded(true)}
+            onClosePicker={() => setIsPickerExpanded(false)}
+            onSelectIcon={handleSelectIcon}
+            durationMinutes={draftDurationMinutes}
+            onDecreaseDuration={decreaseDuration}
+            onIncreaseDuration={increaseDuration}
+          />
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Choose task icon"
-              onPress={() => setIsPickerExpanded(true)}
-              style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
+          <View style={styles.actionsRow}>
+            <Button
+              mode="outlined"
+              textColor={paperTheme.colors.error}
+              style={[styles.actionButton, { borderColor: paperTheme.colors.error }]}
+              onPress={() => setIsDeleteDialogVisible(true)}
             >
-              {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
-            </Pressable>
-
-            <View style={[styles.durationCard, { backgroundColor: paperTheme.colors.surface }]}>
-              <View style={styles.durationRow}>
-                <IconButton
-                  icon="minus"
-                  accessibilityLabel="Decrease duration"
-                  onPress={decreaseDuration}
-                  disabled={draftDurationMinutes <= MIN_DURATION_MINUTES}
-                  rippleColor="transparent"
-                />
-                <Text variant="titleMedium" style={styles.durationValue}>
-                  {formatDuration(draftDurationMinutes)}
-                </Text>
-                <IconButton
-                  icon="plus"
-                  accessibilityLabel="Increase duration"
-                  onPress={increaseDuration}
-                  rippleColor="transparent"
-                />
-              </View>
-            </View>
-
-            <View style={styles.actionsRow}>
-              <Button
-                mode="outlined"
-                textColor={paperTheme.colors.error}
-                style={[styles.actionButton, { borderColor: paperTheme.colors.error }]}
-                onPress={() => setIsDeleteDialogVisible(true)}
-              >
-                Delete task
-              </Button>
-              <Button
-                mode="contained"
-                style={styles.actionButton}
-                onPress={handleSave}
-                disabled={isSaveDisabled}
-              >
-                Save task
-              </Button>
-            </View>
+              Delete task
+            </Button>
+            <Button
+              mode="contained"
+              style={styles.actionButton}
+              onPress={handleSave}
+              disabled={isSaveDisabled}
+            >
+              Save task
+            </Button>
           </View>
-
-          {isPickerExpanded && (
-            <View style={styles.overlay} accessibilityViewIsModal>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close icon picker"
-                onPress={() => setIsPickerExpanded(false)}
-                style={[styles.scrim, { backgroundColor: paperTheme.colors.backdrop }]}
-              />
-              <View
-                style={[
-                  styles.pickerSheet,
-                  { backgroundColor: paperTheme.colors.surface, paddingBottom: insets.bottom },
-                ]}
-              >
-                <View
-                  style={[styles.pickerHandle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
-                  importantForAccessibility="no-hide-descendants"
-                />
-                <IconPicker selectedIconId={draftIcon} onSelect={handleSelectIcon} />
-              </View>
-            </View>
-          )}
-        </>
+        </View>
       )}
       <Portal>
         <Dialog visible={isDiscardDialogVisible} onDismiss={() => setIsDiscardDialogVisible(false)}>
@@ -293,49 +202,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
   },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 48,
-    overflow: 'hidden',
-  },
-  nameText: {
-    flex: 1,
-  },
-  nameInput: {
-    flex: 1,
-    height: 40,
-    backgroundColor: 'transparent',
-    paddingHorizontal: 0,
-  },
-  iconPreview: {
-    width: 112,
-    height: 112,
-    borderRadius: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    marginTop: 32,
-  },
-  iconPreviewImage: {
-    width: 64,
-    height: 64,
-  },
-  durationCard: {
-    alignSelf: 'center',
-    marginTop: 40,
-    borderRadius: 28,
-    paddingVertical: 4,
-  },
-  durationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  durationValue: {
-    minWidth: 120,
-    textAlign: 'center',
-  },
   actionsRow: {
     flexDirection: 'row',
     gap: 12,
@@ -343,26 +209,5 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     flex: 1,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'flex-end',
-  },
-  scrim: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  pickerSheet: {
-    height: '75%',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    overflow: 'hidden',
-    paddingTop: 8,
-  },
-  pickerHandle: {
-    width: 32,
-    height: 4,
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginVertical: 8,
   },
 });

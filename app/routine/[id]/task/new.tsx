@@ -1,0 +1,173 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { BackHandler, StyleSheet, View } from 'react-native';
+import { Appbar, Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
+
+import { DURATION_STEP_MINUTES, MIN_DURATION_MINUTES, TaskFields } from '../../../../components/TaskFields';
+import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
+
+const DEFAULT_TASK_ICON = 'check-mark';
+const DEFAULT_TASK_DURATION_MINUTES = 5;
+
+export default function AddTask() {
+  const paperTheme = useTheme();
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { routines, addTask } = useRoutinesContext();
+  const routine = routines.find((candidate) => candidate.id === id);
+
+  const [isEditingName, setIsEditingName] = useState(true);
+  const [nameDraft, setNameDraft] = useState('');
+  const [hasTouchedName, setHasTouchedName] = useState(false);
+  const [draftName, setDraftName] = useState('');
+  const [draftIcon, setDraftIcon] = useState(DEFAULT_TASK_ICON);
+  const [draftDurationMinutes, setDraftDurationMinutes] = useState(DEFAULT_TASK_DURATION_MINUTES);
+  const [isPickerExpanded, setIsPickerExpanded] = useState(false);
+  const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
+  const isNameDraftEmpty = nameDraft.trim().length === 0;
+
+  const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
+  const isSaveDisabled = effectiveName.length === 0;
+  const showNameError = isEditingName && isNameDraftEmpty && hasTouchedName;
+
+  function startEditingName() {
+    setNameDraft(draftName);
+    setIsEditingName(true);
+  }
+
+  function commitNameEdit() {
+    if (isNameDraftEmpty) {
+      return;
+    }
+    setDraftName(nameDraft.trim());
+    setIsEditingName(false);
+  }
+
+  function handleChangeNameDraft(text: string) {
+    setNameDraft(text);
+    setHasTouchedName(true);
+  }
+
+  function handleSave() {
+    if (!routine || isSaveDisabled) {
+      return;
+    }
+    addTask(routine.id, { name: effectiveName, icon: draftIcon, durationMinutes: draftDurationMinutes });
+    router.back();
+  }
+
+  function handleBack() {
+    if (isDiscardDialogVisible) {
+      setIsDiscardDialogVisible(false);
+      return;
+    }
+    if (isPickerExpanded) {
+      setIsPickerExpanded(false);
+      return;
+    }
+    if (isEditingName && !isNameDraftEmpty) {
+      commitNameEdit();
+    }
+    setIsDiscardDialogVisible(true);
+  }
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      handleBack();
+      return true;
+    });
+    return () => subscription.remove();
+  });
+
+  function decreaseDuration() {
+    setDraftDurationMinutes((current) => Math.max(MIN_DURATION_MINUTES, current - DURATION_STEP_MINUTES));
+  }
+
+  function increaseDuration() {
+    setDraftDurationMinutes((current) => current + DURATION_STEP_MINUTES);
+  }
+
+  function handleSelectIcon(iconId: string) {
+    setDraftIcon(iconId);
+    setIsPickerExpanded(false);
+  }
+
+  return (
+    <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
+      <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
+        <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
+      </Appbar.Header>
+      {routine && (
+        <View style={styles.content}>
+          <TaskFields
+            name={draftName}
+            isEditingName={isEditingName}
+            nameDraft={nameDraft}
+            onChangeNameDraft={handleChangeNameDraft}
+            onStartEditingName={startEditingName}
+            onCommitNameEdit={commitNameEdit}
+            showNameError={showNameError}
+            namePlaceholder="e.g. Brush teeth"
+            icon={draftIcon}
+            isPickerExpanded={isPickerExpanded}
+            onOpenPicker={() => setIsPickerExpanded(true)}
+            onClosePicker={() => setIsPickerExpanded(false)}
+            onSelectIcon={handleSelectIcon}
+            durationMinutes={draftDurationMinutes}
+            onDecreaseDuration={decreaseDuration}
+            onIncreaseDuration={increaseDuration}
+          />
+
+          <View style={styles.actionsRow}>
+            <Button
+              mode="outlined"
+              style={styles.actionButton}
+              onPress={() => router.back()}
+            >
+              Discard
+            </Button>
+            <Button
+              mode="contained"
+              style={styles.actionButton}
+              onPress={handleSave}
+              disabled={isSaveDisabled}
+            >
+              Save task
+            </Button>
+          </View>
+        </View>
+      )}
+      <Portal>
+        <Dialog visible={isDiscardDialogVisible} onDismiss={() => setIsDiscardDialogVisible(false)}>
+          <Dialog.Title>Discard changes?</Dialog.Title>
+          <Dialog.Content>
+            <Text variant="bodyMedium">Your changes haven&apos;t been saved.</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
+            <Button onPress={() => router.back()}>Discard</Button>
+            <Button onPress={handleSave} disabled={isSaveDisabled}>Save</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 16,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 40,
+  },
+  actionButton: {
+    flex: 1,
+  },
+});

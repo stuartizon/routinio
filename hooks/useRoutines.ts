@@ -4,10 +4,6 @@ import { loadRoutines, saveRoutines } from '../storage/routines';
 import { sampleRoutines } from '../storage/sampleRoutines';
 import type { Routine, Task } from '../types/routine';
 
-const NEW_TASK_NAME = 'New task';
-const NEW_TASK_DURATION_MINUTES = 5;
-const NEW_TASK_ICON = 'check-mark';
-
 function createTaskId(): string {
   return `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -23,7 +19,7 @@ export interface UseRoutinesResult {
     taskId: string,
     updates: Partial<Pick<Task, 'name' | 'durationMinutes' | 'icon'>>,
   ) => void;
-  addTask: (routineId: string) => Task;
+  addTask: (routineId: string, input: Omit<Task, 'id'>) => Task;
   deleteTask: (routineId: string, taskId: string) => void;
   loadSampleData: () => void;
 }
@@ -120,12 +116,10 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
-  function addTask(routineId: string): Task {
+  function addTask(routineId: string, input: Omit<Task, 'id'>): Task {
     const newTask: Task = {
       id: createTaskId(),
-      name: NEW_TASK_NAME,
-      durationMinutes: NEW_TASK_DURATION_MINUTES,
-      icon: NEW_TASK_ICON,
+      ...input,
     };
 
     setRoutines((current) => {
