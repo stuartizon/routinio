@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { IconButton, Text, useTheme } from 'react-native-paper';
@@ -35,12 +36,17 @@ export function DurationStepper({ durationMinutes, onDecrease, onIncrease }: Dur
     }
   }
 
+  function triggerStep(step: () => void) {
+    Haptics.selectionAsync();
+    step();
+  }
+
   function handlePressIn(step: () => void) {
     isRepeating.current = false;
     holdTimeout.current = setTimeout(() => {
       isRepeating.current = true;
-      step();
-      repeatInterval.current = setInterval(step, HOLD_REPEAT_INTERVAL_MS);
+      triggerStep(step);
+      repeatInterval.current = setInterval(() => triggerStep(step), HOLD_REPEAT_INTERVAL_MS);
     }, HOLD_DELAY_MS);
   }
 
@@ -49,7 +55,7 @@ export function DurationStepper({ durationMinutes, onDecrease, onIncrease }: Dur
       isRepeating.current = false;
       return;
     }
-    step();
+    triggerStep(step);
   }
 
   return (

@@ -2,9 +2,12 @@ import type { ComponentProps } from 'react';
 import { act } from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import * as Haptics from 'expo-haptics';
 import { PaperProvider } from 'react-native-paper';
 
 import { DurationStepper, MIN_DURATION_MINUTES } from './DurationStepper';
+
+const mockSelectionAsync = Haptics.selectionAsync as jest.Mock;
 
 function renderWithPaper(props: Partial<ComponentProps<typeof DurationStepper>> = {}) {
   return render(
@@ -20,6 +23,10 @@ function renderWithPaper(props: Partial<ComponentProps<typeof DurationStepper>> 
 }
 
 describe('DurationStepper', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   it('renders the formatted duration', async () => {
     await renderWithPaper({ durationMinutes: 90 });
 
@@ -42,6 +49,15 @@ describe('DurationStepper', () => {
     await fireEvent.press(screen.getByLabelText('Decrease duration'));
 
     expect(onDecrease).toHaveBeenCalledTimes(1);
+  });
+
+  it('triggers a selection haptic for each step', async () => {
+    await renderWithPaper();
+
+    await fireEvent.press(screen.getByLabelText('Increase duration'));
+    await fireEvent.press(screen.getByLabelText('Decrease duration'));
+
+    expect(mockSelectionAsync).toHaveBeenCalledTimes(2);
   });
 
   it('disables the decrease button at the minimum duration', async () => {
@@ -83,6 +99,7 @@ describe('DurationStepper', () => {
         jest.advanceTimersByTime(1000);
       });
       expect(onIncrease).toHaveBeenCalledTimes(4);
+      expect(mockSelectionAsync).toHaveBeenCalledTimes(4);
     });
 
     it('does not double-fire onIncrease when a held press is released', async () => {

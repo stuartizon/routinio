@@ -5,6 +5,7 @@ jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock
 // expo-haptics requires a native module that isn't available under Jest.
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),
+  selectionAsync: jest.fn(),
   ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy', Soft: 'soft', Rigid: 'rigid' },
 }));
 
