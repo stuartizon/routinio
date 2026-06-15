@@ -63,13 +63,11 @@ export function EditableTitle({
           </>
         )}
       </View>
-      <HelperText
-        type="error"
-        visible={showError}
-        importantForAccessibility={showError ? 'yes' : 'no-hide-descendants'}
-      >
-        {errorMessage}
-      </HelperText>
+      {showError && (
+        <HelperText type="error" visible>
+          {errorMessage}
+        </HelperText>
+      )}
     </>
   );
 }
