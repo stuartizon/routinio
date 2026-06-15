@@ -90,11 +90,13 @@ export function TaskFields({
           </>
         )}
       </View>
-      {showNameError && (
-        <HelperText type="error" visible>
-          Task name can&apos;t be empty
-        </HelperText>
-      )}
+      <HelperText
+        type="error"
+        visible={showNameError}
+        importantForAccessibility={showNameError ? 'yes' : 'no-hide-descendants'}
+      >
+        Task name can&apos;t be empty
+      </HelperText>
 
       <Pressable
         accessibilityRole="button"
@@ -186,7 +188,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
-    marginTop: 32,
+    marginTop: 16,
   },
   iconPreviewImage: {
     width: 64,
