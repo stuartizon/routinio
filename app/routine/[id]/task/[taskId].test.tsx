@@ -48,6 +48,7 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
     renameRoutine: jest.fn(),
     updateTask: jest.fn(),
     addTask: jest.fn(),
+    deleteTask: jest.fn(),
     loadSampleData: jest.fn(),
     ...overrides,
   });
@@ -426,6 +427,69 @@ describe('TaskDetail', () => {
 
       expect(back).not.toHaveBeenCalled();
       expect(handled).toBe(true);
+    });
+  });
+
+  describe('deleting the task', () => {
+    it('renders an accessible delete action', async () => {
+      await renderScreen();
+
+      expect(screen.getByText('Delete task')).toBeOnTheScreen();
+    });
+
+    it('shows a confirmation dialog when the delete action is pressed', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByText('Delete task'));
+
+      expect(await screen.findByText('Delete this task?')).toBeOnTheScreen();
+    });
+
+    it('keeps the task and stays on the screen when the dialog is cancelled', async () => {
+      const back = jest.fn();
+      const deleteTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ deleteTask });
+      await renderScreen();
+
+      fireEvent.press(screen.getByText('Delete task'));
+      await screen.findByText('Delete this task?');
+      fireEvent.press(screen.getByText('Cancel'));
+
+      expect(deleteTask).not.toHaveBeenCalled();
+      expect(back).not.toHaveBeenCalled();
+      expect(screen.getByText('Wake up')).toBeOnTheScreen();
+    });
+
+    it('deletes the task and navigates back when confirmed', async () => {
+      const back = jest.fn();
+      const deleteTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ deleteTask });
+      await renderScreen();
+
+      fireEvent.press(screen.getByText('Delete task'));
+      await screen.findByText('Delete this task?');
+      fireEvent.press(screen.getByText('Delete'));
+
+      expect(deleteTask).toHaveBeenCalledWith('morning', 'wake');
+      expect(back).toHaveBeenCalled();
+    });
+
+    it('does not show the unsaved changes dialog when navigating back after deleting', async () => {
+      const back = jest.fn();
+      const deleteTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ deleteTask });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Increase duration'));
+      fireEvent.press(screen.getByText('Delete task'));
+      await screen.findByText('Delete this task?');
+      fireEvent.press(screen.getByText('Delete'));
+
+      expect(screen.queryByText('Discard changes?')).toBeNull();
+      expect(back).toHaveBeenCalled();
     });
   });
 });

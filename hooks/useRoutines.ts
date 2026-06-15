@@ -24,6 +24,7 @@ export interface UseRoutinesResult {
     updates: Partial<Pick<Task, 'name' | 'durationMinutes' | 'icon'>>,
   ) => void;
   addTask: (routineId: string) => Task;
+  deleteTask: (routineId: string, taskId: string) => void;
   loadSampleData: () => void;
 }
 
@@ -138,10 +139,24 @@ export function useRoutines(): UseRoutinesResult {
     return newTask;
   }
 
+  function deleteTask(routineId: string, taskId: string) {
+    setRoutines((current) => {
+      const next = current.map((routine) => {
+        if (routine.id !== routineId) {
+          return routine;
+        }
+
+        return { ...routine, tasks: routine.tasks.filter((task) => task.id !== taskId) };
+      });
+      saveRoutines(next);
+      return next;
+    });
+  }
+
   function loadSampleData() {
     setRoutines(sampleRoutines);
     saveRoutines(sampleRoutines);
   }
 
-  return { routines, isLoading, moveRoutine, moveTask, renameRoutine, updateTask, addTask, loadSampleData };
+  return { routines, isLoading, moveRoutine, moveTask, renameRoutine, updateTask, addTask, deleteTask, loadSampleData };
 }

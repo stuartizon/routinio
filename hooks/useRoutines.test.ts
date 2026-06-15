@@ -381,4 +381,42 @@ describe('useRoutines', () => {
       expect(first?.id).not.toEqual(second?.id);
     });
   });
+
+  describe('deleteTask', () => {
+    it('removes the matching task from the routine and persists it', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.deleteTask('multi', 'task-2');
+      });
+
+      expect(result.current.routines[0].tasks).toEqual([
+        routineWithTasks.tasks[0],
+        routineWithTasks.tasks[2],
+      ]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([
+          { ...routineWithTasks, tasks: [routineWithTasks.tasks[0], routineWithTasks.tasks[2]] },
+        ]),
+      );
+    });
+
+    it('does not affect other routines', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.deleteTask('multi', 'task-1');
+      });
+
+      expect(result.current.routines[0]).toEqual(routineA);
+    });
+  });
 });

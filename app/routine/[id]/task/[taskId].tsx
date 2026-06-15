@@ -17,7 +17,7 @@ export default function TaskDetail() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id, taskId, focusName } = useLocalSearchParams<{ id: string; taskId: string; focusName?: string }>();
-  const { routines, updateTask } = useRoutinesContext();
+  const { routines, updateTask, deleteTask } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
   const task = routine?.tasks.find((candidate) => candidate.id === taskId);
 
@@ -25,6 +25,7 @@ export default function TaskDetail() {
   const [nameDraft, setNameDraft] = useState('');
   const [isPickerExpanded, setIsPickerExpanded] = useState(false);
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
+  const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
   const [draftName, setDraftName] = useState(task?.name ?? '');
@@ -71,7 +72,20 @@ export default function TaskDetail() {
     router.back();
   }
 
+  function handleDelete() {
+    if (!routine || !task) {
+      return;
+    }
+    deleteTask(routine.id, task.id);
+    setIsDeleteDialogVisible(false);
+    router.back();
+  }
+
   function handleBack() {
+    if (isDeleteDialogVisible) {
+      setIsDeleteDialogVisible(false);
+      return;
+    }
     if (isDiscardDialogVisible) {
       setIsDiscardDialogVisible(false);
       return;
@@ -207,6 +221,15 @@ export default function TaskDetail() {
                 />
               </View>
             </View>
+
+            <Button
+              mode="outlined"
+              textColor={paperTheme.colors.error}
+              style={[styles.deleteButton, { borderColor: paperTheme.colors.error }]}
+              onPress={() => setIsDeleteDialogVisible(true)}
+            >
+              Delete task
+            </Button>
           </View>
 
           {isPickerExpanded && (
@@ -242,6 +265,16 @@ export default function TaskDetail() {
           <Dialog.Actions>
             <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
             <Button onPress={() => router.back()}>Discard</Button>
+          </Dialog.Actions>
+        </Dialog>
+        <Dialog visible={isDeleteDialogVisible} onDismiss={() => setIsDeleteDialogVisible(false)}>
+          <Dialog.Title>Delete this task?</Dialog.Title>
+          <Dialog.Content>
+            <Text variant="bodyMedium">This will remove it from the routine.</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setIsDeleteDialogVisible(false)}>Cancel</Button>
+            <Button onPress={handleDelete} textColor={paperTheme.colors.error}>Delete</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>
@@ -299,6 +332,10 @@ const styles = StyleSheet.create({
   durationValue: {
     minWidth: 120,
     textAlign: 'center',
+  },
+  deleteButton: {
+    marginTop: 40,
+    alignSelf: 'center',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
