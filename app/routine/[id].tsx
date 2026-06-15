@@ -88,6 +88,7 @@ export default function RoutineDetail() {
     <Button
       mode="outlined"
       textColor={paperTheme.colors.error}
+      buttonColor={paperTheme.colors.surface}
       style={[styles.deleteButton, { borderColor: paperTheme.colors.error }]}
       onPress={() => setIsDeleteDialogVisible(true)}
     >

@@ -153,6 +153,7 @@ export default function TaskDetail() {
             <Button
               mode="outlined"
               textColor={paperTheme.colors.error}
+              buttonColor={paperTheme.colors.surface}
               style={[styles.actionButton, { borderColor: paperTheme.colors.error }]}
               onPress={() => setIsDeleteDialogVisible(true)}
             >

@@ -122,6 +122,7 @@ export default function AddTask() {
           <View style={styles.actionsRow}>
             <Button
               mode="outlined"
+              buttonColor={paperTheme.colors.surface}
               style={styles.actionButton}
               onPress={() => router.back()}
             >
