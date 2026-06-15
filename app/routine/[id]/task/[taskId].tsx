@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Image, Pressable, StyleSheet, View } from 'react-native';
-import { Appbar, HelperText, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconPicker } from '../../../../components/IconPicker';
@@ -24,25 +24,58 @@ export default function TaskDetail() {
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [isPickerExpanded, setIsPickerExpanded] = useState(false);
+  const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
+
+  const [draftName, setDraftName] = useState(task?.name ?? '');
+  const [draftIcon, setDraftIcon] = useState(task?.icon ?? '');
+  const [draftDurationMinutes, setDraftDurationMinutes] = useState(task?.durationMinutes ?? 0);
+
+  const hasInitializedDraft = useRef(false);
+
+  useEffect(() => {
+    if (task && !hasInitializedDraft.current) {
+      hasInitializedDraft.current = true;
+      setDraftName(task.name);
+      setDraftIcon(task.icon);
+      setDraftDurationMinutes(task.durationMinutes);
+    }
+  }, [task]);
+
+  const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
+  const isDirty = !!task
+    && (effectiveName !== task.name || draftIcon !== task.icon || draftDurationMinutes !== task.durationMinutes);
+  const isSaveDisabled = isEditingName && isNameDraftEmpty;
 
   function startEditingName() {
     if (!task) {
       return;
     }
-    setNameDraft(task.name);
+    setNameDraft(draftName);
     setIsEditingName(true);
   }
 
   function commitNameEdit() {
-    if (!routine || !task || isNameDraftEmpty) {
+    if (isNameDraftEmpty) {
       return;
     }
-    updateTask(routine.id, task.id, { name: nameDraft.trim() });
+    setDraftName(nameDraft.trim());
     setIsEditingName(false);
   }
 
+  function handleSave() {
+    if (!routine || !task || isSaveDisabled) {
+      return;
+    }
+    updateTask(routine.id, task.id, { name: effectiveName, icon: draftIcon, durationMinutes: draftDurationMinutes });
+    router.back();
+  }
+
   function handleBack() {
+    if (isDiscardDialogVisible) {
+      setIsDiscardDialogVisible(false);
+      return;
+    }
     if (isPickerExpanded) {
       setIsPickerExpanded(false);
       return;
@@ -53,6 +86,10 @@ export default function TaskDetail() {
       } else {
         commitNameEdit();
       }
+    }
+    if (isDirty) {
+      setIsDiscardDialogVisible(true);
+      return;
     }
     router.back();
   }
@@ -70,41 +107,38 @@ export default function TaskDetail() {
   useEffect(() => {
     if (focusName && task && !hasAutoFocusedName.current) {
       hasAutoFocusedName.current = true;
-      setNameDraft(task.name);
+      setNameDraft(draftName);
       setIsEditingName(true);
     }
-  }, [focusName, task]);
+  }, [focusName, task, draftName]);
 
   function decreaseDuration() {
-    if (!routine || !task) {
-      return;
-    }
-    updateTask(routine.id, task.id, {
-      durationMinutes: Math.max(MIN_DURATION_MINUTES, task.durationMinutes - DURATION_STEP_MINUTES),
-    });
+    setDraftDurationMinutes((current) => Math.max(MIN_DURATION_MINUTES, current - DURATION_STEP_MINUTES));
   }
 
   function increaseDuration() {
-    if (!routine || !task) {
-      return;
-    }
-    updateTask(routine.id, task.id, { durationMinutes: task.durationMinutes + DURATION_STEP_MINUTES });
+    setDraftDurationMinutes((current) => current + DURATION_STEP_MINUTES);
   }
 
   function handleSelectIcon(iconId: string) {
-    if (!routine || !task) {
-      return;
-    }
-    updateTask(routine.id, task.id, { icon: iconId });
+    setDraftIcon(iconId);
     setIsPickerExpanded(false);
   }
 
-  const icon = task ? getTaskIcon(task.icon) : undefined;
+  const icon = getTaskIcon(draftIcon);
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
         <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
+        <Appbar.Content title="" />
+        <Appbar.Action
+          icon="check"
+          accessibilityLabel="Save task"
+          onPress={handleSave}
+          disabled={isSaveDisabled}
+          rippleColor="transparent"
+        />
       </Appbar.Header>
       {task && (
         <>
@@ -127,7 +161,7 @@ export default function TaskDetail() {
               ) : (
                 <>
                   <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
-                    {task.name}
+                    {draftName}
                   </Text>
                   <IconButton
                     icon="pencil"
@@ -159,11 +193,11 @@ export default function TaskDetail() {
                   icon="minus"
                   accessibilityLabel="Decrease duration"
                   onPress={decreaseDuration}
-                  disabled={task.durationMinutes <= MIN_DURATION_MINUTES}
+                  disabled={draftDurationMinutes <= MIN_DURATION_MINUTES}
                   rippleColor="transparent"
                 />
                 <Text variant="titleMedium" style={styles.durationValue}>
-                  {formatDuration(task.durationMinutes)}
+                  {formatDuration(draftDurationMinutes)}
                 </Text>
                 <IconButton
                   icon="plus"
@@ -193,12 +227,24 @@ export default function TaskDetail() {
                   style={[styles.pickerHandle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
                   importantForAccessibility="no-hide-descendants"
                 />
-                <IconPicker selectedIconId={task.icon} onSelect={handleSelectIcon} />
+                <IconPicker selectedIconId={draftIcon} onSelect={handleSelectIcon} />
               </View>
             </View>
           )}
         </>
       )}
+      <Portal>
+        <Dialog visible={isDiscardDialogVisible} onDismiss={() => setIsDiscardDialogVisible(false)}>
+          <Dialog.Title>Discard changes?</Dialog.Title>
+          <Dialog.Content>
+            <Text variant="bodyMedium">Your changes haven&apos;t been saved.</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
+            <Button onPress={() => router.back()}>Discard</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
     </View>
   );
 }
