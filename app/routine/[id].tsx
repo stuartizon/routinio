@@ -233,9 +233,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   taskListContent: {
-    // Leaves room for the FAB (56dp + 16dp margin, plus a small gap) so the
-    // last task can be scrolled fully into view above it.
-    paddingBottom: 88,
+    // Ends the last task halfway up the FAB (16dp FAB margin + half of its
+    // 56dp height), so the FAB visually overlaps it rather than sitting
+    // flush against its bottom edge.
+    paddingBottom: 44,
   },
   fab: {
     position: 'absolute',
