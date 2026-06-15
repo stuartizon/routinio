@@ -116,7 +116,7 @@ export default function NewRoutine() {
             onPress={() => handleSave()}
             disabled={isSaveDisabled}
           >
-            Save Routine
+            Save routine
           </Button>
         </View>
       </View>

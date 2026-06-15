@@ -87,7 +87,7 @@ describe('NewRoutine', () => {
     it('disables the save action while the name is empty', async () => {
       await renderScreen();
 
-      expect(screen.getByRole('button', { name: 'Save Routine' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Save routine' })).toBeDisabled();
     });
   });
 
@@ -99,7 +99,7 @@ describe('NewRoutine', () => {
       fireEvent.changeText(input, 'Evening Routine');
       await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
 
-      expect(screen.getByRole('button', { name: 'Save Routine' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Save routine' })).toBeEnabled();
     });
 
     it('shows a validation error once the name field is cleared after being typed in', async () => {
@@ -111,7 +111,7 @@ describe('NewRoutine', () => {
       fireEvent.changeText(input, '');
 
       await waitFor(() => expect(screen.getByText("Routine name can't be empty")).toBeOnTheScreen());
-      expect(screen.getByRole('button', { name: 'Save Routine' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Save routine' })).toBeDisabled();
     });
 
     it('switches to display mode with an edit control once a name is committed', async () => {
@@ -138,7 +138,7 @@ describe('NewRoutine', () => {
       const input = screen.getByLabelText('Routine name');
       fireEvent.changeText(input, 'Evening Routine');
       await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
-      fireEvent.press(screen.getByRole('button', { name: 'Save Routine' }));
+      fireEvent.press(screen.getByRole('button', { name: 'Save routine' }));
 
       expect(addRoutine).toHaveBeenCalledWith({
         name: 'Evening Routine',
