@@ -149,9 +149,11 @@ export default function RoutineDetail() {
             )}
           </View>
           {routine.tasks.length === 0 ? (
-            <EmptyTaskList style={{ marginBottom: insets.bottom }}>
-              {deleteRoutineButton}
-            </EmptyTaskList>
+            <View style={StyleSheet.absoluteFillObject}>
+              <EmptyTaskList style={{ marginBottom: insets.bottom }}>
+                {deleteRoutineButton}
+              </EmptyTaskList>
+            </View>
           ) : (
             <DraggableFlatList
               data={routine.tasks}

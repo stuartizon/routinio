@@ -11,6 +11,13 @@ describe('EmptyTaskList', () => {
     expect(screen.getByText('No tasks yet')).toBeOnTheScreen();
   });
 
+  it('renders a custom title when provided', async () => {
+    await render(<PaperProvider><EmptyTaskList title="No routines yet" /></PaperProvider>);
+
+    expect(screen.queryByText('No tasks yet')).toBeNull();
+    expect(screen.getByText('No routines yet')).toBeOnTheScreen();
+  });
+
   it('renders the default hint by default', async () => {
     await render(<PaperProvider><EmptyTaskList /></PaperProvider>);
 

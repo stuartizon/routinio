@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
-import { Appbar, FAB, Text, useTheme } from 'react-native-paper';
+import { Appbar, FAB, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmptyTaskList } from '../components/EmptyTaskList';
 import { RoutineCard } from '../components/RoutineCard';
 import { useRoutinesContext } from '../contexts/RoutinesContext';
 
@@ -23,8 +24,11 @@ export default function Home() {
         <Appbar.Action icon="information-outline" accessibilityLabel="About" onPress={() => router.push('/about')} />
       </Appbar.Header>
       {!isLoading && routines.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Text variant="bodyLarge">No routines yet</Text>
+        <View style={StyleSheet.absoluteFillObject}>
+          <EmptyTaskList
+            title="No routines yet"
+            hint="Tap the + button to add your first routine."
+          />
         </View>
       ) : (
         <DraggableFlatList
@@ -80,12 +84,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingTop: 12,
-  },
-  emptyState: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
   },
   fab: {
     position: 'absolute',

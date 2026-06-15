@@ -3,12 +3,14 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Icon, Text, useTheme } from 'react-native-paper';
 
 interface EmptyTaskListProps {
+  title?: string;
   hint?: string;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }
 
 export function EmptyTaskList({
+  title = 'No tasks yet',
   hint = 'Tap the + button to add a task to this routine.',
   style,
   children,
@@ -19,7 +21,7 @@ export function EmptyTaskList({
     <View style={[styles.container, style]}>
       <Icon source="clipboard-text-outline" size={48} color={paperTheme.colors.onSurfaceVariant} />
       <Text variant="titleMedium" style={[styles.title, { color: paperTheme.colors.onSurfaceVariant }]}>
-        No tasks yet
+        {title}
       </Text>
       <Text variant="bodyMedium" style={[styles.hint, { color: paperTheme.colors.onSurfaceVariant }]}>
         {hint}
