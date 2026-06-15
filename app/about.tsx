@@ -19,6 +19,9 @@ export default function About() {
         <Text variant="bodyMedium" style={styles.version}>
           Version 1.0.0
         </Text>
+        <Text variant="bodyMedium" style={styles.developer}>
+          Developed by Stuart Izon
+        </Text>
         <Text variant="titleMedium" style={styles.creditsHeading}>
           Credits
         </Text>
@@ -48,6 +51,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   version: {
+    marginTop: 4,
+  },
+  developer: {
     marginTop: 4,
   },
   creditsHeading: {

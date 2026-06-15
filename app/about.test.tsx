@@ -45,6 +45,12 @@ describe('About', () => {
     expect(back).toHaveBeenCalled();
   });
 
+  it('credits the developer', async () => {
+    await renderScreen();
+
+    expect(screen.getByText('Developed by Stuart Izon')).toBeOnTheScreen();
+  });
+
   it('credits Twemoji for the task icons', async () => {
     await renderScreen();
 
