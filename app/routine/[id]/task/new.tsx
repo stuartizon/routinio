@@ -37,6 +37,7 @@ export default function AddTask() {
 
   function commitNameEdit() {
     if (isNameDraftEmpty) {
+      setHasTouchedName(true);
       return;
     }
     setDraftName(nameDraft.trim());

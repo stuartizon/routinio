@@ -194,13 +194,13 @@ describe('AddTask', () => {
       expect(addTask).not.toHaveBeenCalled();
     });
 
-    it('keeps the name field editable without a validation error when the icon preview is pressed before typing a name', async () => {
+    it('keeps the name field editable and shows a validation error when the icon preview is pressed before typing a name', async () => {
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Choose task icon'));
 
       expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
-      expect(screen.queryByText("Task name can't be empty")).toBeNull();
+      await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
     });
 
     it('commits the typed name and switches to display mode when the icon preview is pressed', async () => {
@@ -226,6 +226,14 @@ describe('AddTask', () => {
 
       expect(screen.getByText('5 min 30 sec')).toBeOnTheScreen();
       expect(addTask).not.toHaveBeenCalled();
+    });
+
+    it('shows a validation error when a duration button is pressed before typing a name', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Increase duration'));
+
+      await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
     });
 
     it('commits the typed name and switches to display mode when a duration button is pressed', async () => {
