@@ -18,7 +18,6 @@ export default function TaskDetail() {
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [isPickerExpanded, setIsPickerExpanded] = useState(false);
-  const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
@@ -37,11 +36,6 @@ export default function TaskDetail() {
     }
   }, [task]);
 
-  const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
-  const isDirty = !!task
-    && (effectiveName !== task.name || draftIcon !== task.icon || draftDurationMinutes !== task.durationMinutes);
-  const isSaveDisabled = (isEditingName && isNameDraftEmpty) || !isDirty;
-
   function startEditingName() {
     if (!task) {
       return;
@@ -54,16 +48,12 @@ export default function TaskDetail() {
     if (isNameDraftEmpty) {
       return;
     }
-    setDraftName(nameDraft.trim());
+    const newName = nameDraft.trim();
+    setDraftName(newName);
     setIsEditingName(false);
-  }
-
-  function handleSave() {
-    if (!routine || !task || isSaveDisabled) {
-      return;
+    if (routine && task && newName !== task.name) {
+      updateTask(routine.id, task.id, { name: newName });
     }
-    updateTask(routine.id, task.id, { name: effectiveName, icon: draftIcon, durationMinutes: draftDurationMinutes });
-    router.back();
   }
 
   function handleDelete() {
@@ -81,10 +71,6 @@ export default function TaskDetail() {
       setIsDeleteDialogVisible(false);
       return;
     }
-    if (isDiscardDialogVisible) {
-      setIsDiscardDialogVisible(false);
-      return;
-    }
     if (isPickerExpanded) {
       setIsPickerExpanded(false);
       return;
@@ -95,10 +81,6 @@ export default function TaskDetail() {
       } else {
         commitNameEdit();
       }
-    }
-    if (isDirty) {
-      setIsDiscardDialogVisible(true);
-      return;
     }
     router.back();
   }
@@ -112,16 +94,27 @@ export default function TaskDetail() {
   });
 
   function decreaseDuration() {
-    setDraftDurationMinutes((current) => Math.max(MIN_DURATION_MINUTES, current - DURATION_STEP_MINUTES));
+    const next = Math.max(MIN_DURATION_MINUTES, draftDurationMinutes - DURATION_STEP_MINUTES);
+    setDraftDurationMinutes(next);
+    if (routine && task) {
+      updateTask(routine.id, task.id, { durationMinutes: next });
+    }
   }
 
   function increaseDuration() {
-    setDraftDurationMinutes((current) => current + DURATION_STEP_MINUTES);
+    const next = draftDurationMinutes + DURATION_STEP_MINUTES;
+    setDraftDurationMinutes(next);
+    if (routine && task) {
+      updateTask(routine.id, task.id, { durationMinutes: next });
+    }
   }
 
   function handleSelectIcon(iconId: string) {
     setDraftIcon(iconId);
     setIsPickerExpanded(false);
+    if (routine && task) {
+      updateTask(routine.id, task.id, { icon: iconId });
+    }
   }
 
   return (
@@ -149,39 +142,18 @@ export default function TaskDetail() {
             onIncreaseDuration={increaseDuration}
           />
 
-          <View style={styles.actionsRow}>
-            <Button
-              mode="outlined"
-              textColor={paperTheme.colors.error}
-              buttonColor={paperTheme.colors.surface}
-              style={[styles.actionButton, { borderColor: paperTheme.colors.error }]}
-              onPress={() => setIsDeleteDialogVisible(true)}
-            >
-              Delete task
-            </Button>
-            <Button
-              mode="contained"
-              style={styles.actionButton}
-              onPress={handleSave}
-              disabled={isSaveDisabled}
-            >
-              Save task
-            </Button>
-          </View>
+          <Button
+            mode="outlined"
+            textColor={paperTheme.colors.error}
+            buttonColor={paperTheme.colors.surface}
+            style={[styles.deleteButton, { borderColor: paperTheme.colors.error }]}
+            onPress={() => setIsDeleteDialogVisible(true)}
+          >
+            Delete task
+          </Button>
         </View>
       )}
       <Portal>
-        <Dialog visible={isDiscardDialogVisible} onDismiss={() => setIsDiscardDialogVisible(false)}>
-          <Dialog.Title>Discard changes?</Dialog.Title>
-          <Dialog.Content>
-            <Text variant="bodyMedium">Your changes haven&apos;t been saved.</Text>
-          </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
-            <Button onPress={() => router.back()}>Discard</Button>
-            <Button onPress={handleSave} disabled={isSaveDisabled}>Save</Button>
-          </Dialog.Actions>
-        </Dialog>
         <Dialog visible={isDeleteDialogVisible} onDismiss={() => setIsDeleteDialogVisible(false)}>
           <Dialog.Title>Delete this task?</Dialog.Title>
           <Dialog.Content>
@@ -205,12 +177,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
   },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: 12,
+  deleteButton: {
+    alignSelf: 'center',
     marginTop: 40,
-  },
-  actionButton: {
-    flex: 1,
   },
 });

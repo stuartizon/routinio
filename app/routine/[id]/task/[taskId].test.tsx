@@ -96,13 +96,27 @@ describe('TaskDetail', () => {
     expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('alarm-clock')?.source);
   });
 
-  it('has a back button that navigates back when there are no unsaved changes', async () => {
+  it('has a back button that navigates back', async () => {
     const back = jest.fn();
     mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
     await renderScreen();
 
     fireEvent.press(screen.getByLabelText('Back'));
 
+    expect(back).toHaveBeenCalled();
+  });
+
+  it('navigates back directly after a change has already been persisted', async () => {
+    const back = jest.fn();
+    const updateTask = jest.fn();
+    mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+    mockRoutines({ updateTask });
+    await renderScreen();
+
+    await fireEvent.press(screen.getByLabelText('Increase duration'));
+    fireEvent.press(screen.getByLabelText('Back'));
+
+    expect(screen.queryByText('Discard changes?')).toBeNull();
     expect(back).toHaveBeenCalled();
   });
 
@@ -129,7 +143,7 @@ describe('TaskDetail', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Wake up')).toBeOnTheScreen());
     });
 
-    it('updates the displayed name when editing is submitted, without persisting', async () => {
+    it('updates the displayed name and persists it when editing is submitted', async () => {
       const updateTask = jest.fn();
       mockRoutines({ updateTask });
       await renderScreen();
@@ -141,10 +155,10 @@ describe('TaskDetail', () => {
       fireEvent(input, 'submitEditing');
 
       await waitFor(() => expect(screen.getByText('Wake up slowly')).toBeOnTheScreen());
-      expect(updateTask).not.toHaveBeenCalled();
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
     });
 
-    it('updates the displayed name when the field loses focus, without persisting', async () => {
+    it('updates the displayed name and persists it when the field loses focus', async () => {
       const updateTask = jest.fn();
       mockRoutines({ updateTask });
       await renderScreen();
@@ -156,7 +170,7 @@ describe('TaskDetail', () => {
       fireEvent(input, 'blur');
 
       await waitFor(() => expect(screen.getByText('Wake up slowly')).toBeOnTheScreen());
-      expect(updateTask).not.toHaveBeenCalled();
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
     });
 
     it('shows a validation error and does not update the name when cleared', async () => {
@@ -175,7 +189,9 @@ describe('TaskDetail', () => {
       expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
     });
 
-    it('commits the edited name and hides the editable field when the icon preview is pressed', async () => {
+    it('commits and persists the edited name when the icon preview is pressed', async () => {
+      const updateTask = jest.fn();
+      mockRoutines({ updateTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit task name'));
@@ -186,9 +202,12 @@ describe('TaskDetail', () => {
 
       expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Task name')).toBeNull();
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
     });
 
-    it('commits the edited name and hides the editable field when a duration button is pressed', async () => {
+    it('commits and persists the edited name when a duration button is pressed', async () => {
+      const updateTask = jest.fn();
+      mockRoutines({ updateTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit task name'));
@@ -199,6 +218,8 @@ describe('TaskDetail', () => {
 
       expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Task name')).toBeNull();
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 5.5 });
     });
 
     it('keeps the editable field with a validation error when the icon preview is pressed while the name is cleared', async () => {
@@ -214,7 +235,7 @@ describe('TaskDetail', () => {
       expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
     });
 
-    it('does not show a warning or persist when navigating back after clearing the name field', async () => {
+    it('does not persist and navigates back when navigating back after clearing the name field', async () => {
       const back = jest.fn();
       const updateTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
@@ -242,7 +263,7 @@ describe('TaskDetail', () => {
       expect(screen.getByPlaceholderText('Search icons')).toBeOnTheScreen();
     });
 
-    it('updates the icon preview and collapses the picker when an icon is selected, without persisting', async () => {
+    it('updates the icon preview and persists it when an icon is selected', async () => {
       const updateTask = jest.fn();
       mockRoutines({ updateTask });
       await renderScreen();
@@ -252,7 +273,7 @@ describe('TaskDetail', () => {
 
       expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('bed')?.source);
       expect(screen.queryByPlaceholderText('Search icons')).toBeNull();
-      expect(updateTask).not.toHaveBeenCalled();
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { icon: 'bed' });
     });
 
     it('closes the icon picker instead of navigating back when the hardware back button is pressed while it is open', async () => {
@@ -268,7 +289,7 @@ describe('TaskDetail', () => {
       expect(handled).toBe(true);
     });
 
-    it('closes the icon picker when the scrim is pressed', async () => {
+    it('closes the icon picker when the scrim is pressed without persisting', async () => {
       const back = jest.fn();
       const updateTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
@@ -285,7 +306,7 @@ describe('TaskDetail', () => {
   });
 
   describe('duration stepper', () => {
-    it('decreases the displayed duration without persisting', async () => {
+    it('decreases the displayed duration and persists it', async () => {
       const updateTask = jest.fn();
       mockRoutines({ updateTask });
       await renderScreen();
@@ -293,10 +314,10 @@ describe('TaskDetail', () => {
       await fireEvent.press(screen.getByLabelText('Decrease duration'));
 
       expect(screen.getByText('4 min 30 sec')).toBeOnTheScreen();
-      expect(updateTask).not.toHaveBeenCalled();
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 4.5 });
     });
 
-    it('increases the displayed duration without persisting', async () => {
+    it('increases the displayed duration and persists it', async () => {
       const updateTask = jest.fn();
       mockRoutines({ updateTask });
       await renderScreen();
@@ -304,7 +325,7 @@ describe('TaskDetail', () => {
       await fireEvent.press(screen.getByLabelText('Increase duration'));
 
       expect(screen.getByText('5 min 30 sec')).toBeOnTheScreen();
-      expect(updateTask).not.toHaveBeenCalled();
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 5.5 });
     });
 
     it('disables the minus button at the 30 second minimum', async () => {
@@ -317,177 +338,6 @@ describe('TaskDetail', () => {
       await renderScreen();
 
       expect(screen.getByLabelText('Decrease duration')).toBeDisabled();
-    });
-  });
-
-  describe('saving changes', () => {
-    it('renders an accessible save action', async () => {
-      await renderScreen();
-
-      expect(screen.getByRole('button', { name: 'Save task' })).toBeOnTheScreen();
-    });
-
-    it('persists all draft changes and navigates back when the save action is pressed', async () => {
-      const back = jest.fn();
-      const updateTask = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ updateTask });
-      await renderScreen();
-
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
-      fireEvent.changeText(input, 'Wake up slowly');
-      await waitFor(() => expect(screen.getByDisplayValue('Wake up slowly')).toBeOnTheScreen());
-      fireEvent(input, 'submitEditing');
-      await waitFor(() => expect(screen.getByText('Wake up slowly')).toBeOnTheScreen());
-
-      await fireEvent.press(screen.getByLabelText('Choose task icon'));
-      await fireEvent.press(screen.getByLabelText('Bed icon'));
-
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-
-      fireEvent.press(screen.getByRole('button', { name: 'Save task' }));
-
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', {
-        name: 'Wake up slowly',
-        icon: 'bed',
-        durationMinutes: 5.5,
-      });
-      expect(back).toHaveBeenCalled();
-    });
-
-    it('disables the save action while the name field is empty', async () => {
-      await renderScreen();
-
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
-      fireEvent.changeText(input, '   ');
-      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
-
-      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
-    });
-
-    it('disables the save action when there are no unsaved changes', async () => {
-      await renderScreen();
-
-      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
-    });
-
-    it('enables the save action once a change is made', async () => {
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-
-      expect(screen.getByRole('button', { name: 'Save task' })).toBeEnabled();
-    });
-  });
-
-  describe('unsaved changes warning', () => {
-    it('shows a warning dialog instead of navigating back when there are unsaved changes', async () => {
-      const back = jest.fn();
-      const updateTask = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ updateTask });
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-      fireEvent.press(screen.getByLabelText('Back'));
-
-      expect(await screen.findByText('Discard changes?')).toBeOnTheScreen();
-      expect(back).not.toHaveBeenCalled();
-      expect(updateTask).not.toHaveBeenCalled();
-    });
-
-    it('treats an in-progress name edit as an unsaved change when navigating back', async () => {
-      const back = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      await renderScreen();
-
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
-      fireEvent.changeText(input, 'Wake up slowly');
-      await waitFor(() => expect(screen.getByDisplayValue('Wake up slowly')).toBeOnTheScreen());
-      fireEvent.press(screen.getByLabelText('Back'));
-
-      expect(await screen.findByText('Discard changes?')).toBeOnTheScreen();
-      expect(back).not.toHaveBeenCalled();
-    });
-
-    it('keeps the user on the screen and preserves the draft when Cancel is pressed', async () => {
-      const back = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-      fireEvent.press(screen.getByLabelText('Back'));
-      await screen.findByText('Discard changes?');
-      fireEvent.press(screen.getByText('Cancel'));
-
-      expect(back).not.toHaveBeenCalled();
-      expect(screen.getByText('5 min 30 sec')).toBeOnTheScreen();
-    });
-
-    it('discards changes and navigates back when Discard is pressed', async () => {
-      const back = jest.fn();
-      const updateTask = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ updateTask });
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-      fireEvent.press(screen.getByLabelText('Back'));
-      await screen.findByText('Discard changes?');
-      fireEvent.press(screen.getByText('Discard'));
-
-      expect(updateTask).not.toHaveBeenCalled();
-      expect(back).toHaveBeenCalled();
-    });
-
-    it('saves changes and navigates back when Save is pressed', async () => {
-      const back = jest.fn();
-      const updateTask = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ updateTask });
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-      fireEvent.press(screen.getByLabelText('Back'));
-      await screen.findByText('Discard changes?');
-      fireEvent.press(screen.getByText('Save'));
-
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', {
-        name: 'Wake up',
-        icon: 'alarm-clock',
-        durationMinutes: 5.5,
-      });
-      expect(back).toHaveBeenCalled();
-    });
-
-    it('shows the warning dialog when the hardware back button is pressed with unsaved changes', async () => {
-      const back = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-      const handled = await pressHardwareBack();
-
-      expect(await screen.findByText('Discard changes?')).toBeOnTheScreen();
-      expect(back).not.toHaveBeenCalled();
-      expect(handled).toBe(true);
-    });
-
-    it('dismisses the dialog when the hardware back button is pressed while it is open', async () => {
-      const back = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-      await pressHardwareBack();
-      await screen.findByText('Discard changes?');
-      const handled = await pressHardwareBack();
-
-      expect(back).not.toHaveBeenCalled();
-      expect(handled).toBe(true);
     });
   });
 
@@ -545,22 +395,6 @@ describe('TaskDetail', () => {
       fireEvent.press(screen.getByText('Delete'));
 
       expect(mockImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
-    });
-
-    it('does not show the unsaved changes dialog when navigating back after deleting', async () => {
-      const back = jest.fn();
-      const deleteTask = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ deleteTask });
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
-      fireEvent.press(screen.getByText('Delete task'));
-      await screen.findByText('Delete this task?');
-      fireEvent.press(screen.getByText('Delete'));
-
-      expect(screen.queryByText('Discard changes?')).toBeNull();
-      expect(back).toHaveBeenCalled();
     });
   });
 });
