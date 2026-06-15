@@ -27,6 +27,7 @@ export default function RoutineDetail() {
   const isNameDraftEmpty = nameDraft.trim().length === 0;
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
+  const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
 
   const totalSeconds = routine?.tasks.reduce((total, task) => total + task.durationSeconds, 0) ?? 0;
   const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
@@ -50,6 +51,10 @@ export default function RoutineDetail() {
   function handleBack() {
     if (isDeleteDialogVisible) {
       setIsDeleteDialogVisible(false);
+      return;
+    }
+    if (isScheduleSheetOpen) {
+      setIsScheduleSheetOpen(false);
       return;
     }
     if (isEditingName) {
@@ -124,6 +129,9 @@ export default function RoutineDetail() {
               frequency={routine.frequency}
               onChangeTime={(time) => updateRoutineSchedule(routine.id, { time })}
               onChangeFrequency={(frequency) => updateRoutineSchedule(routine.id, { frequency })}
+              isOpen={isScheduleSheetOpen}
+              onOpen={() => setIsScheduleSheetOpen(true)}
+              onClose={() => setIsScheduleSheetOpen(false)}
             />
           </View>
           <View style={styles.summaryRow}>

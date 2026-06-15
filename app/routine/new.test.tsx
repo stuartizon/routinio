@@ -255,6 +255,21 @@ describe('NewRoutine', () => {
       expect(dialogSaveButtons[dialogSaveButtons.length - 1]).toBeDisabled();
     });
 
+    it('closes the time and frequency sheet instead of showing the dialog when the hardware back button is pressed while it is open', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit alarm time and frequency'));
+      await screen.findByLabelText('Hour');
+      const handled = await pressHardwareBack();
+
+      expect(screen.queryByLabelText('Hour')).toBeNull();
+      expect(screen.queryByText('Discard changes?')).toBeNull();
+      expect(back).not.toHaveBeenCalled();
+      expect(handled).toBe(true);
+    });
+
     it('creates the routine and navigates to the home screen when Save is pressed in the dialog', async () => {
       const back = jest.fn();
       const replace = jest.fn();

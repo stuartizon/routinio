@@ -372,6 +372,22 @@ describe('RoutineDetail', () => {
     });
   });
 
+  describe('editing the time and frequency', () => {
+    it('closes the sheet instead of navigating back when the hardware back button is pressed while it is open', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit alarm time and frequency'));
+      await screen.findByLabelText('Hour');
+      const handled = await pressHardwareBack();
+
+      expect(screen.queryByLabelText('Hour')).toBeNull();
+      expect(back).not.toHaveBeenCalled();
+      expect(handled).toBe(true);
+    });
+  });
+
   describe('deleting the routine', () => {
     it('renders an accessible delete action', async () => {
       await renderScreen();

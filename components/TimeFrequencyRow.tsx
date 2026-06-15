@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Chip, Portal, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,12 +12,22 @@ interface TimeFrequencyRowProps {
   frequency: number[];
   onChangeTime: (time: string) => void;
   onChangeFrequency: (frequency: number[]) => void;
+  isOpen: boolean;
+  onOpen: () => void;
+  onClose: () => void;
 }
 
-export function TimeFrequencyRow({ time, frequency, onChangeTime, onChangeFrequency }: TimeFrequencyRowProps) {
+export function TimeFrequencyRow({
+  time,
+  frequency,
+  onChangeTime,
+  onChangeFrequency,
+  isOpen,
+  onOpen,
+  onClose,
+}: TimeFrequencyRowProps) {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
-  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
@@ -27,7 +36,7 @@ export function TimeFrequencyRow({ time, frequency, onChangeTime, onChangeFreque
         accessibilityLabel="Edit alarm time and frequency"
         onPress={() => {
           Keyboard.dismiss();
-          setIsOpen(true);
+          onOpen();
         }}
         style={{ backgroundColor: paperTheme.colors.primaryContainer }}
         textStyle={{ color: paperTheme.colors.onPrimaryContainer }}
@@ -41,7 +50,7 @@ export function TimeFrequencyRow({ time, frequency, onChangeTime, onChangeFreque
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close time and frequency picker"
-              onPress={() => setIsOpen(false)}
+              onPress={onClose}
               style={[styles.scrim, { backgroundColor: paperTheme.colors.backdrop }]}
             />
             <View

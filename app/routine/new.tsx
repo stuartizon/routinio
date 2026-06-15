@@ -23,6 +23,7 @@ export default function NewRoutine() {
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const [timeDraft, setTimeDraft] = useState(DEFAULT_ROUTINE_TIME);
   const [frequencyDraft, setFrequencyDraft] = useState<number[]>(DEFAULT_ROUTINE_FREQUENCY);
+  const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
   const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
@@ -65,6 +66,10 @@ export default function NewRoutine() {
       setIsDiscardDialogVisible(false);
       return;
     }
+    if (isScheduleSheetOpen) {
+      setIsScheduleSheetOpen(false);
+      return;
+    }
     if (isEditingName && !isNameDraftEmpty) {
       commitNameEdit();
     }
@@ -104,6 +109,9 @@ export default function NewRoutine() {
             frequency={frequencyDraft}
             onChangeTime={setTimeDraft}
             onChangeFrequency={setFrequencyDraft}
+            isOpen={isScheduleSheetOpen}
+            onOpen={() => setIsScheduleSheetOpen(true)}
+            onClose={() => setIsScheduleSheetOpen(false)}
           />
         </View>
         <View style={styles.actionsRow}>

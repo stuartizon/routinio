@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { useState } from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Keyboard } from 'react-native';
@@ -7,16 +8,29 @@ import { PaperProvider } from 'react-native-paper';
 import { TimeFrequencyRow } from './TimeFrequencyRow';
 import { WHEEL_ITEM_HEIGHT } from './WheelColumn';
 
-function renderRow(props: Partial<ComponentProps<typeof TimeFrequencyRow>> = {}) {
+type RowProps = Partial<ComponentProps<typeof TimeFrequencyRow>>;
+
+function Harness(props: RowProps) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <TimeFrequencyRow
+      time="07:00"
+      frequency={[0, 1, 2, 3, 4, 5, 6]}
+      onChangeTime={jest.fn()}
+      onChangeFrequency={jest.fn()}
+      isOpen={isOpen}
+      onOpen={() => setIsOpen(true)}
+      onClose={() => setIsOpen(false)}
+      {...props}
+    />
+  );
+}
+
+function renderRow(props: RowProps = {}) {
   return render(
     <PaperProvider>
-      <TimeFrequencyRow
-        time="07:00"
-        frequency={[0, 1, 2, 3, 4, 5, 6]}
-        onChangeTime={jest.fn()}
-        onChangeFrequency={jest.fn()}
-        {...props}
-      />
+      <Harness {...props} />
     </PaperProvider>,
   );
 }
