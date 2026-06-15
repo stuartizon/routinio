@@ -36,18 +36,21 @@ export function DurationStepper({ durationMinutes, onDecrease, onIncrease }: Dur
     }
   }
 
-  function triggerStep(step: () => void) {
-    Haptics.selectionAsync();
-    step();
-  }
-
   function handlePressIn(step: () => void) {
     isRepeating.current = false;
     holdTimeout.current = setTimeout(() => {
       isRepeating.current = true;
-      triggerStep(step);
-      repeatInterval.current = setInterval(() => triggerStep(step), HOLD_REPEAT_INTERVAL_MS);
+      Haptics.selectionAsync();
+      step();
+      repeatInterval.current = setInterval(step, HOLD_REPEAT_INTERVAL_MS);
     }, HOLD_DELAY_MS);
+  }
+
+  function handlePressOut() {
+    if (isRepeating.current) {
+      Haptics.selectionAsync();
+    }
+    clearTimers();
   }
 
   function handlePress(step: () => void) {
@@ -55,7 +58,8 @@ export function DurationStepper({ durationMinutes, onDecrease, onIncrease }: Dur
       isRepeating.current = false;
       return;
     }
-    triggerStep(step);
+    Haptics.selectionAsync();
+    step();
   }
 
   return (
@@ -65,7 +69,7 @@ export function DurationStepper({ durationMinutes, onDecrease, onIncrease }: Dur
           icon="minus"
           accessibilityLabel="Decrease duration"
           onPressIn={() => handlePressIn(onDecrease)}
-          onPressOut={clearTimers}
+          onPressOut={handlePressOut}
           onPress={() => handlePress(onDecrease)}
           disabled={durationMinutes <= MIN_DURATION_MINUTES}
           rippleColor="transparent"
@@ -77,7 +81,7 @@ export function DurationStepper({ durationMinutes, onDecrease, onIncrease }: Dur
           icon="plus"
           accessibilityLabel="Increase duration"
           onPressIn={() => handlePressIn(onIncrease)}
-          onPressOut={clearTimers}
+          onPressOut={handlePressOut}
           onPress={() => handlePress(onIncrease)}
           rippleColor="transparent"
         />

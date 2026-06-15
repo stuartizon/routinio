@@ -51,7 +51,7 @@ describe('DurationStepper', () => {
     expect(onDecrease).toHaveBeenCalledTimes(1);
   });
 
-  it('triggers a selection haptic for each step', async () => {
+  it('triggers a selection haptic once per tap', async () => {
     await renderWithPaper();
 
     await fireEvent.press(screen.getByLabelText('Increase duration'));
@@ -99,7 +99,21 @@ describe('DurationStepper', () => {
         jest.advanceTimersByTime(1000);
       });
       expect(onIncrease).toHaveBeenCalledTimes(4);
-      expect(mockSelectionAsync).toHaveBeenCalledTimes(4);
+    });
+
+    it('triggers a selection haptic only at the start and end of a hold', async () => {
+      const onIncrease = jest.fn();
+      await renderWithPaper({ onIncrease });
+      const button = screen.getByLabelText('Increase duration');
+
+      await fireEvent(button, 'pressIn');
+      await act(async () => {
+        jest.advanceTimersByTime(700);
+      });
+      expect(mockSelectionAsync).toHaveBeenCalledTimes(1);
+
+      await fireEvent(button, 'pressOut');
+      expect(mockSelectionAsync).toHaveBeenCalledTimes(2);
     });
 
     it('does not double-fire onIncrease when a held press is released', async () => {
