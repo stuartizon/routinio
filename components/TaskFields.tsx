@@ -3,11 +3,10 @@ import { HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTaskIcon } from '../constants/taskIcons';
-import { formatDuration } from '../utils/time';
+import { DurationStepper } from './DurationStepper';
 import { IconPicker } from './IconPicker';
 
-export const DURATION_STEP_MINUTES = 0.5;
-export const MIN_DURATION_MINUTES = 0.5;
+export { DURATION_STEP_MINUTES, MIN_DURATION_MINUTES } from './DurationStepper';
 
 interface TaskFieldsProps {
   name: string;
@@ -110,32 +109,17 @@ export function TaskFields({
         {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
       </Pressable>
 
-      <View style={[styles.durationCard, { backgroundColor: paperTheme.colors.surface }]}>
-        <View style={styles.durationRow}>
-          <IconButton
-            icon="minus"
-            accessibilityLabel="Decrease duration"
-            onPress={() => {
-              dismissNameEditing();
-              onDecreaseDuration();
-            }}
-            disabled={durationMinutes <= MIN_DURATION_MINUTES}
-            rippleColor="transparent"
-          />
-          <Text variant="titleMedium" style={styles.durationValue}>
-            {formatDuration(durationMinutes)}
-          </Text>
-          <IconButton
-            icon="plus"
-            accessibilityLabel="Increase duration"
-            onPress={() => {
-              dismissNameEditing();
-              onIncreaseDuration();
-            }}
-            rippleColor="transparent"
-          />
-        </View>
-      </View>
+      <DurationStepper
+        durationMinutes={durationMinutes}
+        onDecrease={() => {
+          dismissNameEditing();
+          onDecreaseDuration();
+        }}
+        onIncrease={() => {
+          dismissNameEditing();
+          onIncreaseDuration();
+        }}
+      />
 
       {isPickerExpanded && (
         <Portal>
@@ -193,21 +177,6 @@ const styles = StyleSheet.create({
   iconPreviewImage: {
     width: 64,
     height: 64,
-  },
-  durationCard: {
-    alignSelf: 'center',
-    marginTop: 40,
-    borderRadius: 28,
-    paddingVertical: 4,
-  },
-  durationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  durationValue: {
-    minWidth: 120,
-    textAlign: 'center',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
