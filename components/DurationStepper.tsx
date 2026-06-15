@@ -92,7 +92,7 @@ export function DurationStepper({ durationMinutes, onDecrease, onIncrease }: Dur
 
 const styles = StyleSheet.create({
   durationCard: {
-    marginTop: 40,
+    marginTop: 24,
     borderRadius: 28,
     paddingVertical: 4,
   },

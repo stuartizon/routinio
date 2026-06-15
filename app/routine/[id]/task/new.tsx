@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   actionsRow: {
     flexDirection: 'row',
     gap: 12,
-    marginTop: 40,
+    marginTop: 24,
   },
   actionButton: {
     flex: 1,

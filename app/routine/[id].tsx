@@ -260,6 +260,6 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     alignSelf: 'center',
-    marginTop: 16,
+    marginTop: 24,
   },
 });
