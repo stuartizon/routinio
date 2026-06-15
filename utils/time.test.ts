@@ -42,4 +42,24 @@ describe('formatDuration', () => {
   it('formats zero as zero seconds', () => {
     expect(formatDuration(0)).toBe('0 sec');
   });
+
+  it('formats exactly one hour', () => {
+    expect(formatDuration(60)).toBe('1 hr');
+  });
+
+  it('formats hours and minutes', () => {
+    expect(formatDuration(90)).toBe('1 hr 30 min');
+  });
+
+  it('formats hours, minutes and seconds', () => {
+    expect(formatDuration(61.5)).toBe('1 hr 1 min 30 sec');
+  });
+
+  it('formats hours and seconds without minutes', () => {
+    expect(formatDuration(60.5)).toBe('1 hr 30 sec');
+  });
+
+  it('formats multiple hours', () => {
+    expect(formatDuration(120)).toBe('2 hr');
+  });
 });
