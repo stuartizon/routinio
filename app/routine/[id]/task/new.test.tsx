@@ -36,7 +36,7 @@ const morningRoutine: Routine = {
   time: '07:00',
   recurrenceLabel: 'Every day',
   tasks: [
-    { id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' },
+    { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' },
   ],
 };
 
@@ -294,7 +294,7 @@ describe('AddTask', () => {
       expect(addTask).toHaveBeenCalledWith('morning', {
         name: 'Brush teeth',
         icon: 'bed',
-        durationMinutes: 2,
+        durationSeconds: 120,
       });
       expect(back).toHaveBeenCalled();
     });
@@ -412,7 +412,7 @@ describe('AddTask', () => {
       expect(addTask).toHaveBeenCalledWith('morning', {
         name: 'Brush teeth',
         icon: 'check-mark',
-        durationMinutes: 1,
+        durationSeconds: 60,
       });
       expect(back).toHaveBeenCalled();
     });

@@ -36,8 +36,8 @@ const morningRoutine: Routine = {
   time: '07:00',
   recurrenceLabel: 'Every day',
   tasks: [
-    { id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' },
-    { id: 'stretch', name: 'Stretch', durationMinutes: 10, icon: 'stretch' },
+    { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' },
+    { id: 'stretch', name: 'Stretch', durationSeconds: 600, icon: 'stretch' },
   ],
 };
 
@@ -221,7 +221,7 @@ describe('TaskDetail', () => {
       expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Task name')).toBeNull();
       expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 6 });
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationSeconds: 360 });
     });
 
     it('keeps the editable field with a validation error when the icon preview is pressed while the name is cleared', async () => {
@@ -316,7 +316,7 @@ describe('TaskDetail', () => {
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 4 });
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 4 });
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationSeconds: 240 });
     });
 
     it('increases the minutes and persists the new duration', async () => {
@@ -327,7 +327,7 @@ describe('TaskDetail', () => {
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 6 });
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 6 });
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationSeconds: 360 });
     });
   });
 

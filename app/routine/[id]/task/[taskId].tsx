@@ -23,7 +23,7 @@ export default function TaskDetail() {
 
   const [draftName, setDraftName] = useState(task?.name ?? '');
   const [draftIcon, setDraftIcon] = useState(task?.icon ?? '');
-  const [draftDurationMinutes, setDraftDurationMinutes] = useState(task?.durationMinutes ?? 0);
+  const [draftDurationSeconds, setDraftDurationSeconds] = useState(task?.durationSeconds ?? 0);
 
   const hasInitializedDraft = useRef(false);
 
@@ -32,7 +32,7 @@ export default function TaskDetail() {
       hasInitializedDraft.current = true;
       setDraftName(task.name);
       setDraftIcon(task.icon);
-      setDraftDurationMinutes(task.durationMinutes);
+      setDraftDurationSeconds(task.durationSeconds);
     }
   }, [task]);
 
@@ -94,9 +94,9 @@ export default function TaskDetail() {
   });
 
   function changeDuration(next: number) {
-    setDraftDurationMinutes(next);
+    setDraftDurationSeconds(next);
     if (routine && task) {
-      updateTask(routine.id, task.id, { durationMinutes: next });
+      updateTask(routine.id, task.id, { durationSeconds: next });
     }
   }
 
@@ -128,7 +128,7 @@ export default function TaskDetail() {
             onOpenPicker={() => setIsPickerExpanded(true)}
             onClosePicker={() => setIsPickerExpanded(false)}
             onSelectIcon={handleSelectIcon}
-            durationMinutes={draftDurationMinutes}
+            durationSeconds={draftDurationSeconds}
             onChangeDuration={changeDuration}
           />
 

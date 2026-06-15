@@ -7,7 +7,7 @@ import { TaskFields } from '../../../../components/TaskFields';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 
 const DEFAULT_TASK_ICON = 'check-mark';
-const DEFAULT_TASK_DURATION_MINUTES = 1;
+const DEFAULT_TASK_DURATION_SECONDS = 60;
 
 export default function AddTask() {
   const paperTheme = useTheme();
@@ -21,7 +21,7 @@ export default function AddTask() {
   const [hasTouchedName, setHasTouchedName] = useState(false);
   const [draftName, setDraftName] = useState('');
   const [draftIcon, setDraftIcon] = useState(DEFAULT_TASK_ICON);
-  const [draftDurationMinutes, setDraftDurationMinutes] = useState(DEFAULT_TASK_DURATION_MINUTES);
+  const [draftDurationSeconds, setDraftDurationSeconds] = useState(DEFAULT_TASK_DURATION_SECONDS);
   const [isPickerExpanded, setIsPickerExpanded] = useState(false);
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
@@ -53,7 +53,7 @@ export default function AddTask() {
     if (!routine || isSaveDisabled) {
       return;
     }
-    addTask(routine.id, { name: effectiveName, icon: draftIcon, durationMinutes: draftDurationMinutes });
+    addTask(routine.id, { name: effectiveName, icon: draftIcon, durationSeconds: draftDurationSeconds });
     router.back();
   }
 
@@ -106,8 +106,8 @@ export default function AddTask() {
             onOpenPicker={() => setIsPickerExpanded(true)}
             onClosePicker={() => setIsPickerExpanded(false)}
             onSelectIcon={handleSelectIcon}
-            durationMinutes={draftDurationMinutes}
-            onChangeDuration={setDraftDurationMinutes}
+            durationSeconds={draftDurationSeconds}
+            onChangeDuration={setDraftDurationSeconds}
           />
 
           <View style={styles.actionsRow}>

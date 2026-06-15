@@ -28,7 +28,7 @@ export function RoutineCard({
   onMoveDown,
 }: RoutineCardProps) {
   const { colors } = useTheme();
-  const totalMinutes = routine.tasks.reduce((total, task) => total + task.durationMinutes, 0);
+  const totalSeconds = routine.tasks.reduce((total, task) => total + task.durationSeconds, 0);
   const taskLabel = routine.tasks.length === 1 ? 'task' : 'tasks';
 
   const accessibilityActions = [
@@ -85,7 +85,7 @@ export function RoutineCard({
           <Text variant="bodySmall" style={styles.detail}>
             {routine.tasks.length === 0
               ? 'No tasks'
-              : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalMinutes)}`}
+              : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalSeconds)}`}
           </Text>
         </View>
         <IconButton icon="play" mode="contained" accessibilityLabel={`Start ${routine.name}`} />

@@ -18,23 +18,22 @@ function closestValue(values: number[], target: number): number {
 }
 
 interface DurationPickerProps {
-  durationMinutes: number;
-  onChange: (durationMinutes: number) => void;
+  durationSeconds: number;
+  onChange: (durationSeconds: number) => void;
 }
 
-export function DurationPicker({ durationMinutes, onChange }: DurationPickerProps) {
+export function DurationPicker({ durationSeconds, onChange }: DurationPickerProps) {
   const paperTheme = useTheme();
-  const totalSeconds = Math.round(durationMinutes * 60);
-  const hours = closestValue(HOURS, Math.floor(totalSeconds / 3600));
-  const minutes = closestValue(MINUTES, Math.floor((totalSeconds % 3600) / 60));
-  const seconds = closestValue(SECONDS, totalSeconds % 60);
+  const hours = closestValue(HOURS, Math.floor(durationSeconds / 3600));
+  const minutes = closestValue(MINUTES, Math.floor((durationSeconds % 3600) / 60));
+  const seconds = closestValue(SECONDS, durationSeconds % 60);
 
   function handleChange(part: { hours?: number; minutes?: number; seconds?: number }) {
     const newHours = part.hours ?? hours;
     const newMinutes = part.minutes ?? minutes;
     const newSeconds = part.seconds ?? seconds;
     Haptics.selectionAsync();
-    onChange(newHours * 60 + newMinutes + newSeconds / 60);
+    onChange(newHours * 3600 + newMinutes * 60 + newSeconds);
   }
 
   return (

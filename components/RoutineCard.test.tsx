@@ -15,8 +15,8 @@ const morningRoutine: Routine = {
   time: '07:00',
   recurrenceLabel: 'Every day',
   tasks: [
-    { id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' },
-    { id: 'stretch', name: 'Stretch', durationMinutes: 10, icon: 'stretch' },
+    { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' },
+    { id: 'stretch', name: 'Stretch', durationSeconds: 600, icon: 'stretch' },
   ],
 };
 
@@ -25,7 +25,7 @@ const oneTaskRoutine: Routine = {
   name: 'Wind Down',
   time: '21:30',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'read', name: 'Read', durationMinutes: 20, icon: 'book' }],
+  tasks: [{ id: 'read', name: 'Read', durationSeconds: 1200, icon: 'book' }],
 };
 
 const emptyRoutine: Routine = {
@@ -42,8 +42,8 @@ const longRoutine: Routine = {
   time: '08:00',
   recurrenceLabel: 'Every day',
   tasks: [
-    { id: 'task-1', name: 'Task 1', durationMinutes: 30, icon: 'book' },
-    { id: 'task-2', name: 'Task 2', durationMinutes: 32, icon: 'book' },
+    { id: 'task-1', name: 'Task 1', durationSeconds: 1800, icon: 'book' },
+    { id: 'task-2', name: 'Task 2', durationSeconds: 1920, icon: 'book' },
   ],
 };
 

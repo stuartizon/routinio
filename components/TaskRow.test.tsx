@@ -10,7 +10,7 @@ import type { Task } from '../types/routine';
 
 const mockImpactAsync = Haptics.impactAsync as jest.Mock;
 
-const wakeUpTask: Task = { id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' };
+const wakeUpTask: Task = { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' };
 
 function renderWithPaper(task: Task, props: Partial<ComponentProps<typeof TaskRow>> = {}) {
   return render(

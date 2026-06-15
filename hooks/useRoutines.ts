@@ -22,7 +22,7 @@ export interface UseRoutinesResult {
   updateTask: (
     routineId: string,
     taskId: string,
-    updates: Partial<Pick<Task, 'name' | 'durationMinutes' | 'icon'>>,
+    updates: Partial<Pick<Task, 'name' | 'durationSeconds' | 'icon'>>,
   ) => void;
   addTask: (routineId: string, input: Omit<Task, 'id'>) => Task;
   deleteTask: (routineId: string, taskId: string) => void;
@@ -104,7 +104,7 @@ export function useRoutines(): UseRoutinesResult {
   function updateTask(
     routineId: string,
     taskId: string,
-    updates: Partial<Pick<Task, 'name' | 'durationMinutes' | 'icon'>>,
+    updates: Partial<Pick<Task, 'name' | 'durationSeconds' | 'icon'>>,
   ) {
     setRoutines((current) => {
       const next = current.map((routine) => {

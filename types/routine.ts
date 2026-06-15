@@ -1,7 +1,8 @@
 export interface Task {
   id: string;
   name: string;
-  durationMinutes: number;
+  /** Always a multiple of 5 (smallest increment the UI allows). */
+  durationSeconds: number;
   /** Icon id from constants/taskIcons, e.g. "toothbrush" */
   icon: string;
 }

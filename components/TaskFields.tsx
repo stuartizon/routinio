@@ -21,8 +21,8 @@ interface TaskFieldsProps {
   onOpenPicker: () => void;
   onClosePicker: () => void;
   onSelectIcon: (iconId: string) => void;
-  durationMinutes: number;
-  onChangeDuration: (durationMinutes: number) => void;
+  durationSeconds: number;
+  onChangeDuration: (durationSeconds: number) => void;
 }
 
 export function TaskFields({
@@ -39,7 +39,7 @@ export function TaskFields({
   onOpenPicker,
   onClosePicker,
   onSelectIcon,
-  durationMinutes,
+  durationSeconds,
   onChangeDuration,
 }: TaskFieldsProps) {
   const paperTheme = useTheme();
@@ -108,10 +108,10 @@ export function TaskFields({
       </Pressable>
 
       <DurationPicker
-        durationMinutes={durationMinutes}
-        onChange={(newDurationMinutes) => {
+        durationSeconds={durationSeconds}
+        onChange={(newDurationSeconds) => {
           dismissNameEditing();
-          onChangeDuration(newDurationMinutes);
+          onChangeDuration(newDurationSeconds);
         }}
       />
 

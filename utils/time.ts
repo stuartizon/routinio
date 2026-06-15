@@ -14,15 +14,14 @@ export function formatTime(time: string): string {
 }
 
 /**
- * Formats a duration given in minutes (which may be fractional, e.g. 1.5)
- * as a human-readable string, e.g. 5 -> "5 min", 1.5 -> "1 min 30 sec",
- * 0.5 -> "30 sec", 90 -> "1 hr 30 min".
+ * Formats a duration given in seconds as a human-readable string, e.g.
+ * 300 -> "5 min", 30 -> "30 sec", 90 -> "1 min 30 sec",
+ * 5400 -> "1 hr 30 min".
  */
-export function formatDuration(minutes: number): string {
-  const totalSeconds = Math.round(minutes * 60);
-  const hours = Math.floor(totalSeconds / 3600);
-  const wholeMinutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
+export function formatDuration(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const wholeMinutes = Math.floor((seconds % 3600) / 60);
+  const remainingSeconds = seconds % 60;
 
   const parts: string[] = [];
   if (hours > 0) {
@@ -31,8 +30,8 @@ export function formatDuration(minutes: number): string {
   if (wholeMinutes > 0) {
     parts.push(`${wholeMinutes} min`);
   }
-  if (seconds > 0) {
-    parts.push(`${seconds} sec`);
+  if (remainingSeconds > 0) {
+    parts.push(`${remainingSeconds} sec`);
   }
 
   return parts.length > 0 ? parts.join(' ') : '0 sec';

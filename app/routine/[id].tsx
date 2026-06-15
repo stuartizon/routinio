@@ -27,7 +27,7 @@ export default function RoutineDetail() {
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
 
-  const totalMinutes = routine?.tasks.reduce((total, task) => total + task.durationMinutes, 0) ?? 0;
+  const totalSeconds = routine?.tasks.reduce((total, task) => total + task.durationSeconds, 0) ?? 0;
   const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
 
   function startEditingName() {
@@ -131,7 +131,7 @@ export default function RoutineDetail() {
                   variant="bodyMedium"
                   style={[styles.summaryText, { color: paperTheme.colors.onSurfaceVariant }]}
                 >
-                  {`${routine.tasks.length} ${taskLabel} · ${formatDuration(totalMinutes)} total`}
+                  {`${routine.tasks.length} ${taskLabel} · ${formatDuration(totalSeconds)} total`}
                 </Text>
                 <Divider style={styles.summaryDivider} />
               </>

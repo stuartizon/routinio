@@ -15,7 +15,7 @@ const sampleRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' }],
+  tasks: [{ id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' }],
 };
 
 const routineA: Routine = {
@@ -23,7 +23,7 @@ const routineA: Routine = {
   name: 'Routine A',
   time: '07:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'a-task', name: 'Task A', durationMinutes: 5, icon: 'book' }],
+  tasks: [{ id: 'a-task', name: 'Task A', durationSeconds: 300, icon: 'book' }],
 };
 
 const routineB: Routine = {
@@ -31,7 +31,7 @@ const routineB: Routine = {
   name: 'Routine B',
   time: '12:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'b-task', name: 'Task B', durationMinutes: 5, icon: 'laptop' }],
+  tasks: [{ id: 'b-task', name: 'Task B', durationSeconds: 300, icon: 'laptop' }],
 };
 
 const routineC: Routine = {
@@ -39,7 +39,7 @@ const routineC: Routine = {
   name: 'Routine C',
   time: '21:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'c-task', name: 'Task C', durationMinutes: 5, icon: 'pencil' }],
+  tasks: [{ id: 'c-task', name: 'Task C', durationSeconds: 300, icon: 'pencil' }],
 };
 
 const routineWithTasks: Routine = {
@@ -48,9 +48,9 @@ const routineWithTasks: Routine = {
   time: '07:00',
   recurrenceLabel: 'Every day',
   tasks: [
-    { id: 'task-1', name: 'Task 1', durationMinutes: 5, icon: 'book' },
-    { id: 'task-2', name: 'Task 2', durationMinutes: 10, icon: 'laptop' },
-    { id: 'task-3', name: 'Task 3', durationMinutes: 15, icon: 'pencil' },
+    { id: 'task-1', name: 'Task 1', durationSeconds: 300, icon: 'book' },
+    { id: 'task-2', name: 'Task 2', durationSeconds: 600, icon: 'laptop' },
+    { id: 'task-3', name: 'Task 3', durationSeconds: 900, icon: 'pencil' },
   ],
 };
 
@@ -272,10 +272,10 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.updateTask('multi', 'task-2', { name: 'Renamed task', durationMinutes: 12.5 });
+        result.current.updateTask('multi', 'task-2', { name: 'Renamed task', durationSeconds: 750 });
       });
 
-      const updatedTask: Task = { ...routineWithTasks.tasks[1], name: 'Renamed task', durationMinutes: 12.5 };
+      const updatedTask: Task = { ...routineWithTasks.tasks[1], name: 'Renamed task', durationSeconds: 750 };
       expect(result.current.routines[0].tasks).toEqual([
         routineWithTasks.tasks[0],
         updatedTask,
@@ -296,7 +296,7 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.updateTask('multi', 'task-1', { name: 'Renamed task', durationMinutes: 1 });
+        result.current.updateTask('multi', 'task-1', { name: 'Renamed task', durationSeconds: 60 });
       });
 
       expect(result.current.routines[0]).toEqual(routineA);
@@ -337,10 +337,10 @@ describe('useRoutines', () => {
 
       let newTask: Task | undefined;
       await act(async () => {
-        newTask = result.current.addTask('multi', { name: 'Brush teeth', durationMinutes: 2, icon: 'toothbrush' });
+        newTask = result.current.addTask('multi', { name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
       });
 
-      expect(newTask).toMatchObject({ name: 'Brush teeth', durationMinutes: 2, icon: 'toothbrush' });
+      expect(newTask).toMatchObject({ name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
       expect(newTask?.id).toBeTruthy();
       expect(result.current.routines[0].tasks).toEqual([...routineWithTasks.tasks, newTask]);
       await waitFor(() =>
@@ -358,7 +358,7 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.addTask('multi', { name: 'Brush teeth', durationMinutes: 2, icon: 'toothbrush' });
+        result.current.addTask('multi', { name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
       });
 
       expect(result.current.routines[0]).toEqual(routineA);
@@ -374,8 +374,8 @@ describe('useRoutines', () => {
       let first: Task | undefined;
       let second: Task | undefined;
       await act(async () => {
-        first = result.current.addTask('multi', { name: 'Brush teeth', durationMinutes: 2, icon: 'toothbrush' });
-        second = result.current.addTask('multi', { name: 'Floss', durationMinutes: 1, icon: 'floss' });
+        first = result.current.addTask('multi', { name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
+        second = result.current.addTask('multi', { name: 'Floss', durationSeconds: 60, icon: 'floss' });
       });
 
       expect(first?.id).not.toEqual(second?.id);

@@ -24,19 +24,19 @@ describe('formatTime', () => {
 
 describe('formatDuration', () => {
   it('formats whole minutes', () => {
-    expect(formatDuration(5)).toBe('5 min');
+    expect(formatDuration(300)).toBe('5 min');
   });
 
   it('formats a single minute', () => {
-    expect(formatDuration(1)).toBe('1 min');
+    expect(formatDuration(60)).toBe('1 min');
   });
 
   it('formats less than a minute as seconds', () => {
-    expect(formatDuration(0.5)).toBe('30 sec');
+    expect(formatDuration(30)).toBe('30 sec');
   });
 
   it('formats a minute-and-a-half with both units', () => {
-    expect(formatDuration(1.5)).toBe('1 min 30 sec');
+    expect(formatDuration(90)).toBe('1 min 30 sec');
   });
 
   it('formats zero as zero seconds', () => {
@@ -44,22 +44,22 @@ describe('formatDuration', () => {
   });
 
   it('formats exactly one hour', () => {
-    expect(formatDuration(60)).toBe('1 hr');
+    expect(formatDuration(3600)).toBe('1 hr');
   });
 
   it('formats hours and minutes', () => {
-    expect(formatDuration(90)).toBe('1 hr 30 min');
+    expect(formatDuration(5400)).toBe('1 hr 30 min');
   });
 
   it('formats hours, minutes and seconds', () => {
-    expect(formatDuration(61.5)).toBe('1 hr 1 min 30 sec');
+    expect(formatDuration(3690)).toBe('1 hr 1 min 30 sec');
   });
 
   it('formats hours and seconds without minutes', () => {
-    expect(formatDuration(60.5)).toBe('1 hr 30 sec');
+    expect(formatDuration(3630)).toBe('1 hr 30 sec');
   });
 
   it('formats multiple hours', () => {
-    expect(formatDuration(120)).toBe('2 hr');
+    expect(formatDuration(7200)).toBe('2 hr');
   });
 });

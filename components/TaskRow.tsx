@@ -84,7 +84,7 @@ export function TaskRow({
             <View style={styles.info}>
               <Text variant="titleMedium">{task.name}</Text>
               <Text variant="bodySmall" style={styles.detail}>
-                {formatDuration(task.durationMinutes)}
+                {formatDuration(task.durationSeconds)}
               </Text>
             </View>
           </>

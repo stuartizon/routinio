@@ -19,7 +19,7 @@ const morningRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'wake', name: 'Wake up', durationMinutes: 5, icon: 'alarm-clock' }],
+  tasks: [{ id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' }],
 };
 
 const eveningRoutine: Routine = {
@@ -27,7 +27,7 @@ const eveningRoutine: Routine = {
   name: 'Evening Routine',
   time: '21:30',
   recurrenceLabel: 'Every day',
-  tasks: [{ id: 'read', name: 'Read', durationMinutes: 20, icon: 'book' }],
+  tasks: [{ id: 'read', name: 'Read', durationSeconds: 1200, icon: 'book' }],
 };
 
 function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> = {}) {
