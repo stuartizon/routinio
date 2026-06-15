@@ -30,6 +30,8 @@ export default function Home() {
         <DraggableFlatList
           data={routines}
           keyExtractor={(routine) => routine.id}
+          containerStyle={styles.list}
+          style={styles.list}
           renderItem={({ item, getIndex, drag, isActive }) => {
             const index = getIndex();
 
@@ -53,7 +55,10 @@ export default function Home() {
           // takes ~1s to settle; raising stiffness brings it close to critically
           // damped so the dropped card settles in ~200ms with no added bounce.
           animationConfig={{ stiffness: 400 }}
-          contentContainerStyle={styles.list}
+          // 44 = 16dp FAB margin + half of its 56dp height, so the FAB
+          // visually overlaps the last routine rather than sitting flush
+          // against it; insets.bottom keeps it clear of system nav buttons.
+          contentContainerStyle={[styles.listContent, { paddingBottom: 44 + insets.bottom }]}
         />
       )}
       <FAB
@@ -71,6 +76,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   list: {
+    flex: 1,
+  },
+  listContent: {
     paddingTop: 12,
   },
   emptyState: {
