@@ -1,14 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import { Appbar, Button, Dialog, Icon, Portal, Text, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
 
 import { EditableTitle } from '../../components/EditableTitle';
+import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
-import { formatTime } from '../../utils/time';
+import { ALL_DAYS } from '../../utils/frequency';
 
 const DEFAULT_ROUTINE_TIME = '08:00';
-const DEFAULT_ROUTINE_RECURRENCE_LABEL = 'Every day';
+const DEFAULT_ROUTINE_FREQUENCY = ALL_DAYS;
 
 export default function NewRoutine() {
   const paperTheme = useTheme();
@@ -20,6 +21,8 @@ export default function NewRoutine() {
   const [hasTouchedName, setHasTouchedName] = useState(false);
   const [draftName, setDraftName] = useState('');
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
+  const [timeDraft, setTimeDraft] = useState(DEFAULT_ROUTINE_TIME);
+  const [frequencyDraft, setFrequencyDraft] = useState<number[]>(DEFAULT_ROUTINE_FREQUENCY);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
   const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
@@ -51,8 +54,8 @@ export default function NewRoutine() {
     }
     const routine = addRoutine({
       name: effectiveName,
-      time: DEFAULT_ROUTINE_TIME,
-      recurrenceLabel: DEFAULT_ROUTINE_RECURRENCE_LABEL,
+      time: timeDraft,
+      frequency: frequencyDraft,
     });
     router.replace(destination === 'home' ? '/' : `/routine/${routine.id}`);
   }
@@ -95,11 +98,13 @@ export default function NewRoutine() {
           accessibilityLabel="Routine name"
           editAccessibilityLabel="Edit routine name"
         />
-        <View style={[styles.detail, styles.timeRow]}>
-          <Icon source="alarm" size={16} color={paperTheme.colors.onSurfaceVariant} />
-          <Text variant="bodyMedium" style={styles.timeText}>
-            {formatTime(DEFAULT_ROUTINE_TIME)} · {DEFAULT_ROUTINE_RECURRENCE_LABEL}
-          </Text>
+        <View style={styles.scheduleRow}>
+          <TimeFrequencyRow
+            time={timeDraft}
+            frequency={frequencyDraft}
+            onChangeTime={setTimeDraft}
+            onChangeFrequency={setFrequencyDraft}
+          />
         </View>
         <View style={styles.actionsRow}>
           <Button
@@ -145,16 +150,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
   },
-  detail: {
-    marginTop: 2,
-  },
-  timeRow: {
+  scheduleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     marginTop: 8,
-  },
-  timeText: {
-    marginLeft: 4,
   },
   actionsRow: {
     flexDirection: 'row',

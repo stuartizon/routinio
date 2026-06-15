@@ -7,15 +7,15 @@ import type { Routine } from '../types/routine';
  *
  * Deliberately covers a few UI edge cases: an empty routine, a routine with
  * many tasks (scrolling), a routine/task names long enough to wrap or
- * truncate, a long recurrence label, midnight/noon times, and very short
- * (0 min) and very long (>1 hr) task durations.
+ * truncate, midnight/noon times, and very short (0 min) and very long
+ * (>1 hr) task durations.
  */
 export const sampleRoutines: Routine[] = [
   {
     id: 'sample-morning-routine',
     name: 'Morning Routine',
     time: '07:00',
-    recurrenceLabel: 'Every day',
+    frequency: [0, 1, 2, 3, 4, 5, 6],
     tasks: [
       { id: 'sample-make-bed', name: 'Make bed', durationSeconds: 300, icon: 'bed' },
       { id: 'sample-stretch', name: 'Stretch', durationSeconds: 300, icon: 'stretch' },
@@ -28,14 +28,14 @@ export const sampleRoutines: Routine[] = [
     id: 'sample-late-night-wind-down',
     name: 'Late Night Wind-Down',
     time: '00:00',
-    recurrenceLabel: 'Every day',
+    frequency: [0, 1, 2, 3, 4, 5, 6],
     tasks: [],
   },
   {
     id: 'sample-saturday-cleaning-day',
     name: 'Saturday Cleaning Day',
     time: '10:00',
-    recurrenceLabel: 'Saturdays',
+    frequency: [6],
     tasks: [
       { id: 'sample-strip-beds', name: 'Strip and remake beds', durationSeconds: 600, icon: 'bed' },
       { id: 'sample-sweep-mop-kitchen', name: 'Sweep and mop the kitchen', durationSeconds: 1200, icon: 'broom' },
@@ -56,9 +56,9 @@ export const sampleRoutines: Routine[] = [
   },
   {
     id: 'sample-self-care-errands',
-    name: 'Saturday Morning Self-Care, Errands and Catch-Up Routine',
+    name: 'Sunday Morning Self-Care, Errands and Catch-Up Routine',
     time: '12:00',
-    recurrenceLabel: 'First Saturday of the month',
+    frequency: [0],
     tasks: [
       {
         id: 'sample-condition-hair',

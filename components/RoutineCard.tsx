@@ -5,6 +5,7 @@ import { Icon, IconButton, Text, TouchableRipple, useTheme } from 'react-native-
 
 import { formatDuration, formatTime } from '../utils/time';
 import type { Routine } from '../types/routine';
+import { FrequencyLabel } from './FrequencyLabel';
 
 interface RoutineCardProps {
   routine: Routine;
@@ -79,7 +80,7 @@ export function RoutineCard({
               <Icon source="alarm" size={16} color={colors.onSurfaceVariant} />
             </View>
             <Text variant="bodyMedium" style={styles.timeText}>
-              {formatTime(routine.time)} · {routine.recurrenceLabel}
+              {formatTime(routine.time)} · <FrequencyLabel frequency={routine.frequency} />
             </Text>
           </View>
           <Text variant="bodySmall" style={styles.detail}>

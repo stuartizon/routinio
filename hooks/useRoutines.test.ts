@@ -14,7 +14,7 @@ const sampleRoutine: Routine = {
   id: 'morning',
   name: 'Morning Routine',
   time: '07:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [{ id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' }],
 };
 
@@ -22,7 +22,7 @@ const routineA: Routine = {
   id: 'a',
   name: 'Routine A',
   time: '07:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [{ id: 'a-task', name: 'Task A', durationSeconds: 300, icon: 'book' }],
 };
 
@@ -30,7 +30,7 @@ const routineB: Routine = {
   id: 'b',
   name: 'Routine B',
   time: '12:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [{ id: 'b-task', name: 'Task B', durationSeconds: 300, icon: 'laptop' }],
 };
 
@@ -38,7 +38,7 @@ const routineC: Routine = {
   id: 'c',
   name: 'Routine C',
   time: '21:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [{ id: 'c-task', name: 'Task C', durationSeconds: 300, icon: 'pencil' }],
 };
 
@@ -46,7 +46,7 @@ const routineWithTasks: Routine = {
   id: 'multi',
   name: 'Multi-task Routine',
   time: '07:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [
     { id: 'task-1', name: 'Task 1', durationSeconds: 300, icon: 'book' },
     { id: 'task-2', name: 'Task 2', durationSeconds: 600, icon: 'laptop' },
@@ -263,6 +263,68 @@ describe('useRoutines', () => {
     });
   });
 
+  describe('updateRoutineSchedule', () => {
+    it('updates the time of the matching routine and persists it', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.updateRoutineSchedule('a', { time: '08:30' });
+      });
+
+      expect(result.current.routines).toEqual([
+        { ...routineA, time: '08:30' },
+        routineB,
+      ]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([
+          { ...routineA, time: '08:30' },
+          routineB,
+        ]),
+      );
+    });
+
+    it('updates the frequency of the matching routine and persists it', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.updateRoutineSchedule('a', { frequency: [1, 3] });
+      });
+
+      expect(result.current.routines).toEqual([
+        { ...routineA, frequency: [1, 3] },
+        routineB,
+      ]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([
+          { ...routineA, frequency: [1, 3] },
+          routineB,
+        ]),
+      );
+    });
+
+    it('updates both time and frequency together', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.updateRoutineSchedule('a', { time: '18:00', frequency: [6] });
+      });
+
+      expect(result.current.routines).toEqual([{ ...routineA, time: '18:00', frequency: [6] }]);
+    });
+  });
+
   describe('updateTask', () => {
     it('updates the name and duration of the matching task and persists it', async () => {
       mockLoadRoutines.mockResolvedValue([routineWithTasks]);
@@ -430,10 +492,10 @@ describe('useRoutines', () => {
 
       let newRoutine: Routine | undefined;
       await act(async () => {
-        newRoutine = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', recurrenceLabel: 'Every day' });
+        newRoutine = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6] });
       });
 
-      expect(newRoutine).toMatchObject({ name: 'Evening Routine', time: '20:00', recurrenceLabel: 'Every day', tasks: [] });
+      expect(newRoutine).toMatchObject({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6], tasks: [] });
       expect(newRoutine?.id).toBeTruthy();
       expect(result.current.routines).toEqual([routineA, newRoutine]);
       await waitFor(() =>
@@ -451,8 +513,8 @@ describe('useRoutines', () => {
       let first: Routine | undefined;
       let second: Routine | undefined;
       await act(async () => {
-        first = result.current.addRoutine({ name: 'Morning Routine', time: '07:00', recurrenceLabel: 'Every day' });
-        second = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', recurrenceLabel: 'Every day' });
+        first = result.current.addRoutine({ name: 'Morning Routine', time: '07:00', frequency: [0, 1, 2, 3, 4, 5, 6] });
+        second = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6] });
       });
 
       expect(first?.id).not.toEqual(second?.id);

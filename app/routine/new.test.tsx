@@ -19,7 +19,7 @@ const newRoutine: Routine = {
   id: 'new-routine',
   name: 'Evening Routine',
   time: '08:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [],
 };
 
@@ -30,6 +30,7 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
     moveRoutine: jest.fn(),
     moveTask: jest.fn(),
     renameRoutine: jest.fn(),
+    updateRoutineSchedule: jest.fn(),
     addRoutine: jest.fn().mockReturnValue(newRoutine),
     updateTask: jest.fn(),
     addTask: jest.fn(),
@@ -143,7 +144,7 @@ describe('NewRoutine', () => {
       expect(addRoutine).toHaveBeenCalledWith({
         name: 'Evening Routine',
         time: '08:00',
-        recurrenceLabel: 'Every day',
+        frequency: [0, 1, 2, 3, 4, 5, 6],
       });
       expect(replace).toHaveBeenCalledWith(`/routine/${newRoutine.id}`);
     });
@@ -272,7 +273,7 @@ describe('NewRoutine', () => {
       expect(addRoutine).toHaveBeenCalledWith({
         name: 'Evening Routine',
         time: '08:00',
-        recurrenceLabel: 'Every day',
+        frequency: [0, 1, 2, 3, 4, 5, 6],
       });
       expect(replace).toHaveBeenCalledWith('/');
     });

@@ -3,14 +3,15 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import { Appbar, Button, Dialog, Divider, FAB, Icon, Portal, Text, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, Divider, FAB, Portal, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EditableTitle } from '../../components/EditableTitle';
 import { EmptyTaskList } from '../../components/EmptyTaskList';
 import { TaskRow } from '../../components/TaskRow';
+import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
 import { getDisplayIndex } from '../../utils/dragReorder';
-import { formatDuration, formatTime } from '../../utils/time';
+import { formatDuration } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
 
 export default function RoutineDetail() {
@@ -18,7 +19,7 @@ export default function RoutineDetail() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines, moveTask, renameRoutine, deleteRoutine } = useRoutinesContext();
+  const { routines, moveTask, renameRoutine, updateRoutineSchedule, deleteRoutine } = useRoutinesContext();
   const routine = routines.find((candidate) => candidate.id === id);
 
   const [isEditingName, setIsEditingName] = useState(false);
@@ -117,11 +118,13 @@ export default function RoutineDetail() {
             accessibilityLabel="Routine name"
             editAccessibilityLabel="Edit routine name"
           />
-          <View style={[styles.detail, styles.timeRow]}>
-            <Icon source="alarm" size={16} color={paperTheme.colors.onSurfaceVariant} />
-            <Text variant="bodyMedium" style={styles.timeText}>
-              {formatTime(routine.time)} · {routine.recurrenceLabel}
-            </Text>
+          <View style={styles.scheduleRow}>
+            <TimeFrequencyRow
+              time={routine.time}
+              frequency={routine.frequency}
+              onChangeTime={(time) => updateRoutineSchedule(routine.id, { time })}
+              onChangeFrequency={(frequency) => updateRoutineSchedule(routine.id, { frequency })}
+            />
           </View>
           <View style={styles.summaryRow}>
             <Divider style={styles.summaryDivider} />
@@ -222,13 +225,9 @@ const styles = StyleSheet.create({
   detail: {
     marginTop: 2,
   },
-  timeRow: {
+  scheduleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     marginTop: 8,
-  },
-  timeText: {
-    marginLeft: 4,
   },
   summaryRow: {
     flexDirection: 'row',

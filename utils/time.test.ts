@@ -1,4 +1,4 @@
-import { formatDuration, formatTime } from './time';
+import { formatDuration, formatTime, formatTime24, parseTime } from './time';
 
 describe('formatTime', () => {
   it('formats midnight as 12:00 AM', () => {
@@ -19,6 +19,47 @@ describe('formatTime', () => {
 
   it('pads single-digit minutes', () => {
     expect(formatTime('09:05')).toBe('9:05 AM');
+  });
+});
+
+describe('parseTime', () => {
+  it('parses midnight as 12 AM', () => {
+    expect(parseTime('00:00')).toEqual({ hour12: 12, minute: 0, period: 'AM' });
+  });
+
+  it('parses a morning time', () => {
+    expect(parseTime('07:30')).toEqual({ hour12: 7, minute: 30, period: 'AM' });
+  });
+
+  it('parses noon as 12 PM', () => {
+    expect(parseTime('12:00')).toEqual({ hour12: 12, minute: 0, period: 'PM' });
+  });
+
+  it('parses an evening time', () => {
+    expect(parseTime('21:30')).toEqual({ hour12: 9, minute: 30, period: 'PM' });
+  });
+});
+
+describe('formatTime24', () => {
+  it('formats 12 AM as midnight', () => {
+    expect(formatTime24(12, 0, 'AM')).toBe('00:00');
+  });
+
+  it('formats a morning time', () => {
+    expect(formatTime24(7, 30, 'AM')).toBe('07:30');
+  });
+
+  it('formats 12 PM as noon', () => {
+    expect(formatTime24(12, 0, 'PM')).toBe('12:00');
+  });
+
+  it('formats an evening time', () => {
+    expect(formatTime24(9, 30, 'PM')).toBe('21:30');
+  });
+
+  it('round-trips with parseTime', () => {
+    const { hour12, minute, period } = parseTime('21:30');
+    expect(formatTime24(hour12, minute, period)).toBe('21:30');
   });
 });
 

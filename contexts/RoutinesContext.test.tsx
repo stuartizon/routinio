@@ -14,7 +14,7 @@ const routineA: Routine = {
   id: 'a',
   name: 'Routine A',
   time: '07:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [{ id: 'a-task', name: 'Task A', durationSeconds: 300, icon: 'book' }],
 };
 

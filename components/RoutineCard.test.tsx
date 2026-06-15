@@ -13,7 +13,7 @@ const morningRoutine: Routine = {
   id: 'morning',
   name: 'Morning Routine',
   time: '07:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [
     { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' },
     { id: 'stretch', name: 'Stretch', durationSeconds: 600, icon: 'stretch' },
@@ -24,7 +24,7 @@ const oneTaskRoutine: Routine = {
   id: 'wind-down',
   name: 'Wind Down',
   time: '21:30',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [{ id: 'read', name: 'Read', durationSeconds: 1200, icon: 'book' }],
 };
 
@@ -32,7 +32,7 @@ const emptyRoutine: Routine = {
   id: 'empty',
   name: 'Empty Routine',
   time: '06:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [],
 };
 
@@ -40,7 +40,7 @@ const longRoutine: Routine = {
   id: 'long',
   name: 'Long Routine',
   time: '08:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [
     { id: 'task-1', name: 'Task 1', durationSeconds: 1800, icon: 'book' },
     { id: 'task-2', name: 'Task 2', durationSeconds: 1920, icon: 'book' },

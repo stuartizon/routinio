@@ -12,7 +12,7 @@ export interface Routine {
   name: string;
   /** 24-hour time of day in "HH:mm" format, e.g. "07:00" */
   time: string;
-  /** Free-text description of how often the routine repeats, e.g. "Every day" */
-  recurrenceLabel: string;
+  /** Days of the week the routine repeats on: 0=Sunday..6=Saturday, sorted ascending */
+  frequency: number[];
   tasks: Task[];
 }

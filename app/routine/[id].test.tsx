@@ -33,7 +33,7 @@ const morningRoutine: Routine = {
   id: 'morning',
   name: 'Morning Routine',
   time: '07:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [
     { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' },
     { id: 'stretch', name: 'Stretch', durationSeconds: 600, icon: 'stretch' },
@@ -44,7 +44,7 @@ const emptyRoutine: Routine = {
   id: 'empty',
   name: 'Empty Routine',
   time: '06:00',
-  recurrenceLabel: 'Every day',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
   tasks: [],
 };
 
@@ -55,6 +55,7 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
     moveRoutine: jest.fn(),
     moveTask: jest.fn(),
     renameRoutine: jest.fn(),
+    updateRoutineSchedule: jest.fn(),
     addRoutine: jest.fn(),
     updateTask: jest.fn(),
     addTask: jest.fn(),

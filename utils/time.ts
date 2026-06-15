@@ -14,6 +14,30 @@ export function formatTime(time: string): string {
 }
 
 /**
+ * Splits a 24-hour "HH:mm" time string into 12-hour clock parts, e.g.
+ * "21:30" -> { hour12: 9, minute: 30, period: "PM" }.
+ */
+export function parseTime(time: string): { hour12: number; minute: number; period: 'AM' | 'PM' } {
+  const [hoursStr, minutesStr] = time.split(':');
+  const hours = Number(hoursStr);
+
+  const period = hours >= 12 ? 'PM' : 'AM';
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+
+  return { hour12, minute: Number(minutesStr), period };
+}
+
+/**
+ * Combines 12-hour clock parts into a 24-hour "HH:mm" time string, e.g.
+ * (9, 30, "PM") -> "21:30". Inverse of `parseTime`.
+ */
+export function formatTime24(hour12: number, minute: number, period: 'AM' | 'PM'): string {
+  const hours24 = (hour12 % 12) + (period === 'PM' ? 12 : 0);
+
+  return `${String(hours24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+/**
  * Formats a duration given in seconds as a human-readable string, e.g.
  * 300 -> "5 min", 30 -> "30 sec", 90 -> "1 min 30 sec",
  * 5400 -> "1 hr 30 min".

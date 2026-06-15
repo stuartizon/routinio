@@ -1,12 +1,10 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useRef } from 'react';
-import type { AccessibilityActionEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 
-export const DURATION_PICKER_ITEM_HEIGHT = 48;
+import { WHEEL_ITEM_HEIGHT, WheelColumn } from './WheelColumn';
 
-const VISIBLE_ROWS = 3;
+export const DURATION_PICKER_ITEM_HEIGHT = WHEEL_ITEM_HEIGHT;
 
 const HOURS = Array.from({ length: 10 }, (_, index) => index); // 0-9
 const MINUTES = Array.from({ length: 60 }, (_, index) => index); // 0-59
@@ -75,73 +73,6 @@ export function DurationPicker({ durationSeconds, onChange }: DurationPickerProp
   );
 }
 
-interface WheelColumnProps {
-  values: number[];
-  selectedValue: number;
-  accessibilityLabel: string;
-  onChange: (value: number) => void;
-}
-
-function WheelColumn({ values, selectedValue, accessibilityLabel, onChange }: WheelColumnProps) {
-  const paperTheme = useTheme();
-  const scrollRef = useRef<ScrollView>(null);
-  const selectedIndex = values.indexOf(selectedValue);
-
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ y: selectedIndex * DURATION_PICKER_ITEM_HEIGHT, animated: false });
-  }, [selectedIndex]);
-
-  function handleMomentumScrollEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const offsetY = event.nativeEvent.contentOffset.y;
-    const rawIndex = Math.round(offsetY / DURATION_PICKER_ITEM_HEIGHT);
-    const clampedIndex = Math.max(0, Math.min(values.length - 1, rawIndex));
-
-    if (clampedIndex !== selectedIndex) {
-      onChange(values[clampedIndex]);
-    } else {
-      scrollRef.current?.scrollTo({ y: clampedIndex * DURATION_PICKER_ITEM_HEIGHT, animated: true });
-    }
-  }
-
-  function handleAccessibilityAction(event: AccessibilityActionEvent) {
-    if (event.nativeEvent.actionName === 'increment' && selectedIndex < values.length - 1) {
-      onChange(values[selectedIndex + 1]);
-    } else if (event.nativeEvent.actionName === 'decrement' && selectedIndex > 0) {
-      onChange(values[selectedIndex - 1]);
-    }
-  }
-
-  return (
-    <View style={styles.column}>
-      <ScrollView
-        ref={scrollRef}
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={DURATION_PICKER_ITEM_HEIGHT}
-        decelerationRate="fast"
-        onMomentumScrollEnd={handleMomentumScrollEnd}
-        accessibilityRole="adjustable"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityValue={{ min: values[0], max: values[values.length - 1], now: selectedValue }}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={handleAccessibilityAction}
-      >
-        {values.map((value) => (
-          <View key={value} style={styles.item}>
-            <Text
-              variant="headlineSmall"
-              style={value === selectedValue ? undefined : { color: paperTheme.colors.outline }}
-            >
-              {String(value).padStart(2, '0')}
-            </Text>
-          </View>
-        ))}
-      </ScrollView>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   card: {
     marginTop: 24,
@@ -158,20 +89,6 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  column: {
-    flex: 1,
-  },
-  scroll: {
-    height: DURATION_PICKER_ITEM_HEIGHT * VISIBLE_ROWS,
-  },
-  scrollContent: {
-    paddingVertical: DURATION_PICKER_ITEM_HEIGHT,
-  },
-  item: {
-    height: DURATION_PICKER_ITEM_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
   },
