@@ -48,6 +48,7 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
     moveRoutine: jest.fn(),
     moveTask: jest.fn(),
     renameRoutine: jest.fn(),
+    addRoutine: jest.fn(),
     updateTask: jest.fn(),
     addTask: jest.fn(),
     deleteTask: jest.fn(),

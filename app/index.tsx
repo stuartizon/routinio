@@ -60,7 +60,7 @@ export default function Home() {
         icon="plus"
         accessibilityLabel="Add routine"
         style={[styles.fab, { bottom: 16 + insets.bottom }]}
-        onPress={() => {}}
+        onPress={() => router.push('/routine/new')}
       />
     </View>
   );

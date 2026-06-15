@@ -8,12 +8,17 @@ function createTaskId(): string {
   return `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function createRoutineId(): string {
+  return `routine-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export interface UseRoutinesResult {
   routines: Routine[];
   isLoading: boolean;
   moveRoutine: (fromIndex: number, toIndex: number) => void;
   moveTask: (routineId: string, fromIndex: number, toIndex: number) => void;
   renameRoutine: (id: string, name: string) => void;
+  addRoutine: (input: Omit<Routine, 'id' | 'tasks'>) => Routine;
   updateTask: (
     routineId: string,
     taskId: string,
@@ -148,6 +153,22 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
+  function addRoutine(input: Omit<Routine, 'id' | 'tasks'>): Routine {
+    const newRoutine: Routine = {
+      id: createRoutineId(),
+      ...input,
+      tasks: [],
+    };
+
+    setRoutines((current) => {
+      const next = [...current, newRoutine];
+      saveRoutines(next);
+      return next;
+    });
+
+    return newRoutine;
+  }
+
   function deleteRoutine(id: string) {
     setRoutines((current) => {
       const next = current.filter((routine) => routine.id !== id);
@@ -167,6 +188,7 @@ export function useRoutines(): UseRoutinesResult {
     moveRoutine,
     moveTask,
     renameRoutine,
+    addRoutine,
     updateTask,
     addTask,
     deleteTask,

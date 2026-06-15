@@ -37,6 +37,7 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
     moveRoutine: jest.fn(),
     moveTask: jest.fn(),
     renameRoutine: jest.fn(),
+    addRoutine: jest.fn(),
     updateTask: jest.fn(),
     addTask: jest.fn(),
     deleteTask: jest.fn(),
@@ -130,6 +131,18 @@ describe('Home', () => {
     fireEvent.press(screen.getByLabelText('Edit Morning Routine'));
 
     expect(push).toHaveBeenCalledWith('/routine/morning');
+  });
+
+  it('navigates to the new routine screen when the add routine button is pressed', async () => {
+    const push = jest.fn();
+    mockUseRouter.mockReturnValue({ push } as unknown as ReturnType<typeof useRouter>);
+    mockRoutines();
+
+    await render(<PaperProvider><Home /></PaperProvider>);
+
+    fireEvent.press(screen.getByLabelText('Add routine'));
+
+    expect(push).toHaveBeenCalledWith('/routine/new');
   });
 
   it('navigates to the about screen when the about action is pressed', async () => {
