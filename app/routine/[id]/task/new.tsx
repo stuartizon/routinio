@@ -7,7 +7,7 @@ import { DURATION_STEP_MINUTES, MIN_DURATION_MINUTES, TaskFields } from '../../.
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 
 const DEFAULT_TASK_ICON = 'check-mark';
-const DEFAULT_TASK_DURATION_MINUTES = 5;
+const DEFAULT_TASK_DURATION_MINUTES = 2;
 
 export default function AddTask() {
   const paperTheme = useTheme();

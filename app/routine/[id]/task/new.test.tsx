@@ -118,7 +118,7 @@ describe('AddTask', () => {
     it('renders the default duration', async () => {
       await renderScreen();
 
-      expect(screen.getByText('5 min')).toBeOnTheScreen();
+      expect(screen.getByText('2 min')).toBeOnTheScreen();
     });
 
     it('disables the save action while the name is empty', async () => {
@@ -224,7 +224,7 @@ describe('AddTask', () => {
 
       await fireEvent.press(screen.getByLabelText('Increase duration'));
 
-      expect(screen.getByText('5 min 30 sec')).toBeOnTheScreen();
+      expect(screen.getByText('2 min 30 sec')).toBeOnTheScreen();
       expect(addTask).not.toHaveBeenCalled();
     });
 
@@ -255,7 +255,7 @@ describe('AddTask', () => {
 
       await fireEvent.press(screen.getByLabelText('Decrease duration'));
 
-      expect(screen.getByText('4 min 30 sec')).toBeOnTheScreen();
+      expect(screen.getByText('1 min 30 sec')).toBeOnTheScreen();
       expect(addTask).not.toHaveBeenCalled();
     });
   });
@@ -280,7 +280,7 @@ describe('AddTask', () => {
       expect(addTask).toHaveBeenCalledWith('morning', {
         name: 'Brush teeth',
         icon: 'bed',
-        durationMinutes: 5.5,
+        durationMinutes: 2.5,
       });
       expect(back).toHaveBeenCalled();
     });
@@ -398,7 +398,7 @@ describe('AddTask', () => {
       expect(addTask).toHaveBeenCalledWith('morning', {
         name: 'Brush teeth',
         icon: 'check-mark',
-        durationMinutes: 5,
+        durationMinutes: 2,
       });
       expect(back).toHaveBeenCalled();
     });
