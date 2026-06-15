@@ -38,7 +38,7 @@ export function TimeFrequencyRow({
           Keyboard.dismiss();
           onOpen();
         }}
-        style={{ backgroundColor: paperTheme.colors.primaryContainer }}
+        style={{ backgroundColor: '#B3D9FF' }}
         textStyle={{ color: paperTheme.colors.onPrimaryContainer }}
       >
         {formatTime(time)} · <FrequencyLabel frequency={frequency} />
