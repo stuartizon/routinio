@@ -87,7 +87,9 @@ describe('TaskDetail', () => {
   it('renders the duration', async () => {
     await renderScreen();
 
-    expect(screen.getByText('5 min')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Hours').props.accessibilityValue).toMatchObject({ now: 0 });
+    expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 5 });
+    expect(screen.getByLabelText('Seconds').props.accessibilityValue).toMatchObject({ now: 0 });
   });
 
   it('renders the task icon', async () => {
@@ -113,7 +115,7 @@ describe('TaskDetail', () => {
     mockRoutines({ updateTask });
     await renderScreen();
 
-    await fireEvent.press(screen.getByLabelText('Increase duration'));
+    await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
     fireEvent.press(screen.getByLabelText('Back'));
 
     expect(screen.queryByText('Discard changes?')).toBeNull();
@@ -205,7 +207,7 @@ describe('TaskDetail', () => {
       expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
     });
 
-    it('commits and persists the edited name when a duration button is pressed', async () => {
+    it('commits and persists the edited name when a duration wheel is adjusted', async () => {
       const updateTask = jest.fn();
       mockRoutines({ updateTask });
       await renderScreen();
@@ -214,12 +216,12 @@ describe('TaskDetail', () => {
       const input = await screen.findByLabelText('Task name');
       fireEvent.changeText(input, 'Wake up slowly');
       await waitFor(() => expect(screen.getByDisplayValue('Wake up slowly')).toBeOnTheScreen());
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
+      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
       expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Task name')).toBeNull();
       expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 5.5 });
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 6 });
     });
 
     it('keeps the editable field with a validation error when the icon preview is pressed while the name is cleared', async () => {
@@ -305,39 +307,27 @@ describe('TaskDetail', () => {
     });
   });
 
-  describe('duration stepper', () => {
-    it('decreases the displayed duration and persists it', async () => {
+  describe('duration picker', () => {
+    it('decreases the minutes and persists the new duration', async () => {
       const updateTask = jest.fn();
       mockRoutines({ updateTask });
       await renderScreen();
 
-      await fireEvent.press(screen.getByLabelText('Decrease duration'));
+      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
 
-      expect(screen.getByText('4 min 30 sec')).toBeOnTheScreen();
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 4.5 });
+      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 4 });
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 4 });
     });
 
-    it('increases the displayed duration and persists it', async () => {
+    it('increases the minutes and persists the new duration', async () => {
       const updateTask = jest.fn();
       mockRoutines({ updateTask });
       await renderScreen();
 
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
+      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
-      expect(screen.getByText('5 min 30 sec')).toBeOnTheScreen();
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 5.5 });
-    });
-
-    it('disables the minus button at the 30 second minimum', async () => {
-      const routineWithShortTask: Routine = {
-        ...morningRoutine,
-        tasks: [{ id: 'wake', name: 'Wake up', durationMinutes: 0.5, icon: 'alarm-clock' }],
-      };
-      mockRoutines({ routines: [routineWithShortTask] });
-
-      await renderScreen();
-
-      expect(screen.getByLabelText('Decrease duration')).toBeDisabled();
+      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 6 });
+      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationMinutes: 6 });
     });
   });
 

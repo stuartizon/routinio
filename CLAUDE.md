@@ -186,7 +186,10 @@ management.
 - No `console.*` statements left in the diff.
 - No `TODO`/`FIXME`/etc. comments left in the diff.
 - Feature works when run via `npm run android` (Expo Go) — manually
-  verified, including with no network connection.
+  verified, including with no network connection. **The user runs the app
+  themselves** — don't start dev servers, launch emulators/Expo Go, or use
+  the `run`/`verify` skills on this project; rely on `tsc`/`lint`/`jest` and
+  ask the user to check the UI.
 - Accessibility basics checked: labels present, layout doesn't break with
   larger font sizes.
 - No new dependencies added unless necessary, and noted in the PR/commit

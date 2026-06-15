@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { Appbar, Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
 
-import { DURATION_STEP_MINUTES, MIN_DURATION_MINUTES, TaskFields } from '../../../../components/TaskFields';
+import { TaskFields } from '../../../../components/TaskFields';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 
 const DEFAULT_TASK_ICON = 'check-mark';
@@ -80,14 +80,6 @@ export default function AddTask() {
     return () => subscription.remove();
   });
 
-  function decreaseDuration() {
-    setDraftDurationMinutes((current) => Math.max(MIN_DURATION_MINUTES, current - DURATION_STEP_MINUTES));
-  }
-
-  function increaseDuration() {
-    setDraftDurationMinutes((current) => current + DURATION_STEP_MINUTES);
-  }
-
   function handleSelectIcon(iconId: string) {
     setDraftIcon(iconId);
     setIsPickerExpanded(false);
@@ -115,8 +107,7 @@ export default function AddTask() {
             onClosePicker={() => setIsPickerExpanded(false)}
             onSelectIcon={handleSelectIcon}
             durationMinutes={draftDurationMinutes}
-            onDecreaseDuration={decreaseDuration}
-            onIncreaseDuration={increaseDuration}
+            onChangeDuration={setDraftDurationMinutes}
           />
 
           <View style={styles.actionsRow}>

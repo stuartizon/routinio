@@ -4,10 +4,8 @@ import { HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTaskIcon } from '../constants/taskIcons';
-import { DurationStepper } from './DurationStepper';
+import { DurationPicker } from './DurationPicker';
 import { IconPicker } from './IconPicker';
-
-export { DURATION_STEP_MINUTES, MIN_DURATION_MINUTES } from './DurationStepper';
 
 interface TaskFieldsProps {
   name: string;
@@ -24,8 +22,7 @@ interface TaskFieldsProps {
   onClosePicker: () => void;
   onSelectIcon: (iconId: string) => void;
   durationMinutes: number;
-  onDecreaseDuration: () => void;
-  onIncreaseDuration: () => void;
+  onChangeDuration: (durationMinutes: number) => void;
 }
 
 export function TaskFields({
@@ -43,8 +40,7 @@ export function TaskFields({
   onClosePicker,
   onSelectIcon,
   durationMinutes,
-  onDecreaseDuration,
-  onIncreaseDuration,
+  onChangeDuration,
 }: TaskFieldsProps) {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
@@ -111,15 +107,11 @@ export function TaskFields({
         {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
       </Pressable>
 
-      <DurationStepper
+      <DurationPicker
         durationMinutes={durationMinutes}
-        onDecrease={() => {
+        onChange={(newDurationMinutes) => {
           dismissNameEditing();
-          onDecreaseDuration();
-        }}
-        onIncrease={() => {
-          dismissNameEditing();
-          onIncreaseDuration();
+          onChangeDuration(newDurationMinutes);
         }}
       />
 

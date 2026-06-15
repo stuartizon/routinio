@@ -122,7 +122,9 @@ describe('AddTask', () => {
     it('renders the default duration', async () => {
       await renderScreen();
 
-      expect(screen.getByText('2 min')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Hours').props.accessibilityValue).toMatchObject({ now: 0 });
+      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 2 });
+      expect(screen.getByLabelText('Seconds').props.accessibilityValue).toMatchObject({ now: 0 });
     });
 
     it('disables the save action while the name is empty', async () => {
@@ -228,33 +230,33 @@ describe('AddTask', () => {
     });
   });
 
-  describe('duration stepper', () => {
+  describe('duration picker', () => {
     it('increases the displayed duration without persisting', async () => {
       const addTask = jest.fn();
       mockRoutines({ addTask });
       await renderScreen();
 
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
+      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
-      expect(screen.getByText('2 min 30 sec')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 3 });
       expect(addTask).not.toHaveBeenCalled();
     });
 
-    it('shows a validation error when a duration button is pressed before typing a name', async () => {
+    it('shows a validation error when a duration wheel is adjusted before typing a name', async () => {
       await renderScreen();
 
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
+      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
       await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
     });
 
-    it('commits the typed name and switches to display mode when a duration button is pressed', async () => {
+    it('commits the typed name and switches to display mode when a duration wheel is adjusted', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
       fireEvent.changeText(input, 'Brush teeth');
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
+      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
       expect(screen.getByText('Brush teeth')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Task name')).toBeNull();
@@ -265,9 +267,9 @@ describe('AddTask', () => {
       mockRoutines({ addTask });
       await renderScreen();
 
-      await fireEvent.press(screen.getByLabelText('Decrease duration'));
+      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
 
-      expect(screen.getByText('1 min 30 sec')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 1 });
       expect(addTask).not.toHaveBeenCalled();
     });
   });
@@ -285,14 +287,14 @@ describe('AddTask', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
       await fireEvent.press(screen.getByLabelText('Choose task icon'));
       await fireEvent.press(screen.getByLabelText('Bed icon'));
-      await fireEvent.press(screen.getByLabelText('Increase duration'));
+      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
       fireEvent.press(screen.getByRole('button', { name: 'Save task' }));
 
       expect(addTask).toHaveBeenCalledWith('morning', {
         name: 'Brush teeth',
         icon: 'bed',
-        durationMinutes: 2.5,
+        durationMinutes: 3,
       });
       expect(back).toHaveBeenCalled();
     });

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { Appbar, Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
 
-import { DURATION_STEP_MINUTES, MIN_DURATION_MINUTES, TaskFields } from '../../../../components/TaskFields';
+import { TaskFields } from '../../../../components/TaskFields';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 
 export default function TaskDetail() {
@@ -93,16 +93,7 @@ export default function TaskDetail() {
     return () => subscription.remove();
   });
 
-  function decreaseDuration() {
-    const next = Math.max(MIN_DURATION_MINUTES, draftDurationMinutes - DURATION_STEP_MINUTES);
-    setDraftDurationMinutes(next);
-    if (routine && task) {
-      updateTask(routine.id, task.id, { durationMinutes: next });
-    }
-  }
-
-  function increaseDuration() {
-    const next = draftDurationMinutes + DURATION_STEP_MINUTES;
+  function changeDuration(next: number) {
     setDraftDurationMinutes(next);
     if (routine && task) {
       updateTask(routine.id, task.id, { durationMinutes: next });
@@ -138,8 +129,7 @@ export default function TaskDetail() {
             onClosePicker={() => setIsPickerExpanded(false)}
             onSelectIcon={handleSelectIcon}
             durationMinutes={draftDurationMinutes}
-            onDecreaseDuration={decreaseDuration}
-            onIncreaseDuration={increaseDuration}
+            onChangeDuration={changeDuration}
           />
 
           <Button
