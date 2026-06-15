@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
-    marginTop: 24,
+    marginTop: 32,
   },
   iconPreviewImage: {
     width: 64,
@@ -287,7 +287,7 @@ const styles = StyleSheet.create({
   },
   durationCard: {
     alignSelf: 'center',
-    marginTop: 24,
+    marginTop: 40,
     borderRadius: 28,
     paddingVertical: 4,
   },
