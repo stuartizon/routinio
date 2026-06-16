@@ -53,6 +53,7 @@ export async function initNotificationsAsync(): Promise<void> {
   await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
     name: 'Routine reminders',
     importance: Notifications.AndroidImportance.HIGH,
+    sound: 'default',
     vibrationPattern: [0, 250, 250, 250],
   });
   await Notifications.requestPermissionsAsync();

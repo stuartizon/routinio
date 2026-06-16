@@ -143,12 +143,15 @@ describe('rescheduleAllNotificationsAsync', () => {
 });
 
 describe('initNotificationsAsync', () => {
-  it('creates the Android notification channel with high importance', async () => {
+  it('creates the Android notification channel with high importance and default sound', async () => {
     await initNotificationsAsync();
 
     expect(mockSetChannel).toHaveBeenCalledWith(
       NOTIFICATION_CHANNEL_ID,
-      expect.objectContaining({ importance: Notifications.AndroidImportance.HIGH }),
+      expect.objectContaining({
+        importance: Notifications.AndroidImportance.HIGH,
+        sound: 'default',
+      }),
     );
   });
 
