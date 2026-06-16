@@ -6,8 +6,19 @@ require('react-native-gesture-handler/jestSetup');
 // flag, producing this false-positive on every Portal mount. All tests pass.
 const originalConsoleError = console.error.bind(console);
 console.error = (...args) => {
-  if (typeof args[0] === 'string' && args[0].includes('not configured to support act(...)')) return;
+  if (typeof args[0] !== 'string') { originalConsoleError(...args); return; }
+  if (args[0].includes('not configured to support act(...)')) return;
+  if (args[0].includes('overlapping act() calls')) return;
+  if (args[0].includes('not wrapped in act(...)')) return;
   originalConsoleError(...args);
+};
+
+// react-native-draggable-flatlist uses the legacy JSX transform; suppress the
+// performance warning it produces via test-renderer's bundled reconciler.
+const originalConsoleWarn = console.warn.bind(console);
+console.warn = (...args) => {
+  if (typeof args[0] === 'string' && args[0].includes('outdated JSX transform')) return;
+  originalConsoleWarn(...args);
 };
 
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
