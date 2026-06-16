@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import { Chip, HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react-native-paper';
+import { Chip, Portal, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTaskIcon } from '../constants/taskIcons';
 import { formatDuration } from '../utils/time';
 import { DurationPicker } from './DurationPicker';
+import { EditableTitle } from './EditableTitle';
 import { IconPicker } from './IconPicker';
 
 interface TaskFieldsProps {
@@ -62,44 +63,19 @@ export function TaskFields({
 
   return (
     <>
-      <View style={styles.nameRow}>
-        {isEditingName ? (
-          <TextInput
-            mode="flat"
-            dense
-            value={nameDraft}
-            onChangeText={onChangeNameDraft}
-            onSubmitEditing={onCommitNameEdit}
-            onBlur={onCommitNameEdit}
-            error={showNameError}
-            placeholder={namePlaceholder}
-            placeholderTextColor={paperTheme.colors.outline}
-            autoFocus
-            accessibilityLabel="Task name"
-            style={styles.nameInput}
-            contentStyle={paperTheme.fonts.headlineMedium}
-          />
-        ) : (
-          <>
-            <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
-              {name}
-            </Text>
-            <IconButton
-              icon="pencil"
-              iconColor={paperTheme.colors.outline}
-              accessibilityLabel="Edit task name"
-              onPress={onStartEditingName}
-            />
-          </>
-        )}
-      </View>
-      <HelperText
-        type="error"
-        visible={showNameError}
-        importantForAccessibility={showNameError ? 'yes' : 'no-hide-descendants'}
-      >
-        Task name can&apos;t be empty
-      </HelperText>
+      <EditableTitle
+        value={name}
+        isEditing={isEditingName}
+        draft={nameDraft}
+        onChangeDraft={onChangeNameDraft}
+        onStartEditing={onStartEditingName}
+        onCommit={onCommitNameEdit}
+        showError={showNameError}
+        errorMessage="Task name can't be empty"
+        placeholder={namePlaceholder}
+        accessibilityLabel="Task name"
+        editAccessibilityLabel="Edit task name"
+      />
 
       <Chip
         icon="timer-sand"
@@ -182,20 +158,9 @@ export function TaskFields({
 }
 
 const styles = StyleSheet.create({
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 48,
-    overflow: 'hidden',
-  },
-  nameText: {
-    flex: 1,
-  },
-  nameInput: {
-    flex: 1,
-    height: 40,
-    backgroundColor: 'transparent',
-    paddingHorizontal: 0,
+  durationChip: {
+    alignSelf: 'flex-start',
+    marginTop: 8,
   },
   iconPreview: {
     width: 112,
@@ -209,10 +174,6 @@ const styles = StyleSheet.create({
   iconPreviewImage: {
     width: 64,
     height: 64,
-  },
-  durationChip: {
-    alignSelf: 'flex-start',
-    marginTop: 8,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
