@@ -18,7 +18,7 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: theme.colors.background },
             }}
           />
-          <StatusBar style="auto" />
+          <StatusBar style="dark" />
         </RoutinesProvider>
       </PaperProvider>
     </GestureHandlerRootView>

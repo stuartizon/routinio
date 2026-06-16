@@ -15,6 +15,10 @@
     "ios": {
       "supportsTablet": true
     },
+    "androidNavigationBar": {
+      "backgroundColor": "#FFFFFF",
+      "barStyle": "dark-content"
+    },
     "android": {
       "package": "com.routinio",
       "adaptiveIcon": {
