@@ -76,6 +76,14 @@ describe('RoutineCard', () => {
     expect(screen.getByText('7:00 AM · Every day')).toBeOnTheScreen();
   });
 
+  it('shows "Manual" instead of time and frequency for a manual-mode routine', async () => {
+    const manualRoutine: Routine = { ...morningRoutine, notificationMode: 'manual' };
+    await renderWithPaper(manualRoutine);
+
+    expect(screen.getByText('Manual only')).toBeOnTheScreen();
+    expect(screen.queryByText('7:00 AM · Every day')).not.toBeOnTheScreen();
+  });
+
   it('renders the task count and total duration', async () => {
     await renderWithPaper(morningRoutine);
 

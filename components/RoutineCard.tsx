@@ -76,12 +76,23 @@ export function RoutineCard({
         <View style={styles.info}>
           <Text variant="titleMedium">{routine.name}</Text>
           <View style={[styles.detail, styles.timeRow]}>
-            <View style={styles.timeIcon}>
-              <Icon source="alarm" size={16} color={colors.onSurfaceVariant} />
-            </View>
-            <Text variant="bodyMedium" style={styles.timeText}>
-              {formatTime(routine.time)} · <FrequencyLabel frequency={routine.frequency} />
-            </Text>
+            {routine.notificationMode === 'notification' ? (
+              <>
+                <View style={styles.timeIcon}>
+                  <Icon source="bell-outline" size={16} color={colors.onSurfaceVariant} />
+                </View>
+                <Text variant="bodyMedium" style={styles.timeText}>
+                  {formatTime(routine.time)} · <FrequencyLabel frequency={routine.frequency} />
+                </Text>
+              </>
+            ) : (
+              <>
+                <View style={styles.timeIcon}>
+                  <Icon source="bell-off-outline" size={16} color={colors.onSurfaceVariant} />
+                </View>
+                <Text variant="bodyMedium" style={styles.timeText}>Manual only</Text>
+              </>
+            )}
           </View>
           <Text variant="bodySmall" style={styles.detail}>
             {routine.tasks.length === 0
