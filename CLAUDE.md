@@ -30,45 +30,55 @@ This is deliberately *not* a general-purpose todo app:
 
 ## Tech Stack
 
-- **Expo SDK 54** — React Native toolchain (kept on 54 so the app runs in the
-  Expo Go app from the Play Store; SDK 56+ requires a separate Expo Go build
-  not yet on the Play Store)
+- **Expo SDK 54** — React Native toolchain
 - **TypeScript** (`strict: true`)
 - **React 19 / React Native 0.81**
-- **React Native Paper** — Material Design components (planned, not yet
-  installed)
+- **React Native Paper** — Material Design components
 - **AsyncStorage** (`@react-native-async-storage/async-storage`) — on-device
-  persistence (planned, not yet installed)
+  persistence
 - **Jest + jest-expo + React Native Testing Library** — unit/component tests
 - Android only for now; iOS/web targets are not actively maintained
 
 ## Architecture
 
-Current structure (early scaffold):
+File structure:
 
 ```
-index.ts      # registers App as the root component
-App.tsx       # app entry component
-App.test.tsx  # co-located test for App.tsx
+app/
+  _layout.tsx             # root layout: GestureHandler, PaperProvider, RoutinesProvider, Stack
+  index.tsx               # home screen — routines list
+  about.tsx               # about screen
+  routine/
+    new.tsx               # create routine
+    [id].tsx              # routine detail (tasks list, schedule, rename, delete)
+    [id]/task/
+      new.tsx             # add task to routine
+      [taskId].tsx        # edit task
+components/               # presentational components (RoutineCard, TaskRow, etc.)
+contexts/
+  RoutinesContext.tsx      # exposes useRoutines() to the tree via React context
+hooks/
+  useRoutines.ts           # owns routines state + AsyncStorage sync
+  useNavigationBarColor.ts
+storage/
+  routines.ts              # thin AsyncStorage read/write helpers (mockable in tests)
+  sampleRoutines.ts        # seed data for dev/testing
+types/
+  routine.ts               # Routine and Task TypeScript interfaces
+utils/                    # pure functions: frequency, time formatting, drag reorder
+constants/
+  taskIcons.ts             # task icon registry
+theme.ts                  # react-native-paper theme
 ```
 
-As the routines feature lands, prefer this shape over deep nesting:
+**State management**: React built-ins only (`useState` / `useReducer`) via
+`useRoutines()`, which loads routines from AsyncStorage on mount and writes
+back on every mutation. `RoutinesContext` wraps this hook and exposes it via
+`useRoutinesContext()` to avoid prop-drilling. Do not introduce an external
+state library (Redux, Zustand, etc.).
 
-```
-App.tsx
-components/   # presentational components (e.g. RoutineCard, TaskRow)
-hooks/         # e.g. useRoutines() — owns in-memory state + AsyncStorage sync
-storage/       # thin AsyncStorage read/write helpers, isolated for testing
-```
-
-**State management**: React built-ins only (`useState` / `useReducer`) via a
-custom hook (e.g. `useRoutines()`) that loads routines from AsyncStorage on
-mount and writes back on every change. Do not introduce an external state
-library (Redux, Zustand, etc.) — the app is small enough that this would add
-complexity without benefit.
-
-**Persistence**: AsyncStorage, accessed only through a small `storage/`
-module so it can be mocked in tests. No remote sync, no backend.
+**Persistence**: AsyncStorage, accessed only through `storage/routines.ts` so
+it can be mocked in tests. No remote sync, no backend.
 
 ## Adding Task Icons
 
@@ -101,7 +111,7 @@ To add one:
 - TypeScript strict mode is on — no `any`, no implicit `undefined`/`null`
   access; fix type errors rather than suppressing them.
 - Match existing style: 2-space indentation, single quotes, semicolons,
-  trailing commas (see [App.tsx](App.tsx)).
+  trailing commas (see [app/index.tsx](app/index.tsx)).
 - Components are PascalCase function components, one per file, file name
   matches component name (e.g. `RoutineCard.tsx`).
 - Hooks are camelCase and prefixed with `use` (e.g. `useRoutines.ts`).
@@ -188,11 +198,13 @@ management.
 - `npm run lint` passes with no errors.
 - No `console.*` statements left in the diff.
 - No `TODO`/`FIXME`/etc. comments left in the diff.
-- Feature works when run via `npm run android` (Expo Go) — manually
-  verified, including with no network connection. **The user runs the app
-  themselves** — don't start dev servers, launch emulators/Expo Go, or use
-  the `run`/`verify` skills on this project; rely on `tsc`/`lint`/`jest` and
-  ask the user to check the UI.
+- Feature works when manually verified — including with no network connection.
+  Expo Go is sufficient for most testing; features that depend on background
+  reschedule after device reboot (e.g. notification rescheduling) require a
+  development build or EAS preview APK. **The user runs the app themselves**
+  — don't start dev servers, launch emulators, or use the `run`/`verify`
+  skills on this project; rely on `tsc`/`lint`/`jest` and ask the user to
+  check the UI.
 - Accessibility basics checked: labels present, layout doesn't break with
   larger font sizes.
 - No new dependencies added unless necessary, and noted in the PR/commit
