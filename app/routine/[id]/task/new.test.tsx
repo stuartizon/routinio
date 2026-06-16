@@ -120,12 +120,10 @@ describe('AddTask', () => {
       expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('check-mark')?.source);
     });
 
-    it('renders the default duration', async () => {
+    it('renders the default duration on the chip', async () => {
       await renderScreen();
 
-      expect(screen.getByLabelText('Hours').props.accessibilityValue).toMatchObject({ now: 0 });
-      expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 1 });
-      expect(screen.getByLabelText('Seconds').props.accessibilityValue).toMatchObject({ now: 0 });
+      expect(screen.getByText('1 min')).toBeOnTheScreen();
     });
 
     it('disables the save action while the name is empty', async () => {
@@ -232,32 +230,50 @@ describe('AddTask', () => {
   });
 
   describe('duration picker', () => {
+    it('opens the duration picker sheet when the chip is pressed', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Edit task duration'));
+
+      expect(screen.getByLabelText('Hours')).toBeOnTheScreen();
+    });
+
+    it('closes the duration picker sheet when the scrim is pressed', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Edit task duration'));
+      await fireEvent.press(screen.getByLabelText('Close duration picker'));
+
+      expect(screen.queryByLabelText('Hours')).toBeNull();
+    });
+
     it('increases the displayed duration without persisting', async () => {
       const addTask = jest.fn();
       mockRoutines({ addTask });
       await renderScreen();
 
+      await fireEvent.press(screen.getByLabelText('Edit task duration'));
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 2 });
       expect(addTask).not.toHaveBeenCalled();
     });
 
-    it('shows a validation error when a duration wheel is adjusted before typing a name', async () => {
+    it('shows a validation error when the duration chip is pressed before typing a name', async () => {
       await renderScreen();
 
-      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+      await fireEvent.press(screen.getByLabelText('Edit task duration'));
 
       await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
     });
 
-    it('commits the typed name and switches to display mode when a duration wheel is adjusted', async () => {
+    it('commits the typed name and switches to display mode when the duration chip is pressed', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
       fireEvent.changeText(input, 'Brush teeth');
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
-      await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+      await fireEvent.press(screen.getByLabelText('Edit task duration'));
 
       expect(screen.getByText('Brush teeth')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Task name')).toBeNull();
@@ -268,6 +284,7 @@ describe('AddTask', () => {
       mockRoutines({ addTask });
       await renderScreen();
 
+      await fireEvent.press(screen.getByLabelText('Edit task duration'));
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 0 });
@@ -288,6 +305,7 @@ describe('AddTask', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
       await fireEvent.press(screen.getByLabelText('Choose task icon'));
       await fireEvent.press(screen.getByLabelText('Bed icon'));
+      await fireEvent.press(screen.getByLabelText('Edit task duration'));
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
       fireEvent.press(screen.getByRole('button', { name: 'Save task' }));

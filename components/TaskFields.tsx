@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import { HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react-native-paper';
+import { Chip, HelperText, IconButton, Portal, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTaskIcon } from '../constants/taskIcons';
+import { formatDuration } from '../utils/time';
 import { DurationPicker } from './DurationPicker';
 import { IconPicker } from './IconPicker';
 
@@ -23,6 +24,9 @@ interface TaskFieldsProps {
   onSelectIcon: (iconId: string) => void;
   durationSeconds: number;
   onChangeDuration: (durationSeconds: number) => void;
+  isDurationPickerOpen: boolean;
+  onOpenDurationPicker: () => void;
+  onCloseDurationPicker: () => void;
 }
 
 export function TaskFields({
@@ -41,6 +45,9 @@ export function TaskFields({
   onSelectIcon,
   durationSeconds,
   onChangeDuration,
+  isDurationPickerOpen,
+  onOpenDurationPicker,
+  onCloseDurationPicker,
 }: TaskFieldsProps) {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
@@ -107,13 +114,19 @@ export function TaskFields({
         {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
       </Pressable>
 
-      <DurationPicker
-        durationSeconds={durationSeconds}
-        onChange={(newDurationSeconds) => {
+      <Chip
+        icon="timer-sand"
+        accessibilityLabel="Edit task duration"
+        onPress={() => {
+          Keyboard.dismiss();
           dismissNameEditing();
-          onChangeDuration(newDurationSeconds);
+          onOpenDurationPicker();
         }}
-      />
+        style={[styles.durationChip, { backgroundColor: '#B3D9FF' }]}
+        textStyle={{ color: paperTheme.colors.onPrimaryContainer }}
+      >
+        {formatDuration(durationSeconds)}
+      </Chip>
 
       {isPickerExpanded && (
         <Portal>
@@ -131,10 +144,35 @@ export function TaskFields({
               ]}
             >
               <View
-                style={[styles.pickerHandle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
+                style={[styles.handle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
                 importantForAccessibility="no-hide-descendants"
               />
               <IconPicker selectedIconId={iconId} onSelect={onSelectIcon} />
+            </View>
+          </View>
+        </Portal>
+      )}
+
+      {isDurationPickerOpen && (
+        <Portal>
+          <View style={styles.overlay} accessibilityViewIsModal>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close duration picker"
+              onPress={onCloseDurationPicker}
+              style={[styles.scrim, { backgroundColor: paperTheme.colors.backdrop }]}
+            />
+            <View
+              style={[
+                styles.durationSheet,
+                { backgroundColor: paperTheme.colors.surface, paddingBottom: Math.max(insets.bottom, 24) },
+              ]}
+            >
+              <View
+                style={[styles.handle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
+                importantForAccessibility="no-hide-descendants"
+              />
+              <DurationPicker durationSeconds={durationSeconds} onChange={onChangeDuration} />
             </View>
           </View>
         </Portal>
@@ -172,6 +210,10 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
   },
+  durationChip: {
+    alignSelf: 'center',
+    marginTop: 16,
+  },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'flex-end',
@@ -186,7 +228,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingTop: 8,
   },
-  pickerHandle: {
+  durationSheet: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    overflow: 'hidden',
+    paddingTop: 8,
+  },
+  handle: {
     width: 32,
     height: 4,
     borderRadius: 2,

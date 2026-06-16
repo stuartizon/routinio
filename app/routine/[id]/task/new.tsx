@@ -23,6 +23,7 @@ export default function AddTask() {
   const [draftIcon, setDraftIcon] = useState(DEFAULT_TASK_ICON);
   const [draftDurationSeconds, setDraftDurationSeconds] = useState(DEFAULT_TASK_DURATION_SECONDS);
   const [isPickerExpanded, setIsPickerExpanded] = useState(false);
+  const [isDurationPickerOpen, setIsDurationPickerOpen] = useState(false);
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
@@ -64,6 +65,10 @@ export default function AddTask() {
     }
     if (isPickerExpanded) {
       setIsPickerExpanded(false);
+      return;
+    }
+    if (isDurationPickerOpen) {
+      setIsDurationPickerOpen(false);
       return;
     }
     if (isEditingName && !isNameDraftEmpty) {
@@ -108,6 +113,9 @@ export default function AddTask() {
             onSelectIcon={handleSelectIcon}
             durationSeconds={draftDurationSeconds}
             onChangeDuration={setDraftDurationSeconds}
+            isDurationPickerOpen={isDurationPickerOpen}
+            onOpenDurationPicker={() => setIsDurationPickerOpen(true)}
+            onCloseDurationPicker={() => setIsDurationPickerOpen(false)}
           />
 
           <View style={styles.actionsRow}>

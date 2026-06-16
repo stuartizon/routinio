@@ -75,7 +75,6 @@ export function DurationPicker({ durationSeconds, onChange }: DurationPickerProp
 
 const styles = StyleSheet.create({
   card: {
-    marginTop: 24,
     paddingHorizontal: 8,
     paddingTop: 8,
   },

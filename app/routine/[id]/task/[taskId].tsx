@@ -18,6 +18,7 @@ export default function TaskDetail() {
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [isPickerExpanded, setIsPickerExpanded] = useState(false);
+  const [isDurationPickerOpen, setIsDurationPickerOpen] = useState(false);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
 
@@ -75,6 +76,10 @@ export default function TaskDetail() {
       setIsPickerExpanded(false);
       return;
     }
+    if (isDurationPickerOpen) {
+      setIsDurationPickerOpen(false);
+      return;
+    }
     if (isEditingName) {
       if (isNameDraftEmpty) {
         setIsEditingName(false);
@@ -130,6 +135,9 @@ export default function TaskDetail() {
             onSelectIcon={handleSelectIcon}
             durationSeconds={draftDurationSeconds}
             onChangeDuration={changeDuration}
+            isDurationPickerOpen={isDurationPickerOpen}
+            onOpenDurationPicker={() => setIsDurationPickerOpen(true)}
+            onCloseDurationPicker={() => setIsDurationPickerOpen(false)}
           />
 
           <Button
