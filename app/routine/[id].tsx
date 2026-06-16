@@ -121,6 +121,7 @@ export default function RoutineDetail() {
             onStartEditing={startEditingName}
             onCommit={commitNameEdit}
             showError={isEditingName && isNameDraftEmpty}
+            placeholder="e.g. Morning routine"
             errorMessage="Routine name can't be empty"
             accessibilityLabel="Routine name"
             editAccessibilityLabel="Edit routine name"

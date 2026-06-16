@@ -131,6 +131,7 @@ export default function TaskDetail() {
             onChangeNameDraft={setNameDraft}
             onStartEditingName={startEditingName}
             onCommitNameEdit={commitNameEdit}
+            namePlaceholder="e.g. Brush teeth"
             showNameError={isEditingName && isNameDraftEmpty}
             icon={draftIcon}
             isPickerExpanded={isPickerExpanded}
