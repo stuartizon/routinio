@@ -7,10 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyTaskList } from '../components/EmptyTaskList';
 import { RoutineCard } from '../components/RoutineCard';
 import { useRoutinesContext } from '../contexts/RoutinesContext';
+import { useNavigationBarColor } from '../hooks/useNavigationBarColor';
 
 export default function Home() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
+  useNavigationBarColor(paperTheme.colors.background);
   const router = useRouter();
   const { routines, isLoading, moveRoutine, loadSampleData } = useRoutinesContext();
 

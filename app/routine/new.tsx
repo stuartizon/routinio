@@ -6,6 +6,7 @@ import { Appbar, Button, Dialog, Portal, Text, useTheme } from 'react-native-pap
 import { EditableTitle } from '../../components/EditableTitle';
 import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
+import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
 import { ALL_DAYS } from '../../utils/frequency';
 
 const DEFAULT_ROUTINE_TIME = '08:00';
@@ -25,6 +26,7 @@ export default function NewRoutine() {
   const [frequencyDraft, setFrequencyDraft] = useState<number[]>(DEFAULT_ROUTINE_FREQUENCY);
   const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
+  useNavigationBarColor(isScheduleSheetOpen ? paperTheme.colors.surface : paperTheme.colors.background);
 
   const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
   const isSaveDisabled = effectiveName.length === 0 || (isEditingName && isNameDraftEmpty);

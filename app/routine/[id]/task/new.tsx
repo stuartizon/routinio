@@ -5,6 +5,7 @@ import { Appbar, Button, Dialog, Portal, Text, useTheme } from 'react-native-pap
 
 import { TaskFields } from '../../../../components/TaskFields';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
+import { useNavigationBarColor } from '../../../../hooks/useNavigationBarColor';
 
 const DEFAULT_TASK_ICON = 'check-mark';
 const DEFAULT_TASK_DURATION_SECONDS = 60;
@@ -26,6 +27,9 @@ export default function AddTask() {
   const [isDurationPickerOpen, setIsDurationPickerOpen] = useState(false);
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
+  useNavigationBarColor(
+    isPickerExpanded || isDurationPickerOpen ? paperTheme.colors.surface : paperTheme.colors.background,
+  );
 
   const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
   const isSaveDisabled = effectiveName.length === 0 || (isEditingName && isNameDraftEmpty);

@@ -23,6 +23,11 @@ console.warn = (...args) => {
 
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 
+jest.mock('expo-navigation-bar', () => ({
+  setBackgroundColorAsync: jest.fn(),
+  setButtonStyleAsync: jest.fn(),
+}));
+
 // expo-haptics requires a native module that isn't available under Jest.
 jest.mock('expo-haptics', () => ({
   impactAsync: jest.fn(),

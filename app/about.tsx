@@ -2,11 +2,14 @@ import { useRouter } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Appbar, Text, useTheme } from 'react-native-paper';
 
+import { useNavigationBarColor } from '../hooks/useNavigationBarColor';
+
 const TWEMOJI_LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/';
 
 export default function About() {
   const paperTheme = useTheme();
   const router = useRouter();
+  useNavigationBarColor(paperTheme.colors.background);
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>

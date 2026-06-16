@@ -6,6 +6,7 @@ import { Appbar, Button, Dialog, Portal, Text, useTheme } from 'react-native-pap
 
 import { TaskFields } from '../../../../components/TaskFields';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
+import { useNavigationBarColor } from '../../../../hooks/useNavigationBarColor';
 
 export default function TaskDetail() {
   const paperTheme = useTheme();
@@ -21,6 +22,9 @@ export default function TaskDetail() {
   const [isDurationPickerOpen, setIsDurationPickerOpen] = useState(false);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
+  useNavigationBarColor(
+    isPickerExpanded || isDurationPickerOpen ? paperTheme.colors.surface : paperTheme.colors.background,
+  );
 
   const [draftName, setDraftName] = useState(task?.name ?? '');
   const [draftIcon, setDraftIcon] = useState(task?.icon ?? '');

@@ -13,6 +13,7 @@ import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
 import { getDisplayIndex } from '../../utils/dragReorder';
 import { formatDuration } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
+import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
 
 export default function RoutineDetail() {
   const paperTheme = useTheme();
@@ -28,6 +29,7 @@ export default function RoutineDetail() {
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
   const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
+  useNavigationBarColor(isScheduleSheetOpen ? paperTheme.colors.surface : paperTheme.colors.background);
 
   const totalSeconds = routine?.tasks.reduce((total, task) => total + task.durationSeconds, 0) ?? 0;
   const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
