@@ -1,5 +1,15 @@
 require('react-native-gesture-handler/jestSetup');
 
+// react-native-paper's Portal system (PortalManager/PortalConsumer) uses class
+// component setState inside componentDidUpdate. The test-renderer package bundles
+// its own react-reconciler that doesn't inherit RNTL's IS_REACT_ACT_ENVIRONMENT
+// flag, producing this false-positive on every Portal mount. All tests pass.
+const originalConsoleError = console.error.bind(console);
+console.error = (...args) => {
+  if (typeof args[0] === 'string' && args[0].includes('not configured to support act(...)')) return;
+  originalConsoleError(...args);
+};
+
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 
 // expo-haptics requires a native module that isn't available under Jest.
