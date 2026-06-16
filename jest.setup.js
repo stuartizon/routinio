@@ -48,3 +48,22 @@ jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
     default: Text,
   };
 });
+
+// expo-notifications requires native modules not available under Jest.
+jest.mock('expo-notifications', () => ({
+  setNotificationChannelAsync: jest.fn().mockResolvedValue(null),
+  requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+  getAllScheduledNotificationsAsync: jest.fn().mockResolvedValue([]),
+  scheduleNotificationAsync: jest.fn().mockResolvedValue('mock-notification-id'),
+  cancelScheduledNotificationAsync: jest.fn().mockResolvedValue(undefined),
+  cancelAllScheduledNotificationsAsync: jest.fn().mockResolvedValue(undefined),
+  AndroidImportance: { HIGH: 5, MAX: 5, DEFAULT: 3, LOW: 2, MIN: 1, NONE: 0 },
+  SchedulableTriggerInputTypes: {
+    WEEKLY: 'weekly',
+    CALENDAR: 'calendar',
+    TIME_INTERVAL: 'timeInterval',
+    DAILY: 'daily',
+    DATE: 'date',
+    YEARLY: 'yearly',
+  },
+}));

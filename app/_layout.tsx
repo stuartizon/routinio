@@ -4,21 +4,33 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 
-import { RoutinesProvider } from '../contexts/RoutinesContext';
+import { RoutinesProvider, useRoutinesContext } from '../contexts/RoutinesContext';
+import { useNotificationSync } from '../hooks/useNotificationSync';
 import { theme } from '../theme';
+
+function AppContent() {
+  const { routines } = useRoutinesContext();
+  useNotificationSync(routines);
+
+  return (
+    <>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: theme.colors.background },
+        }}
+      />
+      <StatusBar style="dark" />
+    </>
+  );
+}
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.container}>
       <PaperProvider theme={theme}>
         <RoutinesProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: theme.colors.background },
-            }}
-          />
-          <StatusBar style="dark" />
+          <AppContent />
         </RoutinesProvider>
       </PaperProvider>
     </GestureHandlerRootView>

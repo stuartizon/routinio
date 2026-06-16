@@ -199,12 +199,12 @@ management.
 - No `console.*` statements left in the diff.
 - No `TODO`/`FIXME`/etc. comments left in the diff.
 - Feature works when manually verified — including with no network connection.
-  Expo Go is sufficient for most testing; features that depend on background
-  reschedule after device reboot (e.g. notification rescheduling) require a
-  development build or EAS preview APK. **The user runs the app themselves**
-  — don't start dev servers, launch emulators, or use the `run`/`verify`
-  skills on this project; rely on `tsc`/`lint`/`jest` and ask the user to
-  check the UI.
+  Expo Go is sufficient for most testing. Exception: `expo-notifications` was
+  removed from Expo Go in SDK 53, so any feature touching notifications
+  requires a development build or EAS preview APK. **The user runs the app
+  themselves** — don't start dev servers, launch emulators, or use the
+  `run`/`verify` skills on this project; rely on `tsc`/`lint`/`jest` and ask
+  the user to check the UI.
 - Accessibility basics checked: labels present, layout doesn't break with
   larger font sizes.
 - No new dependencies added unless necessary, and noted in the PR/commit

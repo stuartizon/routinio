@@ -31,7 +31,11 @@
     "plugins": [
       "expo-font",
       "expo-asset",
-      "expo-router"
+      "expo-router",
+      ["expo-notifications", {
+        "color": "#E6F4FE",
+        "androidMode": "default"
+      }]
     ],
     "extra": {
       "eas": {
