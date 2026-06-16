@@ -16,6 +16,7 @@ export const sampleRoutines: Routine[] = [
     name: 'Morning Routine',
     time: '07:00',
     frequency: [0, 1, 2, 3, 4, 5, 6],
+    notificationMode: 'notification',
     tasks: [
       { id: 'sample-make-bed', name: 'Make bed', durationSeconds: 300, icon: 'bed' },
       { id: 'sample-stretch', name: 'Stretch', durationSeconds: 300, icon: 'kneeling' },
@@ -29,6 +30,7 @@ export const sampleRoutines: Routine[] = [
     name: 'Late Night Wind-Down',
     time: '00:00',
     frequency: [0, 1, 2, 3, 4, 5, 6],
+    notificationMode: 'notification',
     tasks: [],
   },
   {
@@ -36,6 +38,7 @@ export const sampleRoutines: Routine[] = [
     name: 'Saturday Cleaning Day',
     time: '10:00',
     frequency: [6],
+    notificationMode: 'notification',
     tasks: [
       { id: 'sample-strip-beds', name: 'Strip and remake beds', durationSeconds: 600, icon: 'bed' },
       { id: 'sample-sweep-mop-kitchen', name: 'Mop the kitchen', durationSeconds: 1200, icon: 'bucket' },
@@ -59,6 +62,7 @@ export const sampleRoutines: Routine[] = [
     name: 'Sunday Morning Self-Care, Errands and Catch-Up Routine',
     time: '12:00',
     frequency: [0],
+    notificationMode: 'notification',
     tasks: [
       {
         id: 'sample-condition-hair',

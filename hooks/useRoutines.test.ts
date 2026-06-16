@@ -15,6 +15,7 @@ const sampleRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [{ id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' }],
 };
 
@@ -23,6 +24,7 @@ const routineA: Routine = {
   name: 'Routine A',
   time: '07:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [{ id: 'a-task', name: 'Task A', durationSeconds: 300, icon: 'book' }],
 };
 
@@ -31,6 +33,7 @@ const routineB: Routine = {
   name: 'Routine B',
   time: '12:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [{ id: 'b-task', name: 'Task B', durationSeconds: 300, icon: 'laptop' }],
 };
 
@@ -39,6 +42,7 @@ const routineC: Routine = {
   name: 'Routine C',
   time: '21:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [{ id: 'c-task', name: 'Task C', durationSeconds: 300, icon: 'pencil' }],
 };
 
@@ -47,6 +51,7 @@ const routineWithTasks: Routine = {
   name: 'Multi-task Routine',
   time: '07:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [
     { id: 'task-1', name: 'Task 1', durationSeconds: 300, icon: 'book' },
     { id: 'task-2', name: 'Task 2', durationSeconds: 600, icon: 'laptop' },
@@ -323,6 +328,29 @@ describe('useRoutines', () => {
 
       expect(result.current.routines).toEqual([{ ...routineA, time: '18:00', frequency: [6] }]);
     });
+
+    it('updates the notificationMode of the matching routine and persists it', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.updateRoutineSchedule('a', { notificationMode: 'manual' });
+      });
+
+      expect(result.current.routines).toEqual([
+        { ...routineA, notificationMode: 'manual' },
+        routineB,
+      ]);
+      await waitFor(() =>
+        expect(mockSaveRoutines).toHaveBeenCalledWith([
+          { ...routineA, notificationMode: 'manual' },
+          routineB,
+        ]),
+      );
+    });
   });
 
   describe('updateTask', () => {
@@ -492,7 +520,7 @@ describe('useRoutines', () => {
 
       let newRoutine: Routine | undefined;
       await act(async () => {
-        newRoutine = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6] });
+        newRoutine = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6], notificationMode: 'manual' });
       });
 
       expect(newRoutine).toMatchObject({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6], tasks: [] });
@@ -513,8 +541,8 @@ describe('useRoutines', () => {
       let first: Routine | undefined;
       let second: Routine | undefined;
       await act(async () => {
-        first = result.current.addRoutine({ name: 'Morning Routine', time: '07:00', frequency: [0, 1, 2, 3, 4, 5, 6] });
-        second = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6] });
+        first = result.current.addRoutine({ name: 'Morning Routine', time: '07:00', frequency: [0, 1, 2, 3, 4, 5, 6], notificationMode: 'manual' });
+        second = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6], notificationMode: 'manual' });
       });
 
       expect(first?.id).not.toEqual(second?.id);

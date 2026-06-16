@@ -22,6 +22,7 @@ const routine: Routine = {
   name: 'Morning Routine',
   time: '07:30',
   frequency: [1, 3],
+  notificationMode: 'notification',
   tasks: [],
 };
 
@@ -93,6 +94,24 @@ describe('scheduleRoutineNotificationsAsync', () => {
     await scheduleRoutineNotificationsAsync({ ...routine, frequency: [] });
 
     expect(mockSchedule).not.toHaveBeenCalled();
+  });
+
+  it('does not schedule anything when notificationMode is manual', async () => {
+    await scheduleRoutineNotificationsAsync({ ...routine, notificationMode: 'manual' });
+
+    expect(mockSchedule).not.toHaveBeenCalled();
+  });
+
+  it('cancels existing notifications even when notificationMode is manual', async () => {
+    mockGetAll.mockResolvedValue([
+      { identifier: 'routine-morning-1' },
+      { identifier: 'routine-morning-3' },
+    ]);
+
+    await scheduleRoutineNotificationsAsync({ ...routine, notificationMode: 'manual' });
+
+    expect(mockCancel).toHaveBeenCalledWith('routine-morning-1');
+    expect(mockCancel).toHaveBeenCalledWith('routine-morning-3');
   });
 });
 

@@ -19,6 +19,7 @@ const routine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   frequency: [1, 2, 3, 4, 5],
+  notificationMode: 'notification',
   tasks: [],
 };
 

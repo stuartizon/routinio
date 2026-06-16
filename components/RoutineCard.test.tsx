@@ -14,6 +14,7 @@ const morningRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [
     { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' },
     { id: 'stretch', name: 'Stretch', durationSeconds: 600, icon: 'stretch' },
@@ -25,6 +26,7 @@ const oneTaskRoutine: Routine = {
   name: 'Wind Down',
   time: '21:30',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [{ id: 'read', name: 'Read', durationSeconds: 1200, icon: 'book' }],
 };
 
@@ -33,6 +35,7 @@ const emptyRoutine: Routine = {
   name: 'Empty Routine',
   time: '06:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [],
 };
 
@@ -41,6 +44,7 @@ const longRoutine: Routine = {
   name: 'Long Routine',
   time: '08:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [
     { id: 'task-1', name: 'Task 1', durationSeconds: 1800, icon: 'book' },
     { id: 'task-2', name: 'Task 2', durationSeconds: 1920, icon: 'book' },

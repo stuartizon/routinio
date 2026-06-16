@@ -130,6 +130,11 @@ export default function RoutineDetail() {
             <TimeFrequencyRow
               time={routine.time}
               frequency={routine.frequency}
+              notificationMode={routine.notificationMode}
+              onChangeNotificationMode={(notificationMode) => {
+                updateRoutineSchedule(routine.id, { notificationMode });
+                setIsScheduleSheetOpen(false);
+              }}
               onChangeTime={(time) => updateRoutineSchedule(routine.id, { time })}
               onChangeFrequency={(frequency) => updateRoutineSchedule(routine.id, { frequency })}
               isOpen={isScheduleSheetOpen}

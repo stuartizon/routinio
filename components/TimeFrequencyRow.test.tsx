@@ -17,6 +17,8 @@ function Harness(props: RowProps) {
     <TimeFrequencyRow
       time="07:00"
       frequency={[0, 1, 2, 3, 4, 5, 6]}
+      notificationMode="notification"
+      onChangeNotificationMode={jest.fn()}
       onChangeTime={jest.fn()}
       onChangeFrequency={jest.fn()}
       isOpen={isOpen}
@@ -36,30 +38,78 @@ function renderRow(props: RowProps = {}) {
 }
 
 async function openSheet() {
-  await fireEvent.press(screen.getByLabelText('Edit alarm time and frequency'));
+  await fireEvent.press(screen.getByLabelText('Edit notification time and frequency'));
 }
 
 describe('TimeFrequencyRow', () => {
-  it('shows the formatted time and frequency label on the pill', async () => {
+  it('shows the notification toggle', async () => {
+    await renderRow();
+
+    expect(screen.getByLabelText('Enable notification')).toBeOnTheScreen();
+  });
+
+  it('marks the chip as selected when notificationMode is notification', async () => {
+    await renderRow({ notificationMode: 'notification' });
+
+    expect(screen.getByLabelText('Enable notification')).toHaveProp('accessibilityState', expect.objectContaining({ selected: true }));
+  });
+
+  it('marks the chip as unselected when notificationMode is manual', async () => {
+    await renderRow({ notificationMode: 'manual' });
+
+    expect(screen.getByLabelText('Enable notification')).toHaveProp('accessibilityState', expect.objectContaining({ selected: false }));
+  });
+
+  it('shows the time and frequency chip when notificationMode is notification', async () => {
+    await renderRow({ notificationMode: 'notification' });
+
+    expect(screen.getByText('7:00 AM · Every day')).toBeOnTheScreen();
+  });
+
+  it('hides the time and frequency chip when notificationMode is manual', async () => {
+    await renderRow({ notificationMode: 'manual' });
+
+    expect(screen.queryByText('7:00 AM · Every day')).toBeNull();
+  });
+
+  it('calls onChangeNotificationMode with notification when the toggle is pressed while off', async () => {
+    const onChangeNotificationMode = jest.fn();
+    await renderRow({ notificationMode: 'manual', onChangeNotificationMode });
+
+    fireEvent.press(screen.getByLabelText('Enable notification'));
+
+    expect(onChangeNotificationMode).toHaveBeenCalledWith('notification');
+  });
+
+  it('calls onChangeNotificationMode with manual when the toggle is pressed while on', async () => {
+    const onChangeNotificationMode = jest.fn();
+    await renderRow({ notificationMode: 'notification', onChangeNotificationMode });
+
+    fireEvent.press(screen.getByLabelText('Enable notification'));
+
+    expect(onChangeNotificationMode).toHaveBeenCalledWith('manual');
+  });
+
+  it('shows the formatted time and frequency label on the chip', async () => {
     await renderRow({ time: '07:00', frequency: [0, 1, 2, 3, 4, 5, 6] });
 
     expect(screen.getByText('7:00 AM · Every day')).toBeOnTheScreen();
   });
 
-  it('shows the day-strip frequency label on the pill for arbitrary day combinations', async () => {
+  it('shows the day-strip frequency label on the chip for arbitrary day combinations', async () => {
     await renderRow({ time: '07:00', frequency: [2, 4] });
 
     expect(screen.getByLabelText('every Tuesday and Thursday')).toBeOnTheScreen();
   });
 
-  it('does not show the time picker or day toggles until the pill is pressed', async () => {
+  it('does not show the time picker or day toggles until the chip is pressed', async () => {
     await renderRow();
 
     expect(screen.queryByLabelText('Hour')).toBeNull();
     expect(screen.queryByLabelText('Monday')).toBeNull();
   });
 
-  it('opens a sheet with the time picker and day toggles when the pill is pressed', async () => {
+  it('opens a sheet with the time picker and day toggles when the chip is pressed', async () => {
     await renderRow();
 
     await openSheet();
@@ -70,7 +120,7 @@ describe('TimeFrequencyRow', () => {
     expect(screen.getByLabelText('Monday')).toBeOnTheScreen();
   });
 
-  it('dismisses the keyboard when the pill is pressed, so the sheet is not hidden behind it', async () => {
+  it('dismisses the keyboard when the chip is pressed, so the sheet is not hidden behind it', async () => {
     const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
     await renderRow();
 

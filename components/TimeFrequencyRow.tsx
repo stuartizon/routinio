@@ -2,6 +2,7 @@ import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Chip, Portal, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { NotificationMode } from '../types/routine';
 import { formatTime } from '../utils/time';
 import { FrequencyLabel } from './FrequencyLabel';
 import { FrequencyPicker } from './FrequencyPicker';
@@ -10,6 +11,8 @@ import { TimePicker } from './TimePicker';
 interface TimeFrequencyRowProps {
   time: string;
   frequency: number[];
+  notificationMode: NotificationMode;
+  onChangeNotificationMode: (mode: NotificationMode) => void;
   onChangeTime: (time: string) => void;
   onChangeFrequency: (frequency: number[]) => void;
   isOpen: boolean;
@@ -20,6 +23,8 @@ interface TimeFrequencyRowProps {
 export function TimeFrequencyRow({
   time,
   frequency,
+  notificationMode,
+  onChangeNotificationMode,
   onChangeTime,
   onChangeFrequency,
   isOpen,
@@ -31,20 +36,34 @@ export function TimeFrequencyRow({
 
   return (
     <>
-      <Chip
-        icon="alarm"
-        accessibilityLabel="Edit alarm time and frequency"
-        onPress={() => {
-          Keyboard.dismiss();
-          onOpen();
-        }}
-        style={{ backgroundColor: '#B3D9FF' }}
-        textStyle={{ color: paperTheme.colors.onPrimaryContainer }}
-      >
-        {formatTime(time)} · <FrequencyLabel frequency={frequency} />
-      </Chip>
+      <View style={styles.row}>
+        <Chip
+          icon={notificationMode !== 'manual' ? 'bell' : 'bell-off'}
+          selected={notificationMode !== 'manual'}
+          mode="flat"
+          onPress={() => onChangeNotificationMode(notificationMode !== 'manual' ? 'manual' : 'notification')}
+          accessibilityLabel="Enable notification"
+          style={{ backgroundColor: '#B3D9FF' }}
+          textStyle={[styles.notificationChipText, { color: paperTheme.colors.onPrimaryContainer }]}
+        >
+          {null}
+        </Chip>
+        {notificationMode === 'notification' && (
+          <Chip
+            accessibilityLabel="Edit notification time and frequency"
+            onPress={() => {
+              Keyboard.dismiss();
+              onOpen();
+            }}
+            style={{ backgroundColor: '#B3D9FF' }}
+            textStyle={{ color: paperTheme.colors.onPrimaryContainer }}
+          >
+            {formatTime(time)} · <FrequencyLabel frequency={frequency} />
+          </Chip>
+        )}
+      </View>
 
-      {isOpen && (
+      {notificationMode === 'notification' && isOpen && (
         <Portal>
           <View style={styles.overlay} accessibilityViewIsModal>
             <Pressable
@@ -74,6 +93,15 @@ export function TimeFrequencyRow({
 }
 
 const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  notificationChipText: {
+    marginLeft: 4,
+    marginRight: 4,
+  },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'flex-end',

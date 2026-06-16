@@ -1,3 +1,5 @@
+export type NotificationMode = 'manual' | 'notification' | 'alarm';
+
 export interface Task {
   id: string;
   name: string;
@@ -14,5 +16,6 @@ export interface Routine {
   time: string;
   /** Days of the week the routine repeats on: 0=Sunday..6=Saturday, sorted ascending */
   frequency: number[];
+  notificationMode: NotificationMode;
   tasks: Task[];
 }

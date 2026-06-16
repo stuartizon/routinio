@@ -35,6 +35,7 @@ const morningRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [
     { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' },
     { id: 'stretch', name: 'Stretch', durationSeconds: 600, icon: 'stretch' },

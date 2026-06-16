@@ -20,6 +20,7 @@ const newRoutine: Routine = {
   name: 'Evening Routine',
   time: '08:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [],
 };
 
@@ -79,11 +80,18 @@ describe('NewRoutine', () => {
       expect(screen.getByPlaceholderText('e.g. Morning routine')).toBeOnTheScreen();
     });
 
-    it('shows the default alarm time and recurrence', async () => {
+    it('shows the notification chip as selected by default', async () => {
       await renderScreen();
 
-      expect(screen.getByText('8:00 AM · Every day')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Enable notification')).toHaveProp('accessibilityState', expect.objectContaining({ selected: true }));
     });
+
+    it('shows the time and frequency chip with default values', async () => {
+      await renderScreen();
+
+      await waitFor(() => expect(screen.getByText('8:00 AM · Every day')).toBeOnTheScreen());
+    });
+
 
     it('disables the save action while the name is empty', async () => {
       await renderScreen();
@@ -145,6 +153,7 @@ describe('NewRoutine', () => {
         name: 'Evening Routine',
         time: '08:00',
         frequency: [0, 1, 2, 3, 4, 5, 6],
+        notificationMode: 'notification',
       });
       expect(replace).toHaveBeenCalledWith(`/routine/${newRoutine.id}`);
     });
@@ -260,7 +269,7 @@ describe('NewRoutine', () => {
       mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
 
-      fireEvent.press(screen.getByLabelText('Edit alarm time and frequency'));
+      fireEvent.press(await screen.findByLabelText('Edit notification time and frequency'));
       await screen.findByLabelText('Hour');
       const handled = await pressHardwareBack();
 
@@ -289,6 +298,7 @@ describe('NewRoutine', () => {
         name: 'Evening Routine',
         time: '08:00',
         frequency: [0, 1, 2, 3, 4, 5, 6],
+        notificationMode: 'notification',
       });
       expect(replace).toHaveBeenCalledWith('/');
     });

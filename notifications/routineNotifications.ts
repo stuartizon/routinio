@@ -18,6 +18,7 @@ export async function cancelRoutineNotificationsAsync(routineId: string): Promis
 export async function scheduleRoutineNotificationsAsync(routine: Routine): Promise<void> {
   await cancelRoutineNotificationsAsync(routine.id);
 
+  if (routine.notificationMode !== 'notification') return;
   if (routine.frequency.length === 0) return;
 
   const [hourStr, minuteStr] = routine.time.split(':');

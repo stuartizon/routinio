@@ -11,7 +11,10 @@ const ROUTINES_KEY = '@routinio/routines';
  */
 export async function loadRoutines(): Promise<Routine[] | null> {
   const json = await AsyncStorage.getItem(ROUTINES_KEY);
-  return json ? (JSON.parse(json) as Routine[]) : null;
+  if (!json) return null;
+  type StoredRoutine = Omit<Routine, 'notificationMode'> & { notificationMode?: Routine['notificationMode'] };
+  const routines = JSON.parse(json) as StoredRoutine[];
+  return routines.map((r) => ({ ...r, notificationMode: r.notificationMode ?? 'notification' }));
 }
 
 export async function saveRoutines(routines: Routine[]): Promise<void> {

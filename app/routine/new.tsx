@@ -7,6 +7,7 @@ import { EditableTitle } from '../../components/EditableTitle';
 import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
+import type { NotificationMode } from '../../types/routine';
 import { ALL_DAYS } from '../../utils/frequency';
 
 const DEFAULT_ROUTINE_TIME = '08:00';
@@ -24,6 +25,7 @@ export default function NewRoutine() {
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const [timeDraft, setTimeDraft] = useState(DEFAULT_ROUTINE_TIME);
   const [frequencyDraft, setFrequencyDraft] = useState<number[]>(DEFAULT_ROUTINE_FREQUENCY);
+  const [notificationModeDraft, setNotificationModeDraft] = useState<NotificationMode>('notification');
   const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
   useNavigationBarColor(isScheduleSheetOpen ? paperTheme.colors.surface : paperTheme.colors.background);
@@ -59,6 +61,7 @@ export default function NewRoutine() {
       name: effectiveName,
       time: timeDraft,
       frequency: frequencyDraft,
+      notificationMode: notificationModeDraft,
     });
     router.replace(destination === 'home' ? '/' : `/routine/${routine.id}`);
   }
@@ -109,6 +112,11 @@ export default function NewRoutine() {
           <TimeFrequencyRow
             time={timeDraft}
             frequency={frequencyDraft}
+            notificationMode={notificationModeDraft}
+            onChangeNotificationMode={(mode) => {
+              setNotificationModeDraft(mode);
+              setIsScheduleSheetOpen(false);
+            }}
             onChangeTime={setTimeDraft}
             onChangeFrequency={setFrequencyDraft}
             isOpen={isScheduleSheetOpen}

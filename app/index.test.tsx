@@ -19,6 +19,7 @@ const morningRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [{ id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' }],
 };
 
@@ -27,6 +28,7 @@ const eveningRoutine: Routine = {
   name: 'Evening Routine',
   time: '21:30',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [{ id: 'read', name: 'Read', durationSeconds: 1200, icon: 'book' }],
 };
 

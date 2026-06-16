@@ -8,6 +8,7 @@ const sampleRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [
     { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' },
     { id: 'stretch', name: 'Stretch', durationSeconds: 600, icon: 'stretch' },
@@ -34,5 +35,15 @@ describe('routines storage', () => {
     await saveRoutines([]);
 
     expect(await loadRoutines()).toEqual([]);
+  });
+
+  it('defaults notificationMode to notification for routines that predate the field', async () => {
+    const legacy = { ...sampleRoutine } as Partial<Routine>;
+    delete legacy.notificationMode;
+    await AsyncStorage.setItem('@routinio/routines', JSON.stringify([legacy]));
+
+    const loaded = await loadRoutines();
+
+    expect(loaded?.[0].notificationMode).toBe('notification');
   });
 });

@@ -18,7 +18,7 @@ export interface UseRoutinesResult {
   moveRoutine: (fromIndex: number, toIndex: number) => void;
   moveTask: (routineId: string, fromIndex: number, toIndex: number) => void;
   renameRoutine: (id: string, name: string) => void;
-  updateRoutineSchedule: (id: string, updates: Partial<Pick<Routine, 'time' | 'frequency'>>) => void;
+  updateRoutineSchedule: (id: string, updates: Partial<Pick<Routine, 'time' | 'frequency' | 'notificationMode'>>) => void;
   addRoutine: (input: Omit<Routine, 'id' | 'tasks'>) => Routine;
   updateTask: (
     routineId: string,
@@ -102,7 +102,7 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
-  function updateRoutineSchedule(id: string, updates: Partial<Pick<Routine, 'time' | 'frequency'>>) {
+  function updateRoutineSchedule(id: string, updates: Partial<Pick<Routine, 'time' | 'frequency' | 'notificationMode'>>) {
     setRoutines((current) => {
       const next = current.map((routine) => (routine.id === id ? { ...routine, ...updates } : routine));
       saveRoutines(next);

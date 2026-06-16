@@ -34,6 +34,7 @@ const morningRoutine: Routine = {
   name: 'Morning Routine',
   time: '07:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [
     { id: 'wake', name: 'Wake up', durationSeconds: 300, icon: 'alarm-clock' },
     { id: 'stretch', name: 'Stretch', durationSeconds: 600, icon: 'stretch' },
@@ -45,6 +46,7 @@ const emptyRoutine: Routine = {
   name: 'Empty Routine',
   time: '06:00',
   frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
   tasks: [],
 };
 
@@ -102,6 +104,22 @@ describe('RoutineDetail', () => {
     await renderScreen();
 
     expect(screen.getByText('7:00 AM · Every day')).toBeOnTheScreen();
+  });
+
+  it('shows the notification chip as selected when the routine has notificationMode notification', async () => {
+    await renderScreen();
+
+    expect(screen.getByLabelText('Enable notification')).toHaveProp('accessibilityState', expect.objectContaining({ selected: true }));
+  });
+
+  it('calls updateRoutineSchedule with manual when the notification toggle is pressed while on', async () => {
+    const updateRoutineSchedule = jest.fn();
+    mockRoutines({ updateRoutineSchedule });
+    await renderScreen();
+
+    fireEvent.press(screen.getByLabelText('Enable notification'));
+
+    expect(updateRoutineSchedule).toHaveBeenCalledWith('morning', { notificationMode: 'manual' });
   });
 
   it('renders the task count and total duration', async () => {
@@ -386,7 +404,7 @@ describe('RoutineDetail', () => {
       mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
 
-      fireEvent.press(screen.getByLabelText('Edit alarm time and frequency'));
+      fireEvent.press(screen.getByLabelText('Edit notification time and frequency'));
       await screen.findByLabelText('Hour');
       const handled = await pressHardwareBack();
 
