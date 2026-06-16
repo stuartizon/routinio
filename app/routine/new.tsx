@@ -101,7 +101,7 @@ export default function NewRoutine() {
           onCommit={commitNameEdit}
           showError={showNameError}
           errorMessage="Routine name can't be empty"
-          placeholder="e.g. Morning Routine"
+          placeholder="e.g. Morning routine"
           accessibilityLabel="Routine name"
           editAccessibilityLabel="Edit routine name"
         />
