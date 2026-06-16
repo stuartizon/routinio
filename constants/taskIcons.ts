@@ -646,6 +646,13 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/bucket.png'),
   },
   {
+    id: 'plate',
+    label: 'Plate',
+    category: 'Chores',
+    keywords: ['wash', 'dishes', 'meal', 'kitchen'],
+    source: require('../assets/task-icons/plate.png'),
+  }, 
+  {
     id: 'window',
     label: 'Window',
     category: 'Chores',

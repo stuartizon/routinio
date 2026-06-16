@@ -25,7 +25,7 @@ describe('IconPicker', () => {
   it('shows category headers and icons', async () => {
     await renderPicker();
 
-    expect(screen.getByText('Hygiene')).toBeOnTheScreen();
+    expect(screen.getAllByText('Hygiene')[0]).toBeOnTheScreen();
     expect(screen.getByLabelText('Toothbrush icon')).toBeOnTheScreen();
   });
 
@@ -51,6 +51,24 @@ describe('IconPicker', () => {
     await fireEvent.press(screen.getByLabelText('Toothbrush icon'));
 
     expect(mockSelectionAsync).toHaveBeenCalledTimes(1);
+  });
+
+  describe('category chips', () => {
+    it('shows a chip for each category when there is no search query', async () => {
+      await renderPicker();
+
+      expect(screen.getByLabelText('Jump to General')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Jump to Hygiene')).toBeOnTheScreen();
+    });
+
+    it('hides category chips when a search query is active', async () => {
+      await renderPicker();
+
+      await fireEvent.changeText(screen.getByPlaceholderText('Search icons'), 'teeth');
+
+      expect(screen.queryByLabelText('Jump to Hygiene')).toBeNull();
+    });
+
   });
 
   describe('search', () => {

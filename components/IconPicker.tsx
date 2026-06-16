@@ -1,7 +1,15 @@
 import * as Haptics from 'expo-haptics';
-import { useMemo, useState } from 'react';
-import { Image, Pressable, SectionList, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Searchbar, Text } from 'react-native-paper';
+import { useMemo, useRef, useState } from 'react';
+import {
+  Image,
+  Pressable,
+  ScrollView,
+  SectionList,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { Chip, Searchbar, Text, useTheme } from 'react-native-paper';
 
 import { TASK_ICONS, TASK_ICON_CATEGORIES, searchTaskIcons, type TaskIconOption } from '../constants/taskIcons';
 
@@ -29,8 +37,21 @@ function chunk<T>(items: T[], size: number): T[][] {
 
 export function IconPicker({ selectedIconId, onSelect }: IconPickerProps) {
   const { width } = useWindowDimensions();
+  const paperTheme = useTheme();
   const [query, setQuery] = useState('');
+  const sectionListRef = useRef<SectionList<TaskIconOption[]>>(null);
+  const chipScrollRef = useRef<ScrollView>(null);
+  const chipLayouts = useRef<Map<string, { x: number; width: number }>>(new Map());
   const cellSize = (width - LIST_HORIZONTAL_PADDING * 2) / NUM_COLUMNS - CELL_MARGIN * 2;
+
+  const handleCategoryPress = (category: string, sectionIndex: number) => {
+    sectionListRef.current?.scrollToLocation({ sectionIndex, itemIndex: 0, animated: true, viewPosition: 0 });
+
+    const layout = chipLayouts.current.get(category);
+    if (layout && chipScrollRef.current) {
+      chipScrollRef.current.scrollTo({ x: layout.x - LIST_HORIZONTAL_PADDING, animated: true });
+    }
+  };
 
   const sections: IconSection[] = useMemo(() => {
     if (query.trim()) {
@@ -48,8 +69,40 @@ export function IconPicker({ selectedIconId, onSelect }: IconPickerProps) {
   return (
     <View style={styles.container}>
       <Searchbar placeholder="Search icons" value={query} onChangeText={setQuery} style={styles.search} />
+      {!query.trim() && (
+        <ScrollView
+          ref={chipScrollRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.chipStrip}
+          contentContainerStyle={styles.chipStripContent}
+        >
+          {TASK_ICON_CATEGORIES.map((category, index) => (
+            <View
+              key={category}
+              onLayout={(e) => {
+                chipLayouts.current.set(category, {
+                  x: e.nativeEvent.layout.x,
+                  width: e.nativeEvent.layout.width,
+                });
+              }}
+            >
+              <Chip
+                accessibilityLabel={`Jump to ${category}`}
+                onPress={() => handleCategoryPress(category, index)}
+                style={{ backgroundColor: '#E3F2FD', height: 36 }}
+                textStyle={{ color: paperTheme.colors.primary, includeFontPadding: false }}
+              >
+                {category}
+              </Chip>
+            </View>
+          ))}
+        </ScrollView>
+      )}
       <SectionList
+        ref={sectionListRef}
         sections={sections}
+        onScrollToIndexFailed={() => {}}
         keyExtractor={(row, index) => `${row.map((icon) => icon.id).join('-') || 'empty'}-${index}`}
         initialNumToRender={TASK_ICON_CATEGORIES.length * 2}
         renderSectionHeader={({ section }) =>
@@ -94,6 +147,16 @@ const styles = StyleSheet.create({
   list: {
     paddingHorizontal: LIST_HORIZONTAL_PADDING,
     paddingBottom: 24,
+  },
+  chipStrip: {
+    flexGrow: 0,
+    height: 48,
+    marginBottom: 8,
+  },
+  chipStripContent: {
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    gap: 8,
   },
   sectionHeader: {
     paddingHorizontal: 4,
