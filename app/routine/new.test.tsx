@@ -76,7 +76,7 @@ describe('NewRoutine', () => {
     it('shows placeholder text in the empty name field', async () => {
       await renderScreen();
 
-      expect(screen.getByPlaceholderText('e.g. Morning Routine')).toBeOnTheScreen();
+      expect(screen.getByPlaceholderText('e.g. Morning routine')).toBeOnTheScreen();
     });
 
     it('shows the default alarm time and recurrence', async () => {

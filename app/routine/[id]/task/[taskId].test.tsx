@@ -146,6 +146,14 @@ describe('TaskDetail', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Wake up')).toBeOnTheScreen());
     });
 
+    it('shows placeholder text in the name field while editing', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit task name'));
+
+      await waitFor(() => expect(screen.getByPlaceholderText('e.g. Brush teeth')).toBeOnTheScreen());
+    });
+
     it('updates the displayed name and persists it when editing is submitted', async () => {
       const updateTask = jest.fn();
       mockRoutines({ updateTask });

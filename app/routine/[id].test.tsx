@@ -256,6 +256,14 @@ describe('RoutineDetail', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Morning Routine')).toBeOnTheScreen());
     });
 
+    it('shows placeholder text in the name field while editing', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit routine name'));
+
+      await waitFor(() => expect(screen.getByPlaceholderText('e.g. Morning routine')).toBeOnTheScreen());
+    });
+
     it('saves the new name when editing is submitted', async () => {
       const renameRoutine = jest.fn();
       mockRoutines({ renameRoutine });
