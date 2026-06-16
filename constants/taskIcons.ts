@@ -18,6 +18,13 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/check-mark.png'),
   },
   {
+    id: 'thumbs-up',
+    label: 'Thumbs up',
+    category: 'General',
+    keywords: ['approve', 'like', 'good', 'positive'],
+    source: require('../assets/task-icons/thumbs-up.png'),
+  },
+  {
     id: 'star',
     label: 'Star',
     category: 'General',
@@ -45,6 +52,20 @@ export const TASK_ICONS: TaskIconOption[] = [
     keywords: ['electricity', 'power', 'fast', 'energy'],
     source: require('../assets/task-icons/lightning.png'),
   },
+  {
+    id: 'light-bulb',
+    label: 'Light bulb',
+    category: 'General',
+    keywords: ['idea', 'light', 'bulb', 'electric'],
+    source: require('../assets/task-icons/light-bulb.png'),
+  },
+  {
+    id: 'ribbon',
+    label: 'Ribbon',
+    category: 'General',
+    keywords: ['cause', 'charity', 'support', 'reminder'],
+    source: require('../assets/task-icons/ribbon.png'),
+  },
 
   // Morning & sleep
   {
@@ -62,11 +83,11 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/watch.png'),
   },
   {
-    id: 'sunrise',
-    label: 'Sunrise',
+    id: 'sun',
+    label: 'Sun',
     category: 'Morning & sleep',
     keywords: ['morning', 'sun', 'wake up'],
-    source: require('../assets/task-icons/sunrise.png'),
+    source: require('../assets/task-icons/sun.png'),
   },
   {
     id: 'sun-with-face',
@@ -97,25 +118,11 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/bed.png'),
   },
   {
-    id: 'person-in-bed',
-    label: 'Person in bed',
-    category: 'Morning & sleep',
-    keywords: ['sleep', 'rest', 'nap', 'bedtime'],
-    source: require('../assets/task-icons/person-in-bed.png'),
-  },
-  {
     id: 'zzz',
     label: 'Zzz',
     category: 'Morning & sleep',
     keywords: ['sleep', 'nap', 'rest', 'drowsy'],
     source: require('../assets/task-icons/zzz.png'),
-  },
-  {
-    id: 'shirt',
-    label: 'Shirt',
-    category: 'Morning & sleep',
-    keywords: ['clothes', 'dressed', 'getting ready'],
-    source: require('../assets/task-icons/shirt.png'),
   },
 
   // Hygiene
@@ -148,13 +155,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/bathtub.png'),
   },
   {
-    id: 'bath-soak',
-    label: 'Bath soak',
-    category: 'Hygiene',
-    keywords: ['bath', 'soak', 'relax', 'unwind'],
-    source: require('../assets/task-icons/bath-soak.png'),
-  },
-  {
     id: 'soap',
     label: 'Soap',
     category: 'Hygiene',
@@ -162,11 +162,11 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/soap.png'),
   },
   {
-    id: 'skincare',
-    label: 'Skincare',
+    id: 'lotion',
+    label: 'Lotion',
     category: 'Hygiene',
-    keywords: ['lotion', 'moisturize', 'face'],
-    source: require('../assets/task-icons/skincare.png'),
+    keywords: ['lotion', 'moisturize', 'face', 'sunscreen', 'cream'],
+    source: require('../assets/task-icons/lotion.png'),
   },
   {
     id: 'razor',
@@ -174,13 +174,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Hygiene',
     keywords: ['shave', 'shaving', 'groom'],
     source: require('../assets/task-icons/razor.png'),
-  },
-  {
-    id: 'lotion',
-    label: 'Lotion',
-    category: 'Hygiene',
-    keywords: ['moisturize', 'sunscreen', 'body lotion', 'cream'],
-    source: require('../assets/task-icons/lotion.png'),
   },
   {
     id: 'lipstick',
@@ -204,25 +197,11 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/haircut.png'),
   },
   {
-    id: 'massage',
-    label: 'Massage',
-    category: 'Hygiene',
-    keywords: ['relax', 'spa', 'self-care', 'body'],
-    source: require('../assets/task-icons/massage.png'),
-  },
-  {
     id: 'nail-polish',
     label: 'Nail polish',
     category: 'Hygiene',
     keywords: ['nails', 'grooming', 'beauty'],
     source: require('../assets/task-icons/nail-polish.png'),
-  },
-  {
-    id: 'goggles',
-    label: 'Goggles',
-    category: 'Hygiene',
-    keywords: ['eye protection', 'swim', 'safety'],
-    source: require('../assets/task-icons/goggles.png'),
   },
 
   // Food & drink
@@ -262,11 +241,11 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/milk.png'),
   },
   {
-    id: 'smoothie',
-    label: 'Smoothie',
+    id: 'beer-mug',
+    label: 'Beer mug',
     category: 'Food & drink',
-    keywords: ['drink', 'juice', 'shake', 'blend'],
-    source: require('../assets/task-icons/smoothie.png'),
+    keywords: ['beer', 'drink', 'evening', 'relax'],
+    source: require('../assets/task-icons/beer-mug.png'),
   },
   {
     id: 'wine-glass',
@@ -281,13 +260,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Food & drink',
     keywords: ['pour', 'fill', 'drink', 'water'],
     source: require('../assets/task-icons/pouring-liquid.png'),
-  },
-  {
-    id: 'breakfast',
-    label: 'Breakfast',
-    category: 'Food & drink',
-    keywords: ['cook', 'egg', 'food', 'morning'],
-    source: require('../assets/task-icons/breakfast.png'),
   },
   {
     id: 'bowl',
@@ -309,13 +281,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Food & drink',
     keywords: ['cook', 'dinner', 'stew', 'soup', 'meal prep'],
     source: require('../assets/task-icons/cooking-pot.png'),
-  },
-  {
-    id: 'plate',
-    label: 'Plate',
-    category: 'Food & drink',
-    keywords: ['dinner', 'meal', 'eat', 'food'],
-    source: require('../assets/task-icons/plate.png'),
   },
   {
     id: 'fork-and-knife',
@@ -397,12 +362,13 @@ export const TASK_ICONS: TaskIconOption[] = [
 
   // Exercise & wellness
   {
-    id: 'stretch',
-    label: 'Stretch',
+    id: 'meditation',
+    label: 'Meditation',
     category: 'Exercise & wellness',
-    keywords: ['exercise', 'flexibility', 'cartwheel', 'gymnastics'],
-    source: require('../assets/task-icons/stretch.png'),
+    keywords: ['mindfulness', 'relax', 'breathe', 'yoga', 'lotus'],
+    source: require('../assets/task-icons/meditation.png'),
   },
+
   {
     id: 'weights',
     label: 'Weights',
@@ -411,25 +377,18 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/weights.png'),
   },
   {
-    id: 'biceps',
-    label: 'Biceps',
+    id: 'standing',
+    label: 'Standing',
     category: 'Exercise & wellness',
-    keywords: ['muscle', 'workout', 'strength', 'flex'],
-    source: require('../assets/task-icons/biceps.png'),
+    keywords: ['posture', 'balance', 'still', 'upright'],
+    source: require('../assets/task-icons/standing.png'),
   },
   {
-    id: 'meditation',
-    label: 'Meditation',
+    id: 'walking',
+    label: 'Walking',
     category: 'Exercise & wellness',
-    keywords: ['mindfulness', 'relax', 'breathe', 'yoga', 'lotus'],
-    source: require('../assets/task-icons/meditation.png'),
-  },
-  {
-    id: 'lotus',
-    label: 'Lotus',
-    category: 'Exercise & wellness',
-    keywords: ['yoga', 'zen', 'mindfulness', 'flower', 'calm'],
-    source: require('../assets/task-icons/lotus.png'),
+    keywords: ['walking', 'outside', 'stroll'],
+    source: require('../assets/task-icons/walking.png'),
   },
   {
     id: 'running',
@@ -439,11 +398,18 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/running.png'),
   },
   {
-    id: 'running-shoe',
-    label: 'Running shoe',
+    id: 'cartwheeling',
+    label: 'Cartwheeling',
     category: 'Exercise & wellness',
-    keywords: ['run', 'jog', 'sneaker', 'shoe', 'sport'],
-    source: require('../assets/task-icons/running-shoe.png'),
+    keywords: ['exercise', 'flexibility', 'tumble', 'gymnastics'],
+    source: require('../assets/task-icons/cartwheeling.png'),
+  },
+  {
+    id: 'kneeling',
+    label: 'Kneeling',
+    category: 'Exercise & wellness',
+    keywords: ['stretch', 'posture', 'pray', 'floor'],
+    source: require('../assets/task-icons/kneeling.png'),
   },
   {
     id: 'biking',
@@ -474,18 +440,61 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/climbing.png'),
   },
   {
-    id: 'kneeling',
-    label: 'Kneeling',
+    id: 'basketball',
+    label: 'Basketball',
     category: 'Exercise & wellness',
-    keywords: ['stretch', 'posture', 'pray', 'floor'],
-    source: require('../assets/task-icons/kneeling.png'),
+    keywords: ['sport', 'ball', 'shoot', 'hoop'],
+    source: require('../assets/task-icons/basketball.png'),
   },
   {
-    id: 'standing',
-    label: 'Standing',
+    id: 'handball',
+    label: 'Handball',
     category: 'Exercise & wellness',
-    keywords: ['posture', 'balance', 'still', 'upright'],
-    source: require('../assets/task-icons/standing.png'),
+    keywords: ['sport', 'ball', 'throw', 'court'],
+    source: require('../assets/task-icons/handball.png'),
+  },
+  {
+    id: 'fencing',
+    label: 'Fencing',
+    category: 'Exercise & wellness',
+    keywords: ['sword', 'sport', 'duel', 'blade'],
+    source: require('../assets/task-icons/fencing.png'),
+  },
+  {
+    id: 'golfing',
+    label: 'Golfing',
+    category: 'Exercise & wellness',
+    keywords: ['golf', 'sport', 'swing', 'club'],
+    source: require('../assets/task-icons/golfing.png'),
+  },
+  {
+    id: 'water-polo',
+    label: 'Water polo',
+    category: 'Exercise & wellness',
+    keywords: ['sport', 'swim', 'pool', 'ball'],
+    source: require('../assets/task-icons/water-polo.png'),
+  },
+  {
+    id: 'biceps',
+    label: 'Biceps',
+    category: 'Exercise & wellness',
+    keywords: ['muscle', 'workout', 'strength', 'flex'],
+    source: require('../assets/task-icons/biceps.png'),
+  },
+
+  {
+    id: 'lotus',
+    label: 'Lotus',
+    category: 'Exercise & wellness',
+    keywords: ['yoga', 'zen', 'mindfulness', 'flower', 'calm'],
+    source: require('../assets/task-icons/lotus.png'),
+  },
+  {
+    id: 'running-shoe',
+    label: 'Running shoe',
+    category: 'Exercise & wellness',
+    keywords: ['run', 'jog', 'sneaker', 'shoe', 'sport'],
+    source: require('../assets/task-icons/running-shoe.png'),
   },
   {
     id: 'soccer',
@@ -500,13 +509,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Exercise & wellness',
     keywords: ['sport', 'racket', 'ball'],
     source: require('../assets/task-icons/tennis.png'),
-  },
-  {
-    id: 'basketball',
-    label: 'Basketball',
-    category: 'Exercise & wellness',
-    keywords: ['sport', 'ball', 'shoot', 'hoop'],
-    source: require('../assets/task-icons/basketball.png'),
   },
   {
     id: 'american-football',
@@ -530,27 +532,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/martial-arts.png'),
   },
   {
-    id: 'fencing',
-    label: 'Fencing',
-    category: 'Exercise & wellness',
-    keywords: ['sword', 'sport', 'duel', 'blade'],
-    source: require('../assets/task-icons/fencing.png'),
-  },
-  {
-    id: 'handball',
-    label: 'Handball',
-    category: 'Exercise & wellness',
-    keywords: ['sport', 'ball', 'throw', 'court'],
-    source: require('../assets/task-icons/handball.png'),
-  },
-  {
-    id: 'water-polo',
-    label: 'Water polo',
-    category: 'Exercise & wellness',
-    keywords: ['sport', 'swim', 'pool', 'ball'],
-    source: require('../assets/task-icons/water-polo.png'),
-  },
-  {
     id: 'badminton',
     label: 'Badminton',
     category: 'Exercise & wellness',
@@ -563,13 +544,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Exercise & wellness',
     keywords: ['ski', 'snow', 'winter sport'],
     source: require('../assets/task-icons/skiing.png'),
-  },
-  {
-    id: 'golfing',
-    label: 'Golfing',
-    category: 'Exercise & wellness',
-    keywords: ['golf', 'sport', 'swing', 'club'],
-    source: require('../assets/task-icons/golfing.png'),
   },
   {
     id: 'golf-flag',
@@ -591,13 +565,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Exercise & wellness',
     keywords: ['time', 'race', 'timer', 'running'],
     source: require('../assets/task-icons/stopwatch.png'),
-  },
-  {
-    id: 'headphones',
-    label: 'Headphones',
-    category: 'Exercise & wellness',
-    keywords: ['music', 'listen', 'workout', 'audio'],
-    source: require('../assets/task-icons/headphones.png'),
   },
   {
     id: 'gloves',
@@ -628,13 +595,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Chores',
     keywords: ['washing', 'clothes', 'basket'],
     source: require('../assets/task-icons/laundry.png'),
-  },
-  {
-    id: 'dishes',
-    label: 'Dishes',
-    category: 'Chores',
-    keywords: ['wash up', 'kitchen', 'clean'],
-    source: require('../assets/task-icons/dishes.png'),
   },
   {
     id: 'cooking',
@@ -791,13 +751,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/sewing-needle.png'),
   },
   {
-    id: 'light-bulb',
-    label: 'Light bulb',
-    category: 'Chores',
-    keywords: ['idea', 'light', 'bulb', 'electric'],
-    source: require('../assets/task-icons/light-bulb.png'),
-  },
-  {
     id: 'flashlight',
     label: 'Flashlight',
     category: 'Chores',
@@ -922,15 +875,8 @@ export const TASK_ICONS: TaskIconOption[] = [
     id: 'memo',
     label: 'Memo',
     category: 'Work & study',
-    keywords: ['note', 'notes', 'write', 'to-do'],
+    keywords: ['note', 'notes', 'write', 'to-do', 'journal', 'write', 'diary'],
     source: require('../assets/task-icons/memo.png'),
-  },
-  {
-    id: 'notebook',
-    label: 'Notebook',
-    category: 'Work & study',
-    keywords: ['journal', 'write', 'diary'],
-    source: require('../assets/task-icons/notebook.png'),
   },
   {
     id: 'ledger',
@@ -1016,6 +962,13 @@ export const TASK_ICONS: TaskIconOption[] = [
     keywords: ['news', 'read', 'current events'],
     source: require('../assets/task-icons/newspaper.png'),
   },
+  {
+    id: 'camera',
+    label: 'Camera',
+    category: 'Work & study',
+    keywords: ['photo', 'picture', 'capture', 'memories'],
+    source: require('../assets/task-icons/camera.png'),
+  },
 
   // Outdoors & pets
   {
@@ -1047,32 +1000,11 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/fish.png'),
   },
   {
-    id: 'paw-prints',
-    label: 'Paw prints',
-    category: 'Outdoors & pets',
-    keywords: ['pet', 'animal', 'care'],
-    source: require('../assets/task-icons/paw-prints.png'),
-  },
-  {
     id: 'bone',
     label: 'Bone',
     category: 'Outdoors & pets',
     keywords: ['dog', 'pet', 'treat', 'feed'],
     source: require('../assets/task-icons/bone.png'),
-  },
-  {
-    id: 'walk',
-    label: 'Walk',
-    category: 'Outdoors & pets',
-    keywords: ['walking', 'outside', 'stroll'],
-    source: require('../assets/task-icons/walk.png'),
-  },
-  {
-    id: 'sun',
-    label: 'Sun',
-    category: 'Outdoors & pets',
-    keywords: ['outside', 'outdoor', 'sunshine', 'summer'],
-    source: require('../assets/task-icons/sun.png'),
   },
   {
     id: 'rainbow',
@@ -1124,13 +1056,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/evergreen.png'),
   },
   {
-    id: 'plant',
-    label: 'Plant',
-    category: 'Outdoors & pets',
-    keywords: ['water plants', 'garden'],
-    source: require('../assets/task-icons/plant.png'),
-  },
-  {
     id: 'potted-plant',
     label: 'Potted plant',
     category: 'Outdoors & pets',
@@ -1166,13 +1091,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/cherry-blossom.png'),
   },
   {
-    id: 'hibiscus',
-    label: 'Hibiscus',
-    category: 'Outdoors & pets',
-    keywords: ['flower', 'garden', 'plant'],
-    source: require('../assets/task-icons/hibiscus.png'),
-  },
-  {
     id: 'tulip',
     label: 'Tulip',
     category: 'Outdoors & pets',
@@ -1185,15 +1103,15 @@ export const TASK_ICONS: TaskIconOption[] = [
     id: 'music',
     label: 'Music',
     category: 'Relax & wellbeing',
-    keywords: ['listen', 'song', 'audio'],
+    keywords: ['listen', 'song', 'audio', 'melody'],
     source: require('../assets/task-icons/music.png'),
   },
   {
-    id: 'musical-note',
-    label: 'Musical note',
+    id: 'headphones',
+    label: 'Headphones',
     category: 'Relax & wellbeing',
-    keywords: ['music', 'listen', 'song', 'melody'],
-    source: require('../assets/task-icons/musical-note.png'),
+    keywords: ['music', 'listen', 'workout', 'audio'],
+    source: require('../assets/task-icons/headphones.png'),
   },
   {
     id: 'microphone',
@@ -1210,18 +1128,18 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/studio-mic.png'),
   },
   {
-    id: 'guitar',
-    label: 'Guitar',
-    category: 'Relax & wellbeing',
-    keywords: ['music', 'practice', 'instrument', 'play'],
-    source: require('../assets/task-icons/guitar.png'),
-  },
-  {
     id: 'piano',
     label: 'Piano',
     category: 'Relax & wellbeing',
     keywords: ['music', 'practice', 'instrument', 'keyboard'],
     source: require('../assets/task-icons/piano.png'),
+  },
+  {
+    id: 'guitar',
+    label: 'Guitar',
+    category: 'Relax & wellbeing',
+    keywords: ['music', 'practice', 'instrument', 'play'],
+    source: require('../assets/task-icons/guitar.png'),
   },
   {
     id: 'saxophone',
@@ -1404,13 +1322,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Relax & wellbeing',
     keywords: ['heal', 'recovery', 'self-care', 'care', 'love'],
     source: require('../assets/task-icons/mending-heart.png'),
-  },
-  {
-    id: 'ribbon',
-    label: 'Ribbon',
-    category: 'Relax & wellbeing',
-    keywords: ['cause', 'charity', 'support', 'reminder'],
-    source: require('../assets/task-icons/ribbon.png'),
   },
 
   // Finance & admin
@@ -1743,18 +1654,18 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/people-hugging.png'),
   },
   {
+    id: 'group',
+    label: 'Group',
+    category: 'Social & other',
+    keywords: ['people', 'team', 'community', 'social'],
+    source: require('../assets/task-icons/group.png'),
+  },
+  {
     id: 'handshake',
     label: 'Handshake',
     category: 'Social & other',
     keywords: ['meeting', 'agreement', 'network', 'deal'],
     source: require('../assets/task-icons/handshake.png'),
-  },
-  {
-    id: 'thumbs-up',
-    label: 'Thumbs up',
-    category: 'Social & other',
-    keywords: ['approve', 'like', 'good', 'positive'],
-    source: require('../assets/task-icons/thumbs-up.png'),
   },
   {
     id: 'speech-bubble',
@@ -1797,6 +1708,13 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Social & other',
     keywords: ['world', 'internet', 'international', 'travel'],
     source: require('../assets/task-icons/globe.png'),
+  },
+  {
+    id: 'globe-meridians',
+    label: 'Globe with meridians',
+    category: 'Social & other',
+    keywords: ['world', 'internet', 'international', 'travel'],
+    source: require('../assets/task-icons/globe-meridians.png'),
   },
   {
     id: 'airplane',
@@ -1848,13 +1766,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     source: require('../assets/task-icons/traffic-light.png'),
   },
   {
-    id: 'group',
-    label: 'Group',
-    category: 'Social & other',
-    keywords: ['people', 'team', 'community', 'social'],
-    source: require('../assets/task-icons/group.png'),
-  },
-  {
     id: 'church',
     label: 'Church',
     category: 'Social & other',
@@ -1881,20 +1792,6 @@ export const TASK_ICONS: TaskIconOption[] = [
     category: 'Social & other',
     keywords: ['Hindu', 'religion', 'pray', 'worship'],
     source: require('../assets/task-icons/hindu-temple.png'),
-  },
-  {
-    id: 'door',
-    label: 'Door',
-    category: 'Social & other',
-    keywords: ['lock up', 'lock', 'secure', 'close'],
-    source: require('../assets/task-icons/door.png'),
-  },
-  {
-    id: 'camera',
-    label: 'Camera',
-    category: 'Social & other',
-    keywords: ['photo', 'picture', 'capture', 'memories'],
-    source: require('../assets/task-icons/camera.png'),
   },
 ];
 

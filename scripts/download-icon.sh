@@ -14,6 +14,7 @@
 set -euo pipefail
 
 CODEPOINT="${1:-}"
+CODEPOINT="$(echo "$CODEPOINT" | tr '[:upper:]' '[:lower:]')"
 OUTPUT_NAME="${2:-}"
 
 if [[ -z "$CODEPOINT" || -z "$OUTPUT_NAME" ]]; then
@@ -32,7 +33,7 @@ if [[ -f "$OUT_FILE" ]]; then
   exit 1
 fi
 
-SVG_URL="https://raw.githubusercontent.com/jdecked/twemoji/main/assets/svg/${CODEPOINT}.svg"
+SVG_URL="https://raw.githubusercontent.com/twitter/twemoji/refs/heads/master/assets/svg/${CODEPOINT}.svg"
 TMP_SVG="$(mktemp /tmp/twemoji-XXXXXX.svg)"
 TMP_SVG_192="$(mktemp /tmp/twemoji-192-XXXXXX.svg)"
 
@@ -42,7 +43,7 @@ trap cleanup EXIT
 echo "Downloading $SVG_URL ..."
 if ! curl -fsSL "$SVG_URL" -o "$TMP_SVG"; then
   echo "Error: failed to download $SVG_URL" >&2
-  echo "Check the codepoint is correct (try lowercase hex)." >&2
+  echo "Check the codepoint is correct." >&2
   exit 1
 fi
 

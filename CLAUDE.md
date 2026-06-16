@@ -74,13 +74,16 @@ module so it can be mocked in tests. No remote sync, no backend.
 
 Task icons live in `assets/task-icons/` (192x192 PNGs) and are registered in
 `constants/taskIcons.ts`. They're sourced from
-[Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0, credited on the
-About screen) — don't draw new icons from scratch.
+[Twemoji](https://github.com/twitter/twemoji) (CC BY 4.0, credited on the
+About screen) — don't draw new icons from scratch. Use the original Twitter
+repo, not the jdecked fork, as the icon style differs.
 
 To add one:
 
-1. Find the emoji's codepoint and download its SVG, e.g.:
-   `https://raw.githubusercontent.com/jdecked/twemoji/main/assets/svg/2714.svg`
+1. Find the emoji's codepoint and download its SVG using the helper script:
+   `./scripts/download-icon.sh <codepoint> <output-name>`
+   Or manually from:
+   `https://raw.githubusercontent.com/twitter/twemoji/refs/heads/master/assets/svg/2714.svg`
 2. Before rasterizing, set `width="192" height="192"` on the `<svg>` root
    element. Without this, ImageMagick's SVG renderer rasterizes at the SVG's
    tiny intrinsic size and upscales the result, producing a blurry icon.
