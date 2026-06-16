@@ -101,19 +101,6 @@ export function TaskFields({
         Task name can&apos;t be empty
       </HelperText>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Choose task icon"
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          dismissNameEditing();
-          onOpenPicker();
-        }}
-        style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
-      >
-        {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
-      </Pressable>
-
       <Chip
         icon="timer-sand"
         accessibilityLabel="Edit task duration"
@@ -127,6 +114,19 @@ export function TaskFields({
       >
         {formatDuration(durationSeconds)}
       </Chip>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Choose task icon"
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          dismissNameEditing();
+          onOpenPicker();
+        }}
+        style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
+      >
+        {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
+      </Pressable>
 
       {isPickerExpanded && (
         <Portal>
@@ -211,8 +211,8 @@ const styles = StyleSheet.create({
     height: 64,
   },
   durationChip: {
-    alignSelf: 'center',
-    marginTop: 16,
+    alignSelf: 'flex-start',
+    marginTop: 8,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
