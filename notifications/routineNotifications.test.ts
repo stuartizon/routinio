@@ -179,4 +179,20 @@ describe('initNotificationsAsync', () => {
 
     expect(mockRequestPermissions).toHaveBeenCalledTimes(1);
   });
+
+  it('returns true when permission is granted', async () => {
+    mockRequestPermissions.mockResolvedValue({ granted: true });
+
+    const result = await initNotificationsAsync();
+
+    expect(result).toBe(true);
+  });
+
+  it('returns false when permission is denied', async () => {
+    mockRequestPermissions.mockResolvedValue({ granted: false });
+
+    const result = await initNotificationsAsync();
+
+    expect(result).toBe(false);
+  });
 });

@@ -24,7 +24,7 @@ const routine: Routine = {
 };
 
 beforeEach(() => {
-  mockInit.mockResolvedValue(undefined);
+  mockInit.mockResolvedValue(true);
   mockReschedule.mockResolvedValue(undefined);
 });
 
@@ -34,7 +34,7 @@ afterEach(() => {
 
 describe('useNotificationSync', () => {
   it('calls initNotificationsAsync and rescheduleAllNotificationsAsync on mount', async () => {
-    await renderHook(() => useNotificationSync([routine]));
+    await renderHook(() => useNotificationSync([routine], false, jest.fn()));
 
     await waitFor(() => {
       expect(mockInit).toHaveBeenCalledTimes(1);
@@ -44,8 +44,10 @@ describe('useNotificationSync', () => {
   });
 
   it('calls rescheduleAllNotificationsAsync but not initNotificationsAsync on routines change', async () => {
+    const onPermissionDenied = jest.fn();
     const { rerender } = await renderHook(
-      ({ routines }: { routines: Routine[] }) => useNotificationSync(routines),
+      ({ routines }: { routines: Routine[] }) =>
+        useNotificationSync(routines, false, onPermissionDenied),
       { initialProps: { routines: [routine] } },
     );
 
@@ -61,5 +63,42 @@ describe('useNotificationSync', () => {
       expect(mockReschedule).toHaveBeenCalledWith([]);
       expect(mockInit).not.toHaveBeenCalled();
     });
+  });
+
+  it('calls onPermissionDenied when permission is denied and routines are already loaded', async () => {
+    mockInit.mockResolvedValue(false);
+    const onPermissionDenied = jest.fn();
+
+    await renderHook(() => useNotificationSync([routine], false, onPermissionDenied));
+
+    await waitFor(() => expect(onPermissionDenied).toHaveBeenCalledTimes(1));
+  });
+
+  it('defers onPermissionDenied until isLoading becomes false', async () => {
+    mockInit.mockResolvedValue(false);
+    const onPermissionDenied = jest.fn();
+
+    const { rerender } = await renderHook(
+      ({ isLoading }: { isLoading: boolean }) =>
+        useNotificationSync([routine], isLoading, onPermissionDenied),
+      { initialProps: { isLoading: true } },
+    );
+
+    await waitFor(() => expect(mockInit).toHaveBeenCalledTimes(1));
+    expect(onPermissionDenied).not.toHaveBeenCalled();
+
+    rerender({ isLoading: false });
+
+    await waitFor(() => expect(onPermissionDenied).toHaveBeenCalledTimes(1));
+  });
+
+  it('does not call onPermissionDenied when permission is granted', async () => {
+    mockInit.mockResolvedValue(true);
+    const onPermissionDenied = jest.fn();
+
+    await renderHook(() => useNotificationSync([routine], false, onPermissionDenied));
+
+    await waitFor(() => expect(mockReschedule).toHaveBeenCalledTimes(1));
+    expect(onPermissionDenied).not.toHaveBeenCalled();
   });
 });

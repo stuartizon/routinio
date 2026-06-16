@@ -37,6 +37,7 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
     addTask: jest.fn(),
     deleteTask: jest.fn(),
     deleteRoutine: jest.fn(),
+    resetNotificationModesToManual: jest.fn(),
     loadSampleData: jest.fn(),
     ...overrides,
   });

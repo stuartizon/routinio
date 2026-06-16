@@ -50,12 +50,13 @@ export async function rescheduleAllNotificationsAsync(routines: Routine[]): Prom
   await Promise.all(routines.map(scheduleRoutineNotificationsAsync));
 }
 
-export async function initNotificationsAsync(): Promise<void> {
+export async function initNotificationsAsync(): Promise<boolean> {
   await Notifications.setNotificationChannelAsync(NOTIFICATION_CHANNEL_ID, {
     name: 'Routine reminders',
     importance: Notifications.AndroidImportance.HIGH,
     sound: 'default',
     vibrationPattern: [0, 250, 250, 250],
   });
-  await Notifications.requestPermissionsAsync();
+  const { granted } = await Notifications.requestPermissionsAsync();
+  return granted;
 }

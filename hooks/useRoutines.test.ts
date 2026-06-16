@@ -579,4 +579,51 @@ describe('useRoutines', () => {
       expect(result.current.routines).toEqual([routineA, routineC]);
     });
   });
+
+  describe('resetNotificationModesToManual', () => {
+    it('sets all non-manual routines to manual and persists the change', async () => {
+      const alarmRoutine: Routine = { ...routineA, id: 'alarm', notificationMode: 'alarm' };
+      const notifRoutine: Routine = { ...routineB, notificationMode: 'notification' };
+      const manualRoutine: Routine = { ...routineC, notificationMode: 'manual' };
+      mockLoadRoutines.mockResolvedValue([alarmRoutine, notifRoutine, manualRoutine]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.resetNotificationModesToManual();
+      });
+
+      expect(result.current.routines).toEqual([
+        { ...alarmRoutine, notificationMode: 'manual' },
+        { ...notifRoutine, notificationMode: 'manual' },
+        manualRoutine,
+      ]);
+      expect(mockSaveRoutines).toHaveBeenCalledWith([
+        { ...alarmRoutine, notificationMode: 'manual' },
+        { ...notifRoutine, notificationMode: 'manual' },
+        manualRoutine,
+      ]);
+    });
+
+    it('does nothing when all routines are already manual', async () => {
+      const manualA: Routine = { ...routineA, notificationMode: 'manual' };
+      const manualB: Routine = { ...routineB, notificationMode: 'manual' };
+      mockLoadRoutines.mockResolvedValue([manualA, manualB]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      mockSaveRoutines.mockClear();
+
+      await act(async () => {
+        result.current.resetNotificationModesToManual();
+      });
+
+      expect(result.current.routines).toEqual([manualA, manualB]);
+      expect(mockSaveRoutines).toHaveBeenCalledWith([manualA, manualB]);
+    });
+  });
 });

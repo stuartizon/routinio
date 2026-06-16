@@ -28,6 +28,7 @@ export interface UseRoutinesResult {
   addTask: (routineId: string, input: Omit<Task, 'id'>) => Task;
   deleteTask: (routineId: string, taskId: string) => void;
   deleteRoutine: (id: string) => void;
+  resetNotificationModesToManual: () => void;
   loadSampleData: () => void;
 }
 
@@ -186,6 +187,18 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
+  function resetNotificationModesToManual() {
+    setRoutines((current) => {
+      const next = current.map((routine) =>
+        routine.notificationMode !== 'manual'
+          ? { ...routine, notificationMode: 'manual' as const }
+          : routine,
+      );
+      saveRoutines(next);
+      return next;
+    });
+  }
+
   function loadSampleData() {
     setRoutines(sampleRoutines);
     saveRoutines(sampleRoutines);
@@ -203,6 +216,7 @@ export function useRoutines(): UseRoutinesResult {
     addTask,
     deleteTask,
     deleteRoutine,
+    resetNotificationModesToManual,
     loadSampleData,
   };
 }

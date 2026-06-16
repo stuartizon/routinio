@@ -9,8 +9,8 @@ import { useNotificationSync } from '../hooks/useNotificationSync';
 import { theme } from '../theme';
 
 function AppContent() {
-  const { routines } = useRoutinesContext();
-  useNotificationSync(routines);
+  const { routines, isLoading, resetNotificationModesToManual } = useRoutinesContext();
+  useNotificationSync(routines, isLoading, resetNotificationModesToManual);
 
   return (
     <>
