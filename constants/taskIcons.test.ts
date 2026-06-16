@@ -53,7 +53,7 @@ describe('taskIcons', () => {
       const results = searchTaskIcons('hygiene');
 
       expect(results.map((icon) => icon.id)).toEqual(
-        expect.arrayContaining(['toothbrush', 'shower', 'bathtub', 'soap', 'skincare']),
+        expect.arrayContaining(['toothbrush', 'shower', 'bathtub', 'soap', 'lotion']),
       );
     });
 
