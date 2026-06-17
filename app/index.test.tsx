@@ -3,13 +3,19 @@ import { useRouter } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
 import { useRoutinesContext } from '../contexts/RoutinesContext';
+import { useNotificationPermission } from '../hooks/useNotificationPermission';
 import type { Routine } from '../types/routine';
 import Home from './index';
 
 jest.mock('../contexts/RoutinesContext');
+jest.mock('../hooks/useNotificationPermission');
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
 }));
+
+const mockUseNotificationPermission = useNotificationPermission as jest.MockedFunction<
+  typeof useNotificationPermission
+>;
 
 const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
@@ -54,6 +60,7 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
 describe('Home', () => {
   beforeEach(() => {
     mockUseRouter.mockReturnValue({ push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+    mockUseNotificationPermission.mockReturnValue(true);
   });
 
   afterEach(() => {
@@ -172,5 +179,32 @@ describe('Home', () => {
     });
 
     expect(moveRoutine).toHaveBeenCalledWith(1, 0);
+  });
+
+  it('shows a notifications-disabled banner when permission is denied', async () => {
+    mockUseNotificationPermission.mockReturnValue(false);
+    mockRoutines({ routines: [morningRoutine] });
+
+    await render(<PaperProvider><Home /></PaperProvider>);
+
+    expect(screen.getByText(/notifications are disabled/i)).toBeOnTheScreen();
+  });
+
+  it('does not show the banner when permission is granted', async () => {
+    mockUseNotificationPermission.mockReturnValue(true);
+    mockRoutines({ routines: [morningRoutine] });
+
+    await render(<PaperProvider><Home /></PaperProvider>);
+
+    expect(screen.queryByText(/notifications are disabled/i)).not.toBeOnTheScreen();
+  });
+
+  it('does not show the banner while the permission check is pending', async () => {
+    mockUseNotificationPermission.mockReturnValue(null);
+    mockRoutines({ routines: [morningRoutine] });
+
+    await render(<PaperProvider><Home /></PaperProvider>);
+
+    expect(screen.queryByText(/notifications are disabled/i)).not.toBeOnTheScreen();
   });
 });

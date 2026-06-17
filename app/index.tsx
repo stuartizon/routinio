@@ -1,13 +1,14 @@
 import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
-import { Appbar, FAB, useTheme } from 'react-native-paper';
+import { Appbar, FAB, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyTaskList } from '../components/EmptyTaskList';
 import { RoutineCard } from '../components/RoutineCard';
 import { useRoutinesContext } from '../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../hooks/useNavigationBarColor';
+import { useNotificationPermission } from '../hooks/useNotificationPermission';
 
 export default function Home() {
   const paperTheme = useTheme();
@@ -15,6 +16,7 @@ export default function Home() {
   useNavigationBarColor(paperTheme.colors.background);
   const router = useRouter();
   const { routines, isLoading, moveRoutine, loadSampleData } = useRoutinesContext();
+  const notificationPermission = useNotificationPermission();
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
@@ -38,6 +40,13 @@ export default function Home() {
           keyExtractor={(routine) => routine.id}
           containerStyle={styles.list}
           style={styles.list}
+          ListHeaderComponent={
+            notificationPermission === false ? (
+              <Text variant="bodySmall" style={styles.permissionBanner}>
+                Notifications are disabled — enable them in Settings to receive routine reminders.
+              </Text>
+            ) : null
+          }
           renderItem={({ item, getIndex, drag, isActive }) => {
             const index = getIndex();
 
@@ -90,5 +99,10 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: 24,
+  },
+  permissionBanner: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    opacity: 0.6,
   },
 });

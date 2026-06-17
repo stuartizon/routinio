@@ -50,9 +50,16 @@ jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
 });
 
 // expo-notifications requires native modules not available under Jest.
+// AppState.addEventListener in the test environment doesn't return a subscription
+// object; assign a proper mock so hooks that call subscription.remove() on
+// unmount don't throw.
+const { AppState } = require('react-native');
+AppState.addEventListener = jest.fn().mockReturnValue({ remove: jest.fn() });
+
 jest.mock('expo-notifications', () => ({
   setNotificationChannelAsync: jest.fn().mockResolvedValue(null),
   requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+  getPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
   getAllScheduledNotificationsAsync: jest.fn().mockResolvedValue([]),
   scheduleNotificationAsync: jest.fn().mockResolvedValue('mock-notification-id'),
   cancelScheduledNotificationAsync: jest.fn().mockResolvedValue(undefined),
