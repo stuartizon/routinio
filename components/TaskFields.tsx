@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import { Chip, Portal, useTheme } from 'react-native-paper';
+import { Icon, Portal, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTaskIcon } from '../constants/taskIcons';
 import { formatDuration } from '../utils/time';
+import { AccentChip } from './AccentChip';
 import { DurationPicker } from './DurationPicker';
 import { EditableTitle } from './EditableTitle';
 import { IconPicker } from './IconPicker';
@@ -77,22 +78,20 @@ export function TaskFields({
         editAccessibilityLabel="Edit task name"
       />
 
-      <Chip
-        icon="timer-sand"
+      <AccentChip
         accessibilityLabel="Edit task duration"
         onPress={() => {
           Keyboard.dismiss();
           dismissNameEditing();
           onOpenDurationPicker();
         }}
-        style={[
-          styles.durationChip,
-          { backgroundColor: '#E3F2FD', borderWidth: 1, borderColor: paperTheme.colors.primaryContainer },
-        ]}
-        textStyle={{ color: paperTheme.colors.primary }}
+        style={styles.durationChip}
       >
-        {formatDuration(durationSeconds)}
-      </Chip>
+        <Icon source="timer-sand" size={18} color={paperTheme.colors.primary} />
+        <Text style={[paperTheme.fonts.labelLarge, { color: paperTheme.colors.primary }]}>
+          {formatDuration(durationSeconds)}
+        </Text>
+      </AccentChip>
 
       <Pressable
         accessibilityRole="button"

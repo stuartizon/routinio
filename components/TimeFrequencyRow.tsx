@@ -1,10 +1,11 @@
 import * as Notifications from 'expo-notifications';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import { Chip, Icon, Portal, useTheme } from 'react-native-paper';
+import { Icon, Portal, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { NotificationMode } from '../types/routine';
 import { formatTime } from '../utils/time';
+import { AccentChip } from './AccentChip';
 import { FrequencyLabel } from './FrequencyLabel';
 import { FrequencyPicker } from './FrequencyPicker';
 import { TimePicker } from './TimePicker';
@@ -57,44 +58,39 @@ export function TimeFrequencyRow({
   return (
     <>
       <View style={styles.row}>
-        <Chip
-          icon={() => <Icon source={notificationMode !== 'manual' ? 'bell' : 'bell-off'} size={24} color={paperTheme.colors.primary} />}
+        <AccentChip
+          square
           selected={notificationMode !== 'manual'}
-          mode="flat"
           onPress={handleNotificationChipPress}
           accessibilityLabel="Enable notification"
-          style={[styles.chip, styles.notificationChip, { borderColor: paperTheme.colors.primaryContainer }]}
-          textStyle={[styles.notificationChipText, { color: paperTheme.colors.primary }]}
         >
-          {null}
-        </Chip>
+          <Icon source={notificationMode !== 'manual' ? 'bell' : 'bell-off'} size={24} color={paperTheme.colors.primary} />
+        </AccentChip>
         {notificationMode === 'notification' && (
           <>
-            <Chip
+            <AccentChip
               accessibilityLabel="Edit notification time"
               onPress={() => {
                 Keyboard.dismiss();
                 onTimeOpen();
               }}
-              style={[styles.chip, { borderColor: paperTheme.colors.primaryContainer }]}
-              textStyle={{ color: paperTheme.colors.primary, marginVertical: 10 }}
             >
-              {formatTime(time)}
-            </Chip>
-            <Chip
+              <Text style={[paperTheme.fonts.labelLarge, { color: paperTheme.colors.primary }]}>
+                {formatTime(time)}
+              </Text>
+            </AccentChip>
+            <AccentChip
               accessibilityLabel="Edit notification frequency"
               onPress={() => {
                 Keyboard.dismiss();
                 onFrequencyOpen();
               }}
-              style={[styles.chip, { borderColor: paperTheme.colors.primaryContainer }]}
-              textStyle={{ color: paperTheme.colors.primary, marginVertical: 10 }}
             >
               <FrequencyLabel
                 frequency={frequency}
                 style={[paperTheme.fonts.labelLarge, { color: paperTheme.colors.primary }]}
               />
-            </Chip>
+            </AccentChip>
           </>
         )}
       </View>
@@ -157,21 +153,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-  },
-  chip: {
-    backgroundColor: '#E3F2FD',
-    borderWidth: 1,
-  },
-  notificationChip: {
-    width: 44,
-    height: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  notificationChipText: {
-    marginLeft: 4,
-    marginRight: 4,
-    marginVertical: 10,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,

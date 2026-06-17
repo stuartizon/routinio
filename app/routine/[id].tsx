@@ -3,10 +3,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { Appbar, Button, Dialog, Divider, FAB, IconButton, Portal, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, Divider, FAB, Icon, Portal, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AccentChip } from '../../components/AccentChip';
 import { EditableTitle } from '../../components/EditableTitle';
 import { EmptyTaskList } from '../../components/EmptyTaskList';
 import { TaskRow } from '../../components/TaskRow';
@@ -39,21 +39,6 @@ export default function RoutineDetail() {
   const totalSeconds = routine?.tasks.reduce((total, task) => total + task.durationSeconds, 0) ?? 0;
   const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
   const hasTasks = (routine?.tasks.length ?? 0) > 0;
-
-  const playScale = useSharedValue(1);
-  const playAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: playScale.value }],
-  }));
-
-  function handlePlayPressIn() {
-    if (!hasTasks) return;
-    playScale.value = withTiming(1.5, { duration: 200, easing: Easing.out(Easing.cubic) });
-  }
-
-  function handlePlayPressOut() {
-    if (!hasTasks) return;
-    playScale.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
-  }
 
   function handlePlayPress() {
     if (!hasTasks) {
@@ -181,23 +166,23 @@ export default function RoutineDetail() {
                 onFrequencyClose={() => setIsFrequencySheetOpen(false)}
               />
             </View>
-            <Animated.View style={playAnimatedStyle}>
-              <IconButton
-                icon="play"
+            <AccentChip
+              square
+              accessibilityLabel={`Start ${routine.name}`}
+              onPress={handlePlayPress}
+              style={
+                !hasTasks && {
+                  backgroundColor: paperTheme.colors.surfaceDisabled,
+                  borderColor: paperTheme.colors.surfaceDisabled,
+                }
+              }
+            >
+              <Icon
+                source="play"
                 size={28}
-                mode="contained"
-                accessibilityLabel={`Start ${routine.name}`}
-                iconColor={hasTasks ? paperTheme.colors.primary : paperTheme.colors.onSurfaceDisabled}
-                containerColor={hasTasks ? '#E3F2FD' : paperTheme.colors.surfaceDisabled}
-                style={[
-                  styles.playButton,
-                  hasTasks && { borderWidth: 1, borderColor: paperTheme.colors.primaryContainer },
-                ]}
-                onPress={handlePlayPress}
-                onPressIn={handlePlayPressIn}
-                onPressOut={handlePlayPressOut}
+                color={hasTasks ? paperTheme.colors.primary : paperTheme.colors.onSurfaceDisabled}
               />
-            </Animated.View>
+            </AccentChip>
           </View>
           <View style={styles.summaryRow}>
             <Divider style={styles.summaryDivider} />
@@ -310,6 +295,7 @@ const styles = StyleSheet.create({
   scheduleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
     marginTop: 8,
   },
   scheduleRowChips: {
@@ -346,8 +332,5 @@ const styles = StyleSheet.create({
   deleteButton: {
     alignSelf: 'center',
     marginTop: 24,
-  },
-  playButton: {
-    borderRadius: 8,
   },
 });
