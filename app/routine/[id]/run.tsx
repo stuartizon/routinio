@@ -150,28 +150,27 @@ export default function RunRoutine() {
         >
           {timerLabel}
         </Text>
-      </View>
-
-      <View style={[styles.controls, { paddingBottom: 16 + insets.bottom }]}>
-        <IconButton
-          icon={runner.isPaused ? 'play' : 'pause'}
-          size={32}
-          accessibilityLabel={runner.isPaused ? 'Resume' : 'Pause'}
-          onPress={runner.isPaused ? runner.resume : runner.pause}
-        />
-        <IconButton
-          icon="check"
-          size={32}
-          mode="contained"
-          accessibilityLabel="Mark task complete"
-          onPress={runner.complete}
-        />
-        <IconButton
-          icon="skip-next"
-          size={32}
-          accessibilityLabel="Skip task"
-          onPress={runner.skip}
-        />
+        <View style={styles.controls}>
+          <IconButton
+            icon={runner.isPaused ? 'play' : 'pause'}
+            size={40}
+            accessibilityLabel={runner.isPaused ? 'Resume' : 'Pause'}
+            onPress={runner.isPaused ? runner.resume : runner.pause}
+          />
+          <IconButton
+            icon="check"
+            size={40}
+            mode="contained"
+            accessibilityLabel="Mark task complete"
+            onPress={runner.complete}
+          />
+          <IconButton
+            icon="skip-next"
+            size={40}
+            accessibilityLabel="Skip task"
+            onPress={runner.skip}
+          />
+        </View>
       </View>
 
       <Portal>
