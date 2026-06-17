@@ -144,10 +144,28 @@ describe('RoutineCard', () => {
     expect(onPlay).toHaveBeenCalled();
   });
 
-  it('disables the play button when the routine has no tasks', async () => {
+  it('renders the play button for a routine with no tasks', async () => {
     await renderWithPaper(emptyRoutine);
 
-    expect(screen.getByLabelText('Start Empty Routine')).toBeDisabled();
+    expect(screen.getByLabelText('Start Empty Routine')).toBeOnTheScreen();
+  });
+
+  it('calls onPlayDisabled when the play button is tapped on a routine with no tasks', async () => {
+    const onPlayDisabled = jest.fn();
+    await renderWithPaper(emptyRoutine, { onPlayDisabled });
+
+    fireEvent.press(screen.getByLabelText('Start Empty Routine'));
+
+    expect(onPlayDisabled).toHaveBeenCalled();
+  });
+
+  it('does not call onPlay when the play button is tapped on a routine with no tasks', async () => {
+    const onPlay = jest.fn();
+    await renderWithPaper(emptyRoutine, { onPlay });
+
+    fireEvent.press(screen.getByLabelText('Start Empty Routine'));
+
+    expect(onPlay).not.toHaveBeenCalled();
   });
 
   describe('reordering', () => {

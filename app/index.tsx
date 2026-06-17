@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import DraggableFlatList, { ScaleDecorator } from 'react-native-draggable-flatlist';
-import { Appbar, FAB, Text, useTheme } from 'react-native-paper';
+import { Appbar, FAB, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyTaskList } from '../components/EmptyTaskList';
@@ -17,6 +18,7 @@ export default function Home() {
   const router = useRouter();
   const { routines, isLoading, moveRoutine, loadSampleData } = useRoutinesContext();
   const notificationPermission = useNotificationPermission();
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
@@ -56,6 +58,7 @@ export default function Home() {
                   routine={item}
                   onPress={() => router.push(`/routine/${item.id}`)}
                   onPlay={() => router.push(`/routine/${item.id}/run`)}
+                  onPlayDisabled={() => setSnackbarVisible(true)}
                   onDrag={drag}
                   isActive={isActive}
                   isFirst={index === 0}
@@ -83,6 +86,13 @@ export default function Home() {
         style={[styles.fab, { bottom: 16 + insets.bottom }]}
         onPress={() => router.push('/routine/new')}
       />
+      <Snackbar
+        visible={snackbarVisible}
+        onDismiss={() => setSnackbarVisible(false)}
+        duration={3000}
+      >
+        Add tasks to this routine first
+      </Snackbar>
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useRouter } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
@@ -36,6 +36,15 @@ const eveningRoutine: Routine = {
   frequency: [0, 1, 2, 3, 4, 5, 6],
   notificationMode: 'notification',
   tasks: [{ id: 'read', name: 'Read', durationSeconds: 1200, icon: 'book' }],
+};
+
+const emptyRoutine: Routine = {
+  id: 'empty',
+  name: 'Empty Routine',
+  time: '06:00',
+  frequency: [0, 1, 2, 3, 4, 5, 6],
+  notificationMode: 'notification',
+  tasks: [],
 };
 
 function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> = {}) {
@@ -206,5 +215,27 @@ describe('Home', () => {
     await render(<PaperProvider><Home /></PaperProvider>);
 
     expect(screen.queryByText(/notifications are disabled/i)).not.toBeOnTheScreen();
+  });
+
+  it('shows a snackbar prompt when play is tapped on a routine with no tasks', async () => {
+    mockRoutines({ routines: [emptyRoutine] });
+
+    await render(<PaperProvider><Home /></PaperProvider>);
+
+    fireEvent.press(screen.getByLabelText('Start Empty Routine'));
+
+    await waitFor(() => expect(screen.getByText(/add tasks to this routine/i)).toBeOnTheScreen());
+  });
+
+  it('does not navigate to the run screen when play is tapped on a routine with no tasks', async () => {
+    const push = jest.fn();
+    mockUseRouter.mockReturnValue({ push } as unknown as ReturnType<typeof useRouter>);
+    mockRoutines({ routines: [emptyRoutine] });
+
+    await render(<PaperProvider><Home /></PaperProvider>);
+
+    fireEvent.press(screen.getByLabelText('Start Empty Routine'));
+
+    expect(push).not.toHaveBeenCalledWith('/routine/empty/run');
   });
 });

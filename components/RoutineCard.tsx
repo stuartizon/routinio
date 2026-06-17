@@ -12,6 +12,7 @@ interface RoutineCardProps {
   routine: Routine;
   onPress?: () => void;
   onPlay?: () => void;
+  onPlayDisabled?: () => void;
   onDrag?: () => void;
   isActive?: boolean;
   isFirst?: boolean;
@@ -24,6 +25,7 @@ export function RoutineCard({
   routine,
   onPress,
   onPlay,
+  onPlayDisabled,
   onDrag,
   isActive = false,
   isFirst = false,
@@ -35,17 +37,29 @@ export function RoutineCard({
   const totalSeconds = routine.tasks.reduce((total, task) => total + task.durationSeconds, 0);
   const taskLabel = routine.tasks.length === 1 ? 'task' : 'tasks';
 
+  const hasNoTasks = routine.tasks.length === 0;
+
   const playScale = useSharedValue(1);
   const playAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: playScale.value }],
   }));
 
   function handlePlayPressIn() {
+    if (hasNoTasks) return;
     playScale.value = withTiming(1.5, { duration: 200, easing: Easing.out(Easing.cubic) });
   }
 
   function handlePlayPressOut() {
+    if (hasNoTasks) return;
     playScale.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
+  }
+
+  function handlePlayPress() {
+    if (hasNoTasks) {
+      onPlayDisabled?.();
+    } else {
+      onPlay?.();
+    }
   }
 
   const accessibilityActions = [
@@ -121,8 +135,9 @@ export function RoutineCard({
             icon="play"
             mode="contained"
             accessibilityLabel={`Start ${routine.name}`}
-            disabled={routine.tasks.length === 0}
-            onPress={onPlay}
+            iconColor={hasNoTasks ? colors.onSurfaceDisabled : undefined}
+            containerColor={hasNoTasks ? colors.surfaceDisabled : undefined}
+            onPress={handlePlayPress}
             onPressIn={handlePlayPressIn}
             onPressOut={handlePlayPressOut}
           />
