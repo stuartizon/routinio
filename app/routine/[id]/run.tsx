@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, Image, ScrollView, StyleSheet, View } from 'react-native';
 import {
   Appbar,
   Button,
@@ -31,6 +31,18 @@ export default function RunRoutine() {
   const [isStopDialogVisible, setIsStopDialogVisible] = useState(false);
 
   const runner = useRoutineRunner(routine ?? { id: '', name: '', time: '00:00', frequency: [], notificationMode: 'manual', tasks: [] });
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (runner.phase === 'complete') {
+        router.back();
+      } else {
+        setIsStopDialogVisible(true);
+      }
+      return true;
+    });
+    return () => subscription.remove();
+  });
 
   if (!routine || routine.tasks.length === 0) {
     return null;
