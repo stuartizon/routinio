@@ -38,6 +38,16 @@ export function formatTime24(hour12: number, minute: number, period: 'AM' | 'PM'
 }
 
 /**
+ * Formats a duration in seconds as a MM:SS countdown string, e.g.
+ * 125 -> "2:05", 0 -> "0:00", 3661 -> "61:01".
+ */
+export function formatCountdown(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+/**
  * Formats a duration given in seconds as a human-readable string, e.g.
  * 300 -> "5 min", 30 -> "30 sec", 90 -> "1 min 30 sec",
  * 5400 -> "1 hr 30 min".

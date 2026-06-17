@@ -1,4 +1,4 @@
-import { formatDuration, formatTime, formatTime24, parseTime } from './time';
+import { formatCountdown, formatDuration, formatTime, formatTime24, parseTime } from './time';
 
 describe('formatTime', () => {
   it('formats midnight as 12:00 AM', () => {
@@ -102,5 +102,27 @@ describe('formatDuration', () => {
 
   it('formats multiple hours', () => {
     expect(formatDuration(7200)).toBe('2 hr');
+  });
+});
+
+describe('formatCountdown', () => {
+  it('formats zero as 0:00', () => {
+    expect(formatCountdown(0)).toBe('0:00');
+  });
+
+  it('formats sub-minute values with a zero minutes prefix', () => {
+    expect(formatCountdown(59)).toBe('0:59');
+  });
+
+  it('formats exactly one minute', () => {
+    expect(formatCountdown(60)).toBe('1:00');
+  });
+
+  it('pads seconds to two digits', () => {
+    expect(formatCountdown(125)).toBe('2:05');
+  });
+
+  it('expresses large values in minutes without an hours component', () => {
+    expect(formatCountdown(3661)).toBe('61:01');
   });
 });

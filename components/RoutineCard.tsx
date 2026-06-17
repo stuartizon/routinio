@@ -10,6 +10,7 @@ import { FrequencyLabel } from './FrequencyLabel';
 interface RoutineCardProps {
   routine: Routine;
   onPress?: () => void;
+  onPlay?: () => void;
   onDrag?: () => void;
   isActive?: boolean;
   isFirst?: boolean;
@@ -21,6 +22,7 @@ interface RoutineCardProps {
 export function RoutineCard({
   routine,
   onPress,
+  onPlay,
   onDrag,
   isActive = false,
   isFirst = false,
@@ -100,7 +102,13 @@ export function RoutineCard({
               : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalSeconds)}`}
           </Text>
         </View>
-        <IconButton icon="play" mode="contained" accessibilityLabel={`Start ${routine.name}`} />
+        <IconButton
+          icon="play"
+          mode="contained"
+          accessibilityLabel={`Start ${routine.name}`}
+          disabled={routine.tasks.length === 0}
+          onPress={onPlay}
+        />
       </View>
     </TouchableRipple>
   );

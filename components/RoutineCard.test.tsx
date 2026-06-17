@@ -135,6 +135,21 @@ describe('RoutineCard', () => {
     expect(onPress).toHaveBeenCalled();
   });
 
+  it('calls onPlay when the play button is pressed', async () => {
+    const onPlay = jest.fn();
+    await renderWithPaper(morningRoutine, { onPlay });
+
+    fireEvent.press(screen.getByLabelText('Start Morning Routine'));
+
+    expect(onPlay).toHaveBeenCalled();
+  });
+
+  it('disables the play button when the routine has no tasks', async () => {
+    await renderWithPaper(emptyRoutine);
+
+    expect(screen.getByLabelText('Start Empty Routine')).toBeDisabled();
+  });
+
   describe('reordering', () => {
     it('calls onDrag as soon as the grab handle is pressed', async () => {
       const onDrag = jest.fn();

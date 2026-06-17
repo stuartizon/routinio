@@ -1,0 +1,286 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Appbar,
+  Button,
+  Dialog,
+  Icon,
+  IconButton,
+  Portal,
+  Text,
+  useTheme,
+} from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { getTaskIcon } from '../../../constants/taskIcons';
+import { useRoutinesContext } from '../../../contexts/RoutinesContext';
+import { useNavigationBarColor } from '../../../hooks/useNavigationBarColor';
+import { useRoutineRunner } from '../../../hooks/useRoutineRunner';
+import { formatCountdown } from '../../../utils/time';
+
+export default function RunRoutine() {
+  const paperTheme = useTheme();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { routines } = useRoutinesContext();
+  const routine = routines.find((r) => r.id === id);
+  useNavigationBarColor(paperTheme.colors.background);
+
+  const [isStopDialogVisible, setIsStopDialogVisible] = useState(false);
+
+  const runner = useRoutineRunner(routine ?? { id: '', name: '', time: '00:00', frequency: [], notificationMode: 'manual', tasks: [] });
+
+  if (!routine || routine.tasks.length === 0) {
+    return null;
+  }
+
+  const progress = runner.results.length / runner.totalTasks;
+  const timerLabel = runner.isOvertime
+    ? `+${formatCountdown(runner.overtimeSeconds)}`
+    : formatCountdown(runner.secondsRemaining);
+  const timerColor = runner.isOvertime ? paperTheme.colors.error : paperTheme.colors.onBackground;
+  const icon = getTaskIcon(runner.currentTask.icon);
+
+  function handleStop() {
+    setIsStopDialogVisible(false);
+    router.back();
+  }
+
+  if (runner.phase === 'complete') {
+    return (
+      <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
+        <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
+          <Appbar.Content title={routine.name} />
+        </Appbar.Header>
+        <ScrollView
+          contentContainerStyle={[styles.completeContent, { paddingBottom: 24 + insets.bottom }]}
+        >
+          <Icon
+            source="check-circle-outline"
+            size={64}
+            color={paperTheme.colors.primary}
+          />
+          <Text variant="headlineSmall" style={styles.completeTitle}>
+            Routine complete
+          </Text>
+          <View style={styles.resultList}>
+            {routine.tasks.map((task, index) => {
+              const result = runner.results[index];
+              const taskIcon = getTaskIcon(task.icon);
+              const isCompleted = result?.outcome === 'completed';
+              const timeLabel = isCompleted
+                ? `${formatCountdown(result.actualSeconds)} / ${formatCountdown(task.durationSeconds)}`
+                : 'Skipped';
+
+              return (
+                <View key={task.id} style={styles.resultRow}>
+                  <View style={styles.resultIcon}>
+                    {taskIcon && (
+                      <Image source={taskIcon.source} style={styles.resultIconImage} accessible={false} />
+                    )}
+                  </View>
+                  <Text variant="bodyLarge" style={styles.resultName} numberOfLines={1}>
+                    {task.name}
+                  </Text>
+                  <Text
+                    variant="bodyMedium"
+                    style={[
+                      styles.resultTime,
+                      { color: isCompleted ? paperTheme.colors.onSurfaceVariant : paperTheme.colors.outline },
+                    ]}
+                  >
+                    {timeLabel}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </ScrollView>
+        <View style={[styles.doneBar, { paddingBottom: 16 + insets.bottom }]}>
+          <Button
+            mode="contained"
+            style={styles.doneButton}
+            onPress={() => router.back()}
+          >
+            Done
+          </Button>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
+      <View style={[styles.header, { paddingTop: insets.top }]}>
+        <Appbar.Action
+          icon="close"
+          accessibilityLabel="Stop routine"
+          onPress={() => setIsStopDialogVisible(true)}
+        />
+        <View style={styles.progressTrack}>
+          <View
+            style={[
+              styles.progressFill,
+              { width: `${progress * 100}%`, backgroundColor: paperTheme.colors.primary },
+            ]}
+          />
+        </View>
+      </View>
+
+      <View style={styles.taskContent}>
+        <View style={styles.iconWrapper}>
+          {icon && (
+            <Image
+              source={icon.source}
+              style={styles.taskIcon}
+              accessible={false}
+            />
+          )}
+        </View>
+        <Text variant="titleLarge" style={styles.taskName}>
+          {runner.currentTask.name}
+        </Text>
+        <Text
+          variant="displayMedium"
+          style={[styles.timer, { color: timerColor }]}
+          accessibilityLabel={`${timerLabel} remaining`}
+          accessibilityLiveRegion="assertive"
+        >
+          {timerLabel}
+        </Text>
+      </View>
+
+      <View style={[styles.controls, { paddingBottom: 16 + insets.bottom }]}>
+        <IconButton
+          icon={runner.isPaused ? 'play' : 'pause'}
+          size={32}
+          accessibilityLabel={runner.isPaused ? 'Resume' : 'Pause'}
+          onPress={runner.isPaused ? runner.resume : runner.pause}
+        />
+        <IconButton
+          icon="check"
+          size={32}
+          mode="contained"
+          accessibilityLabel="Mark task complete"
+          onPress={runner.complete}
+        />
+        <IconButton
+          icon="skip-next"
+          size={32}
+          accessibilityLabel="Skip task"
+          onPress={runner.skip}
+        />
+      </View>
+
+      <Portal>
+        <Dialog visible={isStopDialogVisible} onDismiss={() => setIsStopDialogVisible(false)}>
+          <Dialog.Title>Stop routine?</Dialog.Title>
+          <Dialog.Content>
+            <Text variant="bodyMedium">Your progress will be lost.</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setIsStopDialogVisible(false)}>Cancel</Button>
+            <Button onPress={handleStop} textColor={paperTheme.colors.error}>Stop</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingRight: 16,
+  },
+  progressTrack: {
+    flex: 1,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(0,0,0,0.12)',
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
+  taskContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+    gap: 16,
+  },
+  iconWrapper: {
+    width: 80,
+    height: 80,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  taskIcon: {
+    width: 80,
+    height: 80,
+  },
+  taskName: {
+    textAlign: 'center',
+  },
+  timer: {
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
+  controls: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 16,
+    paddingTop: 8,
+  },
+  completeContent: {
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 32,
+    gap: 8,
+  },
+  completeTitle: {
+    marginTop: 8,
+    marginBottom: 16,
+  },
+  resultList: {
+    width: '100%',
+    gap: 12,
+  },
+  resultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  resultIcon: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  resultIconImage: {
+    width: 28,
+    height: 28,
+  },
+  resultName: {
+    flex: 1,
+  },
+  resultTime: {
+    textAlign: 'right',
+  },
+  doneBar: {
+    paddingHorizontal: 24,
+    paddingTop: 8,
+  },
+  doneButton: {
+    width: '100%',
+  },
+});

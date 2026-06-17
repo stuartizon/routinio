@@ -55,6 +55,7 @@ export default function Home() {
                 <RoutineCard
                   routine={item}
                   onPress={() => router.push(`/routine/${item.id}`)}
+                  onPlay={() => router.push(`/routine/${item.id}/run`)}
                   onDrag={drag}
                   isActive={isActive}
                   isFirst={index === 0}
