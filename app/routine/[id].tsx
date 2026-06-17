@@ -187,9 +187,12 @@ export default function RoutineDetail() {
                 size={28}
                 mode="contained"
                 accessibilityLabel={`Start ${routine.name}`}
-                iconColor={hasTasks ? paperTheme.colors.onPrimaryContainer : paperTheme.colors.onSurfaceDisabled}
-                containerColor={hasTasks ? '#B3D9FF' : paperTheme.colors.surfaceDisabled}
-                style={styles.playButton}
+                iconColor={hasTasks ? paperTheme.colors.primary : paperTheme.colors.onSurfaceDisabled}
+                containerColor={hasTasks ? '#E3F2FD' : paperTheme.colors.surfaceDisabled}
+                style={[
+                  styles.playButton,
+                  hasTasks && { borderWidth: 1, borderColor: paperTheme.colors.primaryContainer },
+                ]}
                 onPress={handlePlayPress}
                 onPressIn={handlePlayPressIn}
                 onPressOut={handlePlayPressOut}

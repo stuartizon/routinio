@@ -85,8 +85,11 @@ export function TaskFields({
           dismissNameEditing();
           onOpenDurationPicker();
         }}
-        style={[styles.durationChip, { backgroundColor: '#B3D9FF' }]}
-        textStyle={{ color: paperTheme.colors.onPrimaryContainer }}
+        style={[
+          styles.durationChip,
+          { backgroundColor: '#E3F2FD', borderWidth: 1, borderColor: paperTheme.colors.primaryContainer },
+        ]}
+        textStyle={{ color: paperTheme.colors.primary }}
       >
         {formatDuration(durationSeconds)}
       </Chip>

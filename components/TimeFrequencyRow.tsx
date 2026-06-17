@@ -58,13 +58,13 @@ export function TimeFrequencyRow({
     <>
       <View style={styles.row}>
         <Chip
-          icon={() => <Icon source={notificationMode !== 'manual' ? 'bell' : 'bell-off'} size={24} color={paperTheme.colors.onPrimaryContainer} />}
+          icon={() => <Icon source={notificationMode !== 'manual' ? 'bell' : 'bell-off'} size={24} color={paperTheme.colors.primary} />}
           selected={notificationMode !== 'manual'}
           mode="flat"
           onPress={handleNotificationChipPress}
           accessibilityLabel="Enable notification"
-          style={styles.chip}
-          textStyle={[styles.notificationChipText, { color: paperTheme.colors.onPrimaryContainer }]}
+          style={[styles.chip, { borderColor: paperTheme.colors.primaryContainer }]}
+          textStyle={[styles.notificationChipText, { color: paperTheme.colors.primary }]}
         >
           {null}
         </Chip>
@@ -76,8 +76,8 @@ export function TimeFrequencyRow({
                 Keyboard.dismiss();
                 onTimeOpen();
               }}
-              style={styles.chip}
-              textStyle={{ color: paperTheme.colors.onPrimaryContainer, marginVertical: 10 }}
+              style={[styles.chip, { borderColor: paperTheme.colors.primaryContainer }]}
+              textStyle={{ color: paperTheme.colors.primary, marginVertical: 10 }}
             >
               {formatTime(time)}
             </Chip>
@@ -87,10 +87,13 @@ export function TimeFrequencyRow({
                 Keyboard.dismiss();
                 onFrequencyOpen();
               }}
-              style={styles.chip}
-              textStyle={{ color: paperTheme.colors.onPrimaryContainer, marginVertical: 10 }}
+              style={[styles.chip, { borderColor: paperTheme.colors.primaryContainer }]}
+              textStyle={{ color: paperTheme.colors.primary, marginVertical: 10 }}
             >
-              <FrequencyLabel frequency={frequency} />
+              <FrequencyLabel
+                frequency={frequency}
+                style={{ color: paperTheme.colors.primary, fontWeight: '500' }}
+              />
             </Chip>
           </>
         )}
@@ -156,7 +159,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   chip: {
-    backgroundColor: '#B3D9FF',
+    backgroundColor: '#E3F2FD',
+    borderWidth: 1,
   },
   notificationChipText: {
     marginLeft: 4,
