@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
+import { useState } from 'react';
 import type { AccessibilityActionEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { Icon, IconButton, Text, TouchableRipple, useTheme } from 'react-native-paper';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { formatDuration, formatTime } from '../utils/time';
 import type { Routine } from '../types/routine';
@@ -39,19 +39,16 @@ export function RoutineCard({
 
   const hasNoTasks = routine.tasks.length === 0;
 
-  const playScale = useSharedValue(1);
-  const playAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: playScale.value }],
-  }));
+  const [isPlayPressed, setIsPlayPressed] = useState(false);
 
   function handlePlayPressIn() {
     if (hasNoTasks) return;
-    playScale.value = withTiming(1.5, { duration: 200, easing: Easing.out(Easing.cubic) });
+    setIsPlayPressed(true);
   }
 
   function handlePlayPressOut() {
     if (hasNoTasks) return;
-    playScale.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
+    setIsPlayPressed(false);
   }
 
   function handlePlayPress() {
@@ -130,18 +127,16 @@ export function RoutineCard({
               : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalSeconds)}`}
           </Text>
         </View>
-        <Animated.View style={playAnimatedStyle}>
-          <IconButton
-            icon="play"
-            mode="contained"
-            accessibilityLabel={`Start ${routine.name}`}
-            iconColor={hasNoTasks ? colors.onSurfaceDisabled : undefined}
-            containerColor={hasNoTasks ? colors.surfaceDisabled : undefined}
-            onPress={handlePlayPress}
-            onPressIn={handlePlayPressIn}
-            onPressOut={handlePlayPressOut}
-          />
-        </Animated.View>
+        <IconButton
+          icon="play"
+          size={35}
+          accessibilityLabel={`Start ${routine.name}`}
+          iconColor={hasNoTasks ? colors.onSurfaceDisabled : isPlayPressed ? colors.primaryContainer : colors.primary}
+          rippleColor="transparent"
+          onPress={handlePlayPress}
+          onPressIn={handlePlayPressIn}
+          onPressOut={handlePlayPressOut}
+        />
       </View>
     </TouchableRipple>
   );
