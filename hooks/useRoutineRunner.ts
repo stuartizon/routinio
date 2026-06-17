@@ -55,6 +55,7 @@ function advanceTask(state: State, result: TaskResult, tasks: Task[]): State {
     taskIndex: state.taskIndex + 1,
     secondsRemaining: nextTask.durationSeconds,
     overtimeSeconds: 0,
+    isPaused: false,
     results,
   };
 }

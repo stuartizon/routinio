@@ -128,6 +128,24 @@ describe('useRoutineRunner', () => {
       expect(result.current.overtimeSeconds).toBe(3);
     });
 
+    it('completing a task while paused unpauses the next task', async () => {
+      const { result } = await renderHook(() => useRoutineRunner(twoTaskRoutine));
+
+      await act(async () => { result.current.pause(); });
+      await act(async () => { result.current.complete(); });
+
+      expect(result.current.isPaused).toBe(false);
+    });
+
+    it('skipping a task while paused unpauses the next task', async () => {
+      const { result } = await renderHook(() => useRoutineRunner(twoTaskRoutine));
+
+      await act(async () => { result.current.pause(); });
+      await act(async () => { result.current.skip(); });
+
+      expect(result.current.isPaused).toBe(false);
+    });
+
     it('resuming restarts the countdown from where it paused', async () => {
       const { result } = await renderHook(() => useRoutineRunner(twoTaskRoutine));
 
