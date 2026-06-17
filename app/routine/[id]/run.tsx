@@ -82,26 +82,38 @@ export default function RunRoutine() {
               const result = runner.results[index];
               const taskIcon = getTaskIcon(task.icon);
               const isCompleted = result?.outcome === 'completed';
+              const isSkipped = result?.outcome === 'skipped';
+              const isOvertime = isCompleted && result.actualSeconds > task.durationSeconds;
               const timeLabel = isCompleted
                 ? `${formatCountdown(result.actualSeconds)} / ${formatCountdown(task.durationSeconds)}`
                 : 'Skipped';
 
+              let timeColor: string;
+              if (isSkipped) {
+                timeColor = paperTheme.colors.onSurfaceVariant;
+              } else if (isOvertime) {
+                timeColor = paperTheme.colors.error;
+              } else {
+                timeColor = paperTheme.colors.onSurfaceVariant;
+              }
+
               return (
                 <View key={task.id} style={styles.resultRow}>
-                  <View style={styles.resultIcon}>
+                  <View style={[styles.resultIcon, isSkipped && styles.skippedDim]}>
                     {taskIcon && (
                       <Image source={taskIcon.source} style={styles.resultIconImage} accessible={false} />
                     )}
                   </View>
-                  <Text variant="bodyLarge" style={styles.resultName} numberOfLines={1}>
+                  <Text
+                    variant="bodyLarge"
+                    style={[styles.resultName, isSkipped && styles.skippedDim, isSkipped && styles.skippedName]}
+                    numberOfLines={1}
+                  >
                     {task.name}
                   </Text>
                   <Text
                     variant="bodyMedium"
-                    style={[
-                      styles.resultTime,
-                      { color: isCompleted ? paperTheme.colors.onSurfaceVariant : paperTheme.colors.outline },
-                    ]}
+                    style={[styles.resultTime, { color: timeColor }, isSkipped && styles.skippedDim]}
                   >
                     {timeLabel}
                   </Text>
@@ -299,6 +311,12 @@ const styles = StyleSheet.create({
   },
   resultName: {
     flex: 1,
+  },
+  skippedDim: {
+    opacity: 0.4,
+  },
+  skippedName: {
+    textDecorationLine: 'line-through',
   },
   resultTime: {
     textAlign: 'right',
