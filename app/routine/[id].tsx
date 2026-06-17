@@ -177,8 +177,9 @@ export default function RoutineDetail() {
                 icon="play"
                 mode="contained"
                 accessibilityLabel={`Start ${routine.name}`}
-                iconColor={hasTasks ? undefined : paperTheme.colors.onSurfaceDisabled}
-                containerColor={hasTasks ? undefined : paperTheme.colors.surfaceDisabled}
+                iconColor={hasTasks ? paperTheme.colors.onPrimaryContainer : paperTheme.colors.onSurfaceDisabled}
+                containerColor={hasTasks ? '#B3D9FF' : paperTheme.colors.surfaceDisabled}
+                style={styles.playButton}
                 onPress={handlePlayPress}
                 onPressIn={handlePlayPressIn}
                 onPressOut={handlePlayPressOut}
@@ -332,5 +333,8 @@ const styles = StyleSheet.create({
   deleteButton: {
     alignSelf: 'center',
     marginTop: 24,
+  },
+  playButton: {
+    borderRadius: 8,
   },
 });
