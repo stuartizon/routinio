@@ -150,6 +150,14 @@ export default function RunRoutine() {
         >
           {timerLabel}
         </Text>
+        <Text
+          variant="labelLarge"
+          style={[styles.pausedLabel, { opacity: runner.isPaused ? 1 : 0, color: paperTheme.colors.onSurfaceVariant }]}
+          accessibilityElementsHidden={!runner.isPaused}
+          importantForAccessibility={runner.isPaused ? 'yes' : 'no'}
+        >
+          Paused
+        </Text>
         <View style={styles.controls}>
           <IconButton
             icon={runner.isPaused ? 'play' : 'pause'}
@@ -232,6 +240,9 @@ const styles = StyleSheet.create({
   timer: {
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
+  },
+  pausedLabel: {
+    textAlign: 'center',
   },
   controls: {
     flexDirection: 'row',
