@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react';
 import { useState } from 'react';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import * as Notifications from 'expo-notifications';
 import { Keyboard } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
@@ -160,5 +161,61 @@ describe('TimeFrequencyRow', () => {
     await fireEvent.press(screen.getByLabelText('Close time and frequency picker'));
 
     expect(screen.queryByLabelText('Hour')).toBeNull();
+  });
+
+  describe('requesting notification permission', () => {
+    it('requests permission when the toggle is pressed to enable while permission is denied', async () => {
+      const requestPermissions = Notifications.requestPermissionsAsync as jest.Mock;
+      requestPermissions.mockResolvedValue({ granted: false });
+      await renderRow({ notificationMode: 'manual', notificationPermission: false });
+
+      fireEvent.press(screen.getByLabelText('Enable notification'));
+
+      await waitFor(() => expect(requestPermissions).toHaveBeenCalled());
+    });
+
+    it('enables notification mode when permission is granted after requesting', async () => {
+      const onChangeNotificationMode = jest.fn();
+      (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValue({ granted: true });
+      await renderRow({ notificationMode: 'manual', notificationPermission: false, onChangeNotificationMode });
+
+      fireEvent.press(screen.getByLabelText('Enable notification'));
+
+      await waitFor(() => expect(onChangeNotificationMode).toHaveBeenCalledWith('notification'));
+    });
+
+    it('does not enable notification mode when permission remains denied after requesting', async () => {
+      const onChangeNotificationMode = jest.fn();
+      const requestPermissions = Notifications.requestPermissionsAsync as jest.Mock;
+      requestPermissions.mockResolvedValue({ granted: false });
+      await renderRow({ notificationMode: 'manual', notificationPermission: false, onChangeNotificationMode });
+
+      fireEvent.press(screen.getByLabelText('Enable notification'));
+      await waitFor(() => expect(requestPermissions).toHaveBeenCalled());
+
+      expect(onChangeNotificationMode).not.toHaveBeenCalled();
+    });
+
+    it('does not request permission when toggling from notification to manual', async () => {
+      const requestPermissions = Notifications.requestPermissionsAsync as jest.Mock;
+      requestPermissions.mockClear();
+      await renderRow({ notificationMode: 'notification', notificationPermission: false });
+
+      fireEvent.press(screen.getByLabelText('Enable notification'));
+
+      expect(requestPermissions).not.toHaveBeenCalled();
+    });
+
+    it('toggles normally without requesting permission when notificationPermission is not denied', async () => {
+      const onChangeNotificationMode = jest.fn();
+      const requestPermissions = Notifications.requestPermissionsAsync as jest.Mock;
+      requestPermissions.mockClear();
+      await renderRow({ notificationMode: 'manual', notificationPermission: true, onChangeNotificationMode });
+
+      fireEvent.press(screen.getByLabelText('Enable notification'));
+
+      expect(requestPermissions).not.toHaveBeenCalled();
+      expect(onChangeNotificationMode).toHaveBeenCalledWith('notification');
+    });
   });
 });

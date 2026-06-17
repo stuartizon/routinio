@@ -14,6 +14,7 @@ import { getDisplayIndex } from '../../utils/dragReorder';
 import { formatDuration } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
+import { useNotificationPermission } from '../../hooks/useNotificationPermission';
 
 export default function RoutineDetail() {
   const paperTheme = useTheme();
@@ -21,6 +22,7 @@ export default function RoutineDetail() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { routines, moveTask, renameRoutine, updateRoutineSchedule, deleteRoutine } = useRoutinesContext();
+  const notificationPermission = useNotificationPermission();
   const routine = routines.find((candidate) => candidate.id === id);
 
   const [isEditingName, setIsEditingName] = useState(false);
@@ -131,6 +133,7 @@ export default function RoutineDetail() {
               time={routine.time}
               frequency={routine.frequency}
               notificationMode={routine.notificationMode}
+              notificationPermission={notificationPermission}
               onChangeNotificationMode={(notificationMode) => {
                 updateRoutineSchedule(routine.id, { notificationMode });
                 setIsScheduleSheetOpen(false);

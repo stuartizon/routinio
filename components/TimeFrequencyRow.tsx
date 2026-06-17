@@ -1,3 +1,4 @@
+import * as Notifications from 'expo-notifications';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Chip, Portal, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ interface TimeFrequencyRowProps {
   time: string;
   frequency: number[];
   notificationMode: NotificationMode;
+  notificationPermission?: boolean | null;
   onChangeNotificationMode: (mode: NotificationMode) => void;
   onChangeTime: (time: string) => void;
   onChangeFrequency: (frequency: number[]) => void;
@@ -24,6 +26,7 @@ export function TimeFrequencyRow({
   time,
   frequency,
   notificationMode,
+  notificationPermission,
   onChangeNotificationMode,
   onChangeTime,
   onChangeFrequency,
@@ -34,6 +37,17 @@ export function TimeFrequencyRow({
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
 
+  async function handleNotificationChipPress() {
+    if (notificationMode === 'manual' && notificationPermission === false) {
+      const { granted } = await Notifications.requestPermissionsAsync();
+      if (granted) {
+        onChangeNotificationMode('notification');
+      }
+    } else {
+      onChangeNotificationMode(notificationMode !== 'manual' ? 'manual' : 'notification');
+    }
+  }
+
   return (
     <>
       <View style={styles.row}>
@@ -41,7 +55,7 @@ export function TimeFrequencyRow({
           icon={notificationMode !== 'manual' ? 'bell' : 'bell-off'}
           selected={notificationMode !== 'manual'}
           mode="flat"
-          onPress={() => onChangeNotificationMode(notificationMode !== 'manual' ? 'manual' : 'notification')}
+          onPress={handleNotificationChipPress}
           accessibilityLabel="Enable notification"
           style={{ backgroundColor: '#B3D9FF' }}
           textStyle={[styles.notificationChipText, { color: paperTheme.colors.onPrimaryContainer }]}

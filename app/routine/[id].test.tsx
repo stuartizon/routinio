@@ -5,10 +5,12 @@ import { BackHandler } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
+import { useNotificationPermission } from '../../hooks/useNotificationPermission';
 import type { Routine } from '../../types/routine';
 import RoutineDetail from './[id]';
 
 jest.mock('../../contexts/RoutinesContext');
+jest.mock('../../hooks/useNotificationPermission');
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
   useLocalSearchParams: jest.fn(),
@@ -18,6 +20,7 @@ const mockImpactAsync = Haptics.impactAsync as jest.Mock;
 const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 const mockUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<typeof useLocalSearchParams>;
+const mockUseNotificationPermission = useNotificationPermission as jest.MockedFunction<typeof useNotificationPermission>;
 
 async function pressHardwareBack() {
   const addEventListener = BackHandler.addEventListener as jest.Mock;
@@ -82,6 +85,7 @@ describe('RoutineDetail', () => {
     jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() });
     mockUseLocalSearchParams.mockReturnValue({ id: 'morning' });
     mockUseRouter.mockReturnValue({ back: jest.fn(), push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+    mockUseNotificationPermission.mockReturnValue(true);
     mockRoutines();
   });
 

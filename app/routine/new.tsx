@@ -122,6 +122,7 @@ export default function NewRoutine() {
             time={timeDraft}
             frequency={frequencyDraft}
             notificationMode={notificationModeDraft}
+            notificationPermission={notificationPermission}
             onChangeNotificationMode={(mode) => {
               userHasChangedNotificationMode.current = true;
               setNotificationModeDraft(mode);
