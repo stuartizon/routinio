@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import type { AccessibilityActionEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { Icon, IconButton, Text, TouchableRipple, useTheme } from 'react-native-paper';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { formatDuration, formatTime } from '../utils/time';
 import type { Routine } from '../types/routine';
@@ -33,6 +34,19 @@ export function RoutineCard({
   const { colors } = useTheme();
   const totalSeconds = routine.tasks.reduce((total, task) => total + task.durationSeconds, 0);
   const taskLabel = routine.tasks.length === 1 ? 'task' : 'tasks';
+
+  const playScale = useSharedValue(1);
+  const playAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: playScale.value }],
+  }));
+
+  function handlePlayPressIn() {
+    playScale.value = withTiming(1.5, { duration: 200, easing: Easing.out(Easing.cubic) });
+  }
+
+  function handlePlayPressOut() {
+    playScale.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
+  }
 
   const accessibilityActions = [
     ...(!isFirst ? [{ name: 'moveUp', label: 'Move up' }] : []),
@@ -102,13 +116,17 @@ export function RoutineCard({
               : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalSeconds)}`}
           </Text>
         </View>
-        <IconButton
-          icon="play"
-          mode="contained"
-          accessibilityLabel={`Start ${routine.name}`}
-          disabled={routine.tasks.length === 0}
-          onPress={onPlay}
-        />
+        <Animated.View style={playAnimatedStyle}>
+          <IconButton
+            icon="play"
+            mode="contained"
+            accessibilityLabel={`Start ${routine.name}`}
+            disabled={routine.tasks.length === 0}
+            onPress={onPlay}
+            onPressIn={handlePlayPressIn}
+            onPressOut={handlePlayPressOut}
+          />
+        </Animated.View>
       </View>
     </TouchableRipple>
   );
