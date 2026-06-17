@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { Appbar, Button, Dialog, Portal, Text, useTheme } from 'react-native-paper';
 
@@ -7,6 +7,7 @@ import { EditableTitle } from '../../components/EditableTitle';
 import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
+import { useNotificationPermission } from '../../hooks/useNotificationPermission';
 import type { NotificationMode } from '../../types/routine';
 import { ALL_DAYS } from '../../utils/frequency';
 
@@ -17,6 +18,8 @@ export default function NewRoutine() {
   const paperTheme = useTheme();
   const router = useRouter();
   const { addRoutine } = useRoutinesContext();
+  const notificationPermission = useNotificationPermission();
+  const userHasChangedNotificationMode = useRef(false);
 
   const [isEditingName, setIsEditingName] = useState(true);
   const [nameDraft, setNameDraft] = useState('');
@@ -27,6 +30,12 @@ export default function NewRoutine() {
   const [frequencyDraft, setFrequencyDraft] = useState<number[]>(DEFAULT_ROUTINE_FREQUENCY);
   const [notificationModeDraft, setNotificationModeDraft] = useState<NotificationMode>('notification');
   const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
+
+  useEffect(() => {
+    if (notificationPermission === false && !userHasChangedNotificationMode.current) {
+      setNotificationModeDraft('manual');
+    }
+  }, [notificationPermission]);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
   useNavigationBarColor(isScheduleSheetOpen ? paperTheme.colors.surface : paperTheme.colors.background);
 
@@ -114,6 +123,7 @@ export default function NewRoutine() {
             frequency={frequencyDraft}
             notificationMode={notificationModeDraft}
             onChangeNotificationMode={(mode) => {
+              userHasChangedNotificationMode.current = true;
               setNotificationModeDraft(mode);
               setIsScheduleSheetOpen(false);
             }}

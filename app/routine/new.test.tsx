@@ -4,16 +4,19 @@ import { BackHandler } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
+import { useNotificationPermission } from '../../hooks/useNotificationPermission';
 import type { Routine } from '../../types/routine';
 import NewRoutine from './new';
 
 jest.mock('../../contexts/RoutinesContext');
+jest.mock('../../hooks/useNotificationPermission');
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
 }));
 
 const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
+const mockUseNotificationPermission = useNotificationPermission as jest.MockedFunction<typeof useNotificationPermission>;
 
 const newRoutine: Routine = {
   id: 'new-routine',
@@ -55,6 +58,7 @@ describe('NewRoutine', () => {
   beforeEach(() => {
     jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() });
     mockUseRouter.mockReturnValue({ back: jest.fn(), push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+    mockUseNotificationPermission.mockReturnValue(true);
     mockRoutines();
   });
 
@@ -81,7 +85,24 @@ describe('NewRoutine', () => {
       expect(screen.getByPlaceholderText('e.g. Morning routine')).toBeOnTheScreen();
     });
 
-    it('shows the notification chip as selected by default', async () => {
+    it('shows the notification chip as selected by default when permission is granted', async () => {
+      mockUseNotificationPermission.mockReturnValue(true);
+      await renderScreen();
+
+      expect(screen.getByLabelText('Enable notification')).toHaveProp('accessibilityState', expect.objectContaining({ selected: true }));
+    });
+
+    it('shows the notification chip as deselected by default when permission is denied', async () => {
+      mockUseNotificationPermission.mockReturnValue(false);
+      await renderScreen();
+
+      await waitFor(() =>
+        expect(screen.getByLabelText('Enable notification')).toHaveProp('accessibilityState', expect.objectContaining({ selected: false })),
+      );
+    });
+
+    it('shows the notification chip as selected by default when permission is still loading', async () => {
+      mockUseNotificationPermission.mockReturnValue(null);
       await renderScreen();
 
       expect(screen.getByLabelText('Enable notification')).toHaveProp('accessibilityState', expect.objectContaining({ selected: true }));
@@ -157,6 +178,27 @@ describe('NewRoutine', () => {
         notificationMode: 'notification',
       });
       expect(replace).toHaveBeenCalledWith(`/routine/${newRoutine.id}`);
+    });
+
+    it('creates the routine with manual notification mode when permission is denied', async () => {
+      const replace = jest.fn();
+      const addRoutine = jest.fn().mockReturnValue(newRoutine);
+      mockUseNotificationPermission.mockReturnValue(false);
+      mockUseRouter.mockReturnValue({ back: jest.fn(), push: jest.fn(), replace } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addRoutine });
+      await renderScreen();
+
+      const input = screen.getByLabelText('Routine name');
+      fireEvent.changeText(input, 'Evening Routine');
+      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
+      fireEvent.press(screen.getByRole('button', { name: 'Save routine' }));
+
+      expect(addRoutine).toHaveBeenCalledWith({
+        name: 'Evening Routine',
+        time: '08:00',
+        frequency: [0, 1, 2, 3, 4, 5, 6],
+        notificationMode: 'manual',
+      });
     });
   });
 
