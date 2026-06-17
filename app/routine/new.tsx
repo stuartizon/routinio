@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   },
   scheduleRow: {
     flexDirection: 'row',
-    marginTop: 8,
+    marginTop: 16,
   },
   actionsRow: {
     flexDirection: 'row',
