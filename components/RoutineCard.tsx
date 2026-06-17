@@ -131,7 +131,7 @@ export function RoutineCard({
           icon="play"
           size={35}
           accessibilityLabel={`Start ${routine.name}`}
-          iconColor={hasNoTasks ? colors.onSurfaceDisabled : isPlayPressed ? colors.primaryContainer : colors.primary}
+          iconColor={hasNoTasks ? colors.onSurfaceDisabled : isPlayPressed ? colors.primary : '#000000'}
           rippleColor="transparent"
           onPress={handlePlayPress}
           onPressIn={handlePlayPressIn}
