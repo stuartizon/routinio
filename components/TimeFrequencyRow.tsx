@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import { Chip, Portal, useTheme } from 'react-native-paper';
+import { Chip, Icon, Portal, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { NotificationMode } from '../types/routine';
@@ -52,12 +52,12 @@ export function TimeFrequencyRow({
     <>
       <View style={styles.row}>
         <Chip
-          icon={notificationMode !== 'manual' ? 'bell' : 'bell-off'}
+          icon={() => <Icon source={notificationMode !== 'manual' ? 'bell' : 'bell-off'} size={24} color={paperTheme.colors.onPrimaryContainer} />}
           selected={notificationMode !== 'manual'}
           mode="flat"
           onPress={handleNotificationChipPress}
           accessibilityLabel="Enable notification"
-          style={{ backgroundColor: '#B3D9FF' }}
+          style={styles.chip}
           textStyle={[styles.notificationChipText, { color: paperTheme.colors.onPrimaryContainer }]}
         >
           {null}
@@ -69,8 +69,8 @@ export function TimeFrequencyRow({
               Keyboard.dismiss();
               onOpen();
             }}
-            style={{ backgroundColor: '#B3D9FF' }}
-            textStyle={{ color: paperTheme.colors.onPrimaryContainer }}
+            style={styles.chip}
+            textStyle={{ color: paperTheme.colors.onPrimaryContainer, marginVertical: 10 }}
           >
             {formatTime(time)} · <FrequencyLabel frequency={frequency} />
           </Chip>
@@ -112,9 +112,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
+  chip: {
+    backgroundColor: '#B3D9FF',
+  },
   notificationChipText: {
     marginLeft: 4,
     marginRight: 4,
+    marginVertical: 10,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,

@@ -175,6 +175,7 @@ export default function RoutineDetail() {
             <Animated.View style={playAnimatedStyle}>
               <IconButton
                 icon="play"
+                size={28}
                 mode="contained"
                 accessibilityLabel={`Start ${routine.name}`}
                 iconColor={hasTasks ? paperTheme.colors.onPrimaryContainer : paperTheme.colors.onSurfaceDisabled}
