@@ -125,23 +125,19 @@ export default function RunRoutine() {
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
-      <View style={[styles.header, { paddingTop: insets.top }]}>
-        <Appbar.Action
-          icon="close"
-          accessibilityLabel="Stop routine"
-          onPress={() => setIsStopDialogVisible(true)}
-        />
-        <View style={styles.progressTrack}>
-          <View
-            style={[
-              styles.progressFill,
-              { width: `${progress * 100}%`, backgroundColor: paperTheme.colors.primary },
-            ]}
-          />
-        </View>
-      </View>
-
       <View style={styles.taskContent}>
+        {runner.totalTasks > 1 && (
+          <View style={styles.progressOuter}>
+            <View style={styles.progressTrack}>
+              <View
+                style={[
+                  styles.progressFill,
+                  { width: `${progress * 100}%`, backgroundColor: paperTheme.colors.primary },
+                ]}
+              />
+            </View>
+          </View>
+        )}
         <View style={styles.iconWrapper}>
           {icon && (
             <Image
@@ -193,6 +189,14 @@ export default function RunRoutine() {
         </View>
       </View>
 
+      <View style={[styles.closeRow, { paddingTop: insets.top }]}>
+        <Appbar.Action
+          icon="close"
+          accessibilityLabel="Stop routine"
+          onPress={() => setIsStopDialogVisible(true)}
+        />
+      </View>
+
       <Portal>
         <Dialog visible={isStopDialogVisible} onDismiss={() => setIsStopDialogVisible(false)}>
           <Dialog.Title>Stop routine?</Dialog.Title>
@@ -213,13 +217,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  header: {
+  closeRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingRight: 16,
+  },
+  progressOuter: {
+    width: '100%',
+    paddingBottom: 80,
   },
   progressTrack: {
-    flex: 1,
     height: 4,
     borderRadius: 2,
     backgroundColor: 'rgba(0,0,0,0.12)',
@@ -230,7 +235,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   taskContent: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,
