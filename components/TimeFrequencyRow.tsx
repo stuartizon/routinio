@@ -92,7 +92,7 @@ export function TimeFrequencyRow({
             >
               <FrequencyLabel
                 frequency={frequency}
-                style={{ color: paperTheme.colors.primary, fontWeight: '500' }}
+                style={[paperTheme.fonts.labelLarge, { color: paperTheme.colors.primary }]}
               />
             </Chip>
           </>
