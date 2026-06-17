@@ -419,6 +419,44 @@ describe('RoutineDetail', () => {
     });
   });
 
+  describe('play button', () => {
+    it('has an accessible play control', async () => {
+      await renderScreen();
+
+      expect(screen.getByLabelText('Start Morning Routine')).toBeOnTheScreen();
+    });
+
+    it('navigates to the run screen when the routine has tasks', async () => {
+      const push = jest.fn();
+      mockUseRouter.mockReturnValue({ back: jest.fn(), push } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Start Morning Routine'));
+
+      expect(push).toHaveBeenCalledWith('/routine/morning/run');
+    });
+
+    it('shows a snackbar prompt when the routine has no tasks', async () => {
+      mockUseLocalSearchParams.mockReturnValue({ id: 'empty' });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Start Empty Routine'));
+
+      await waitFor(() => expect(screen.getByText(/add tasks to this routine/i)).toBeOnTheScreen());
+    });
+
+    it('does not navigate to the run screen when the routine has no tasks', async () => {
+      const push = jest.fn();
+      mockUseLocalSearchParams.mockReturnValue({ id: 'empty' });
+      mockUseRouter.mockReturnValue({ back: jest.fn(), push } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Start Empty Routine'));
+
+      expect(push).not.toHaveBeenCalledWith('/routine/empty/run');
+    });
+  });
+
   describe('deleting the routine', () => {
     it('renders an accessible delete action', async () => {
       await renderScreen();

@@ -3,7 +3,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import { Appbar, Button, Dialog, Divider, FAB, Portal, Text, useTheme } from 'react-native-paper';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Appbar, Button, Dialog, Divider, FAB, IconButton, Portal, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EditableTitle } from '../../components/EditableTitle';
@@ -31,10 +32,35 @@ export default function RoutineDetail() {
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
   const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
   useNavigationBarColor(isScheduleSheetOpen ? paperTheme.colors.surface : paperTheme.colors.background);
 
   const totalSeconds = routine?.tasks.reduce((total, task) => total + task.durationSeconds, 0) ?? 0;
   const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
+  const hasTasks = (routine?.tasks.length ?? 0) > 0;
+
+  const playScale = useSharedValue(1);
+  const playAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: playScale.value }],
+  }));
+
+  function handlePlayPressIn() {
+    if (!hasTasks) return;
+    playScale.value = withTiming(1.5, { duration: 200, easing: Easing.out(Easing.cubic) });
+  }
+
+  function handlePlayPressOut() {
+    if (!hasTasks) return;
+    playScale.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
+  }
+
+  function handlePlayPress() {
+    if (!hasTasks) {
+      setSnackbarVisible(true);
+    } else if (routine) {
+      router.push(`/routine/${routine.id}/run`);
+    }
+  }
 
   function startEditingName() {
     if (!routine) {
@@ -129,21 +155,35 @@ export default function RoutineDetail() {
             editAccessibilityLabel="Edit routine name"
           />
           <View style={styles.scheduleRow}>
-            <TimeFrequencyRow
-              time={routine.time}
-              frequency={routine.frequency}
-              notificationMode={routine.notificationMode}
-              notificationPermission={notificationPermission}
-              onChangeNotificationMode={(notificationMode) => {
-                updateRoutineSchedule(routine.id, { notificationMode });
-                setIsScheduleSheetOpen(false);
-              }}
-              onChangeTime={(time) => updateRoutineSchedule(routine.id, { time })}
-              onChangeFrequency={(frequency) => updateRoutineSchedule(routine.id, { frequency })}
-              isOpen={isScheduleSheetOpen}
-              onOpen={() => setIsScheduleSheetOpen(true)}
-              onClose={() => setIsScheduleSheetOpen(false)}
-            />
+            <View style={styles.scheduleRowChips}>
+              <TimeFrequencyRow
+                time={routine.time}
+                frequency={routine.frequency}
+                notificationMode={routine.notificationMode}
+                notificationPermission={notificationPermission}
+                onChangeNotificationMode={(notificationMode) => {
+                  updateRoutineSchedule(routine.id, { notificationMode });
+                  setIsScheduleSheetOpen(false);
+                }}
+                onChangeTime={(time) => updateRoutineSchedule(routine.id, { time })}
+                onChangeFrequency={(frequency) => updateRoutineSchedule(routine.id, { frequency })}
+                isOpen={isScheduleSheetOpen}
+                onOpen={() => setIsScheduleSheetOpen(true)}
+                onClose={() => setIsScheduleSheetOpen(false)}
+              />
+            </View>
+            <Animated.View style={playAnimatedStyle}>
+              <IconButton
+                icon="play"
+                mode="contained"
+                accessibilityLabel={`Start ${routine.name}`}
+                iconColor={hasTasks ? undefined : paperTheme.colors.onSurfaceDisabled}
+                containerColor={hasTasks ? undefined : paperTheme.colors.surfaceDisabled}
+                onPress={handlePlayPress}
+                onPressIn={handlePlayPressIn}
+                onPressOut={handlePlayPressOut}
+              />
+            </Animated.View>
           </View>
           <View style={styles.summaryRow}>
             <Divider style={styles.summaryDivider} />
@@ -231,6 +271,13 @@ export default function RoutineDetail() {
           </Dialog.Actions>
         </Dialog>
       </Portal>
+      <Snackbar
+        visible={snackbarVisible}
+        onDismiss={() => setSnackbarVisible(false)}
+        duration={3000}
+      >
+        Add tasks to this routine first
+      </Snackbar>
     </View>
   );
 }
@@ -248,7 +295,11 @@ const styles = StyleSheet.create({
   },
   scheduleRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     marginTop: 8,
+  },
+  scheduleRowChips: {
+    flex: 1,
   },
   summaryRow: {
     flexDirection: 'row',
