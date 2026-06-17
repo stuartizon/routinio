@@ -67,7 +67,7 @@ export default function RunRoutine() {
           <Appbar.Content title={routine.name} />
         </Appbar.Header>
         <ScrollView
-          contentContainerStyle={[styles.completeContent, { paddingBottom: 24 + insets.bottom }]}
+          contentContainerStyle={styles.completeContent}
         >
           <Icon
             source="check-circle-outline"
