@@ -29,7 +29,8 @@ export default function NewRoutine() {
   const [timeDraft, setTimeDraft] = useState(DEFAULT_ROUTINE_TIME);
   const [frequencyDraft, setFrequencyDraft] = useState<number[]>(DEFAULT_ROUTINE_FREQUENCY);
   const [notificationModeDraft, setNotificationModeDraft] = useState<NotificationMode>('notification');
-  const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
+  const [isTimeSheetOpen, setIsTimeSheetOpen] = useState(false);
+  const [isFrequencySheetOpen, setIsFrequencySheetOpen] = useState(false);
 
   useEffect(() => {
     if (notificationPermission === false && !userHasChangedNotificationMode.current) {
@@ -37,7 +38,7 @@ export default function NewRoutine() {
     }
   }, [notificationPermission]);
   const isNameDraftEmpty = nameDraft.trim().length === 0;
-  useNavigationBarColor(isScheduleSheetOpen ? paperTheme.colors.surface : paperTheme.colors.background);
+  useNavigationBarColor((isTimeSheetOpen || isFrequencySheetOpen) ? paperTheme.colors.surface : paperTheme.colors.background);
 
   const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
   const isSaveDisabled = effectiveName.length === 0 || (isEditingName && isNameDraftEmpty);
@@ -80,8 +81,12 @@ export default function NewRoutine() {
       setIsDiscardDialogVisible(false);
       return;
     }
-    if (isScheduleSheetOpen) {
-      setIsScheduleSheetOpen(false);
+    if (isTimeSheetOpen) {
+      setIsTimeSheetOpen(false);
+      return;
+    }
+    if (isFrequencySheetOpen) {
+      setIsFrequencySheetOpen(false);
       return;
     }
     if (isEditingName && !isNameDraftEmpty) {
@@ -126,13 +131,17 @@ export default function NewRoutine() {
             onChangeNotificationMode={(mode) => {
               userHasChangedNotificationMode.current = true;
               setNotificationModeDraft(mode);
-              setIsScheduleSheetOpen(false);
+              setIsTimeSheetOpen(false);
+              setIsFrequencySheetOpen(false);
             }}
             onChangeTime={setTimeDraft}
             onChangeFrequency={setFrequencyDraft}
-            isOpen={isScheduleSheetOpen}
-            onOpen={() => setIsScheduleSheetOpen(true)}
-            onClose={() => setIsScheduleSheetOpen(false)}
+            isTimeOpen={isTimeSheetOpen}
+            onTimeOpen={() => setIsTimeSheetOpen(true)}
+            onTimeClose={() => setIsTimeSheetOpen(false)}
+            isFrequencyOpen={isFrequencySheetOpen}
+            onFrequencyOpen={() => setIsFrequencySheetOpen(true)}
+            onFrequencyClose={() => setIsFrequencySheetOpen(false)}
           />
         </View>
         <View style={styles.actionsRow}>

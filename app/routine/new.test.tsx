@@ -108,10 +108,16 @@ describe('NewRoutine', () => {
       expect(screen.getByLabelText('Enable notification')).toHaveProp('accessibilityState', expect.objectContaining({ selected: true }));
     });
 
-    it('shows the time and frequency chip with default values', async () => {
+    it('shows the time chip with the default time', async () => {
       await renderScreen();
 
-      await waitFor(() => expect(screen.getByText('8:00 AM · Every day')).toBeOnTheScreen());
+      await waitFor(() => expect(screen.getByText('8:00 AM')).toBeOnTheScreen());
+    });
+
+    it('shows the frequency chip with the default frequency', async () => {
+      await renderScreen();
+
+      await waitFor(() => expect(screen.getByText('Every day')).toBeOnTheScreen());
     });
 
 
@@ -307,16 +313,31 @@ describe('NewRoutine', () => {
       expect(dialogSaveButtons[dialogSaveButtons.length - 1]).toBeDisabled();
     });
 
-    it('closes the time and frequency sheet instead of showing the dialog when the hardware back button is pressed while it is open', async () => {
+    it('closes the time sheet instead of showing the dialog when the hardware back button is pressed while it is open', async () => {
       const back = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
 
-      fireEvent.press(await screen.findByLabelText('Edit notification time and frequency'));
+      fireEvent.press(await screen.findByLabelText('Edit notification time'));
       await screen.findByLabelText('Hour');
       const handled = await pressHardwareBack();
 
       expect(screen.queryByLabelText('Hour')).toBeNull();
+      expect(screen.queryByText('Discard changes?')).toBeNull();
+      expect(back).not.toHaveBeenCalled();
+      expect(handled).toBe(true);
+    });
+
+    it('closes the frequency sheet instead of showing the dialog when the hardware back button is pressed while it is open', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(await screen.findByLabelText('Edit notification frequency'));
+      await screen.findByLabelText('Monday');
+      const handled = await pressHardwareBack();
+
+      expect(screen.queryByLabelText('Monday')).toBeNull();
       expect(screen.queryByText('Discard changes?')).toBeNull();
       expect(back).not.toHaveBeenCalled();
       expect(handled).toBe(true);

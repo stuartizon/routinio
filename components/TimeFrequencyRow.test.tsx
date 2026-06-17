@@ -12,7 +12,8 @@ import { WHEEL_ITEM_HEIGHT } from './WheelColumn';
 type RowProps = Partial<ComponentProps<typeof TimeFrequencyRow>>;
 
 function Harness(props: RowProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isTimeOpen, setIsTimeOpen] = useState(false);
+  const [isFrequencyOpen, setIsFrequencyOpen] = useState(false);
 
   return (
     <TimeFrequencyRow
@@ -22,9 +23,12 @@ function Harness(props: RowProps) {
       onChangeNotificationMode={jest.fn()}
       onChangeTime={jest.fn()}
       onChangeFrequency={jest.fn()}
-      isOpen={isOpen}
-      onOpen={() => setIsOpen(true)}
-      onClose={() => setIsOpen(false)}
+      isTimeOpen={isTimeOpen}
+      onTimeOpen={() => setIsTimeOpen(true)}
+      onTimeClose={() => setIsTimeOpen(false)}
+      isFrequencyOpen={isFrequencyOpen}
+      onFrequencyOpen={() => setIsFrequencyOpen(true)}
+      onFrequencyClose={() => setIsFrequencyOpen(false)}
       {...props}
     />
   );
@@ -38,8 +42,12 @@ function renderRow(props: RowProps = {}) {
   );
 }
 
-async function openSheet() {
-  await fireEvent.press(screen.getByLabelText('Edit notification time and frequency'));
+async function openTimeSheet() {
+  await fireEvent.press(screen.getByLabelText('Edit notification time'));
+}
+
+async function openFrequencySheet() {
+  await fireEvent.press(screen.getByLabelText('Edit notification frequency'));
 }
 
 describe('TimeFrequencyRow', () => {
@@ -61,16 +69,23 @@ describe('TimeFrequencyRow', () => {
     expect(screen.getByLabelText('Enable notification')).toHaveProp('accessibilityState', expect.objectContaining({ selected: false }));
   });
 
-  it('shows the time and frequency chip when notificationMode is notification', async () => {
+  it('shows the time chip when notificationMode is notification', async () => {
     await renderRow({ notificationMode: 'notification' });
 
-    expect(screen.getByText('7:00 AM · Every day')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Edit notification time')).toBeOnTheScreen();
   });
 
-  it('hides the time and frequency chip when notificationMode is manual', async () => {
+  it('shows the frequency chip when notificationMode is notification', async () => {
+    await renderRow({ notificationMode: 'notification' });
+
+    expect(screen.getByLabelText('Edit notification frequency')).toBeOnTheScreen();
+  });
+
+  it('hides the time and frequency chips when notificationMode is manual', async () => {
     await renderRow({ notificationMode: 'manual' });
 
-    expect(screen.queryByText('7:00 AM · Every day')).toBeNull();
+    expect(screen.queryByLabelText('Edit notification time')).toBeNull();
+    expect(screen.queryByLabelText('Edit notification frequency')).toBeNull();
   });
 
   it('calls onChangeNotificationMode with notification when the toggle is pressed while off', async () => {
@@ -91,41 +106,65 @@ describe('TimeFrequencyRow', () => {
     expect(onChangeNotificationMode).toHaveBeenCalledWith('manual');
   });
 
-  it('shows the formatted time and frequency label on the chip', async () => {
-    await renderRow({ time: '07:00', frequency: [0, 1, 2, 3, 4, 5, 6] });
+  it('shows the formatted time on the time chip', async () => {
+    await renderRow({ time: '07:00' });
 
-    expect(screen.getByText('7:00 AM · Every day')).toBeOnTheScreen();
+    expect(screen.getByText('7:00 AM')).toBeOnTheScreen();
   });
 
-  it('shows the day-strip frequency label on the chip for arbitrary day combinations', async () => {
+  it('shows the frequency label on the frequency chip', async () => {
+    await renderRow({ frequency: [0, 1, 2, 3, 4, 5, 6] });
+
+    expect(screen.getByText('Every day')).toBeOnTheScreen();
+  });
+
+  it('shows the day-strip frequency label on the frequency chip for arbitrary day combinations', async () => {
     await renderRow({ time: '07:00', frequency: [2, 4] });
 
     expect(screen.getByLabelText('every Tuesday and Thursday')).toBeOnTheScreen();
   });
 
-  it('does not show the time picker or day toggles until the chip is pressed', async () => {
+  it('does not show the time picker or day toggles until a chip is pressed', async () => {
     await renderRow();
 
     expect(screen.queryByLabelText('Hour')).toBeNull();
     expect(screen.queryByLabelText('Monday')).toBeNull();
   });
 
-  it('opens a sheet with the time picker and day toggles when the chip is pressed', async () => {
+  it('opens a sheet with the time picker when the time chip is pressed', async () => {
     await renderRow();
 
-    await openSheet();
+    await openTimeSheet();
 
     expect(screen.getByLabelText('Hour')).toBeOnTheScreen();
     expect(screen.getByLabelText('Minute')).toBeOnTheScreen();
     expect(screen.getByLabelText('AM or PM')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Monday')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Monday')).toBeNull();
   });
 
-  it('dismisses the keyboard when the chip is pressed, so the sheet is not hidden behind it', async () => {
+  it('opens a sheet with the day toggles when the frequency chip is pressed', async () => {
+    await renderRow();
+
+    await openFrequencySheet();
+
+    expect(screen.getByLabelText('Monday')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Hour')).toBeNull();
+  });
+
+  it('dismisses the keyboard when the time chip is pressed, so the sheet is not hidden behind it', async () => {
     const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
     await renderRow();
 
-    await openSheet();
+    await openTimeSheet();
+
+    expect(dismissSpy).toHaveBeenCalled();
+  });
+
+  it('dismisses the keyboard when the frequency chip is pressed, so the sheet is not hidden behind it', async () => {
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss');
+    await renderRow();
+
+    await openFrequencySheet();
 
     expect(dismissSpy).toHaveBeenCalled();
   });
@@ -134,7 +173,7 @@ describe('TimeFrequencyRow', () => {
     const onChangeTime = jest.fn();
     await renderRow({ time: '07:00', onChangeTime });
 
-    await openSheet();
+    await openTimeSheet();
     fireEvent(screen.getByLabelText('Minute'), 'momentumScrollEnd', {
       nativeEvent: { contentOffset: { y: 30 * WHEEL_ITEM_HEIGHT } },
     });
@@ -146,21 +185,32 @@ describe('TimeFrequencyRow', () => {
     const onChangeFrequency = jest.fn();
     await renderRow({ frequency: [1, 2, 3, 4, 5], onChangeFrequency });
 
-    await openSheet();
+    await openFrequencySheet();
     fireEvent.press(screen.getByLabelText('Sunday'));
 
     expect(onChangeFrequency).toHaveBeenCalledWith([0, 1, 2, 3, 4, 5]);
   });
 
-  it('closes the sheet when the scrim is pressed', async () => {
+  it('closes the time sheet when its scrim is pressed', async () => {
     await renderRow();
 
-    await openSheet();
+    await openTimeSheet();
     expect(screen.getByLabelText('Hour')).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByLabelText('Close time and frequency picker'));
+    await fireEvent.press(screen.getByLabelText('Close time picker'));
 
     expect(screen.queryByLabelText('Hour')).toBeNull();
+  });
+
+  it('closes the frequency sheet when its scrim is pressed', async () => {
+    await renderRow();
+
+    await openFrequencySheet();
+    expect(screen.getByLabelText('Monday')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByLabelText('Close frequency picker'));
+
+    expect(screen.queryByLabelText('Monday')).toBeNull();
   });
 
   describe('requesting notification permission', () => {

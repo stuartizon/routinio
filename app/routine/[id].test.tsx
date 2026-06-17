@@ -105,10 +105,16 @@ describe('RoutineDetail', () => {
     expect(screen.getByText('Morning Routine').props.numberOfLines).toBe(1);
   });
 
-  it('renders the formatted time and recurrence label', async () => {
+  it('renders the formatted time on the time chip', async () => {
     await renderScreen();
 
-    expect(screen.getByText('7:00 AM · Every day')).toBeOnTheScreen();
+    expect(screen.getByText('7:00 AM')).toBeOnTheScreen();
+  });
+
+  it('renders the recurrence label on the frequency chip', async () => {
+    await renderScreen();
+
+    expect(screen.getByText('Every day')).toBeOnTheScreen();
   });
 
   it('shows the notification chip as selected when the routine has notificationMode notification', async () => {
@@ -404,16 +410,30 @@ describe('RoutineDetail', () => {
   });
 
   describe('editing the time and frequency', () => {
-    it('closes the sheet instead of navigating back when the hardware back button is pressed while it is open', async () => {
+    it('closes the time sheet instead of navigating back when the hardware back button is pressed while it is open', async () => {
       const back = jest.fn();
       mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
 
-      fireEvent.press(screen.getByLabelText('Edit notification time and frequency'));
+      fireEvent.press(screen.getByLabelText('Edit notification time'));
       await screen.findByLabelText('Hour');
       const handled = await pressHardwareBack();
 
       expect(screen.queryByLabelText('Hour')).toBeNull();
+      expect(back).not.toHaveBeenCalled();
+      expect(handled).toBe(true);
+    });
+
+    it('closes the frequency sheet instead of navigating back when the hardware back button is pressed while it is open', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Edit notification frequency'));
+      await screen.findByLabelText('Monday');
+      const handled = await pressHardwareBack();
+
+      expect(screen.queryByLabelText('Monday')).toBeNull();
       expect(back).not.toHaveBeenCalled();
       expect(handled).toBe(true);
     });

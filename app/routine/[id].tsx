@@ -31,9 +31,10 @@ export default function RoutineDetail() {
   const isNameDraftEmpty = nameDraft.trim().length === 0;
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
-  const [isScheduleSheetOpen, setIsScheduleSheetOpen] = useState(false);
+  const [isTimeSheetOpen, setIsTimeSheetOpen] = useState(false);
+  const [isFrequencySheetOpen, setIsFrequencySheetOpen] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
-  useNavigationBarColor(isScheduleSheetOpen ? paperTheme.colors.surface : paperTheme.colors.background);
+  useNavigationBarColor((isTimeSheetOpen || isFrequencySheetOpen) ? paperTheme.colors.surface : paperTheme.colors.background);
 
   const totalSeconds = routine?.tasks.reduce((total, task) => total + task.durationSeconds, 0) ?? 0;
   const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
@@ -83,8 +84,12 @@ export default function RoutineDetail() {
       setIsDeleteDialogVisible(false);
       return;
     }
-    if (isScheduleSheetOpen) {
-      setIsScheduleSheetOpen(false);
+    if (isTimeSheetOpen) {
+      setIsTimeSheetOpen(false);
+      return;
+    }
+    if (isFrequencySheetOpen) {
+      setIsFrequencySheetOpen(false);
       return;
     }
     if (isEditingName) {
@@ -163,13 +168,17 @@ export default function RoutineDetail() {
                 notificationPermission={notificationPermission}
                 onChangeNotificationMode={(notificationMode) => {
                   updateRoutineSchedule(routine.id, { notificationMode });
-                  setIsScheduleSheetOpen(false);
+                  setIsTimeSheetOpen(false);
+                  setIsFrequencySheetOpen(false);
                 }}
                 onChangeTime={(time) => updateRoutineSchedule(routine.id, { time })}
                 onChangeFrequency={(frequency) => updateRoutineSchedule(routine.id, { frequency })}
-                isOpen={isScheduleSheetOpen}
-                onOpen={() => setIsScheduleSheetOpen(true)}
-                onClose={() => setIsScheduleSheetOpen(false)}
+                isTimeOpen={isTimeSheetOpen}
+                onTimeOpen={() => setIsTimeSheetOpen(true)}
+                onTimeClose={() => setIsTimeSheetOpen(false)}
+                isFrequencyOpen={isFrequencySheetOpen}
+                onFrequencyOpen={() => setIsFrequencySheetOpen(true)}
+                onFrequencyClose={() => setIsFrequencySheetOpen(false)}
               />
             </View>
             <Animated.View style={playAnimatedStyle}>

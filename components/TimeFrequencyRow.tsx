@@ -17,9 +17,12 @@ interface TimeFrequencyRowProps {
   onChangeNotificationMode: (mode: NotificationMode) => void;
   onChangeTime: (time: string) => void;
   onChangeFrequency: (frequency: number[]) => void;
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
+  isTimeOpen: boolean;
+  onTimeOpen: () => void;
+  onTimeClose: () => void;
+  isFrequencyOpen: boolean;
+  onFrequencyOpen: () => void;
+  onFrequencyClose: () => void;
 }
 
 export function TimeFrequencyRow({
@@ -30,9 +33,12 @@ export function TimeFrequencyRow({
   onChangeNotificationMode,
   onChangeTime,
   onChangeFrequency,
-  isOpen,
-  onOpen,
-  onClose,
+  isTimeOpen,
+  onTimeOpen,
+  onTimeClose,
+  isFrequencyOpen,
+  onFrequencyOpen,
+  onFrequencyClose,
 }: TimeFrequencyRowProps) {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
@@ -63,27 +69,40 @@ export function TimeFrequencyRow({
           {null}
         </Chip>
         {notificationMode === 'notification' && (
-          <Chip
-            accessibilityLabel="Edit notification time and frequency"
-            onPress={() => {
-              Keyboard.dismiss();
-              onOpen();
-            }}
-            style={styles.chip}
-            textStyle={{ color: paperTheme.colors.onPrimaryContainer, marginVertical: 10 }}
-          >
-            {formatTime(time)} · <FrequencyLabel frequency={frequency} />
-          </Chip>
+          <>
+            <Chip
+              accessibilityLabel="Edit notification time"
+              onPress={() => {
+                Keyboard.dismiss();
+                onTimeOpen();
+              }}
+              style={styles.chip}
+              textStyle={{ color: paperTheme.colors.onPrimaryContainer, marginVertical: 10 }}
+            >
+              {formatTime(time)}
+            </Chip>
+            <Chip
+              accessibilityLabel="Edit notification frequency"
+              onPress={() => {
+                Keyboard.dismiss();
+                onFrequencyOpen();
+              }}
+              style={styles.chip}
+              textStyle={{ color: paperTheme.colors.onPrimaryContainer, marginVertical: 10 }}
+            >
+              <FrequencyLabel frequency={frequency} />
+            </Chip>
+          </>
         )}
       </View>
 
-      {notificationMode === 'notification' && isOpen && (
+      {notificationMode === 'notification' && isTimeOpen && (
         <Portal>
           <View style={styles.overlay} accessibilityViewIsModal>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close time and frequency picker"
-              onPress={onClose}
+              accessibilityLabel="Close time picker"
+              onPress={onTimeClose}
               style={[styles.scrim, { backgroundColor: paperTheme.colors.backdrop }]}
             />
             <View
@@ -97,6 +116,30 @@ export function TimeFrequencyRow({
                 importantForAccessibility="no-hide-descendants"
               />
               <TimePicker time={time} onChange={onChangeTime} />
+            </View>
+          </View>
+        </Portal>
+      )}
+
+      {notificationMode === 'notification' && isFrequencyOpen && (
+        <Portal>
+          <View style={styles.overlay} accessibilityViewIsModal>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close frequency picker"
+              onPress={onFrequencyClose}
+              style={[styles.scrim, { backgroundColor: paperTheme.colors.backdrop }]}
+            />
+            <View
+              style={[
+                styles.sheet,
+                { backgroundColor: paperTheme.colors.surface, paddingBottom: insets.bottom },
+              ]}
+            >
+              <View
+                style={[styles.handle, { backgroundColor: paperTheme.colors.surfaceVariant }]}
+                importantForAccessibility="no-hide-descendants"
+              />
               <FrequencyPicker frequency={frequency} onChange={onChangeFrequency} />
             </View>
           </View>
