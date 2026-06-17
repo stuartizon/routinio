@@ -63,7 +63,7 @@ export function TimeFrequencyRow({
           mode="flat"
           onPress={handleNotificationChipPress}
           accessibilityLabel="Enable notification"
-          style={[styles.chip, { borderColor: paperTheme.colors.primaryContainer }]}
+          style={[styles.chip, styles.notificationChip, { borderColor: paperTheme.colors.primaryContainer }]}
           textStyle={[styles.notificationChipText, { color: paperTheme.colors.primary }]}
         >
           {null}
@@ -161,6 +161,12 @@ const styles = StyleSheet.create({
   chip: {
     backgroundColor: '#E3F2FD',
     borderWidth: 1,
+  },
+  notificationChip: {
+    width: 44,
+    height: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   notificationChipText: {
     marginLeft: 4,
