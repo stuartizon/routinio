@@ -17,12 +17,12 @@ export function FrequencyLabel({ frequency, style }: FrequencyLabelProps) {
   }
 
   return (
-    <Text style={style} accessibilityLabel={formatFrequency(frequency)}>
+    <Text accessibilityLabel={formatFrequency(frequency)}>
       {DAY_LETTERS.map((letter, day) => (
         <Text
           key={day}
           testID={`frequency-day-${day}`}
-          style={frequency.includes(day) ? undefined : { color: paperTheme.colors.outlineVariant }}
+          style={[style, frequency.includes(day) ? null : { color: paperTheme.colors.outlineVariant }]}
         >
           {letter}
         </Text>
