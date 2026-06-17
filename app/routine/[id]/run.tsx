@@ -205,6 +205,7 @@ export default function RunRoutine() {
         <Appbar.Action
           icon="close"
           accessibilityLabel="Stop routine"
+          rippleColor="transparent"
           onPress={() => setIsStopDialogVisible(true)}
         />
       </View>
