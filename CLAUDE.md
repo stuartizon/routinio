@@ -1,5 +1,12 @@
 # Routinio
 
+## Decision Records
+
+Significant decisions (and the reasoning behind them) are recorded in
+[docs/adr/](docs/adr/README.md) — check there before re-litigating something
+like "why no Redux" or "why no true alarms" that isn't obvious from the code
+alone. Add a new ADR there for any future decision of similar weight.
+
 ## Project Overview
 
 Routinio is a minimal Android app for managing **routines** — named groups of

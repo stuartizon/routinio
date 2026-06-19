@@ -1,0 +1,42 @@
+# Architecture Decision Records
+
+This directory records significant decisions made about Routinio — what was
+decided, why, and what it rules out. It exists so the reasoning behind a
+decision survives even after the original discussion (chat, commit, or
+issue) is gone.
+
+## When to add one
+
+Add an ADR when a decision is non-obvious from reading the code alone and
+would be expensive to get wrong twice — e.g. choosing between two
+architectures, ruling out a dependency or pattern, or reversing an earlier
+decision. Don't write one for routine implementation choices that are
+self-evident from the diff.
+
+## Format
+
+Each ADR is a numbered Markdown file: `NNNN-short-title.md`. Use the next
+available number. Keep the structure light:
+
+- **Status** — Accepted, Superseded (link to the replacement), etc.
+- **Context** — the problem or question being decided.
+- **Decision** — what was decided.
+- **Consequences** — what this rules out or commits us to.
+
+Once accepted, treat an ADR as a historical record — don't edit it to match
+new decisions. If a decision changes, add a new ADR and mark the old one
+Superseded.
+
+## Index
+
+| ADR | Title | Status |
+| :-- | :-- | :-- |
+| [0001](0001-on-device-only-storage.md) | On-device only storage, no network | Accepted |
+| [0002](0002-proprietary-license.md) | Proprietary, closed-source license | Accepted |
+| [0003](0003-no-subscriptions-or-feature-gating.md) | No subscriptions or feature gating | Accepted |
+| [0004](0004-no-tracking-or-analytics.md) | No tracking/analytics, anonymized diagnostics only | Accepted |
+| [0005](0005-react-builtin-state-management.md) | React built-ins for state, no external store library | Accepted |
+| [0006](0006-platform-native-ui-no-custom-animation.md) | Platform-native UI, no custom animation | Accepted |
+| [0007](0007-task-icons-from-twemoji.md) | Task icons sourced from Twemoji | Accepted |
+| [0008](0008-local-notifications-not-alarms.md) | Local notifications, not alarms, for reminders | Accepted |
+| [0009](0009-run-screen-single-route-in-place-phases.md) | Run screen: single route, in-place phase switching | Accepted |
