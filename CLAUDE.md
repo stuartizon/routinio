@@ -61,7 +61,7 @@ app/
   about.tsx               # about screen
   routine/
     new.tsx               # create routine
-    [id].tsx              # routine detail (tasks list, schedule, rename, delete)
+    [id].tsx              # routine detail: view mode + in-place edit mode
     [id]/task/
       new.tsx             # add task to routine
       [taskId].tsx        # edit task

@@ -1,14 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { BackHandler, FlatList, StyleSheet, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import { Appbar, Button, Dialog, Divider, FAB, Icon, Portal, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, Divider, FAB, HelperText, Icon, Portal, Snackbar, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccentChip } from '../../components/AccentChip';
-import { EditableTitle } from '../../components/EditableTitle';
 import { EmptyTaskList } from '../../components/EmptyTaskList';
+import { ScheduleSummary } from '../../components/ScheduleSummary';
 import { TaskRow } from '../../components/TaskRow';
 import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
 import { getDisplayIndex } from '../../utils/dragReorder';
@@ -18,14 +18,27 @@ import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
 import { useNotificationPermission } from '../../hooks/useNotificationPermission';
 
 /**
- * Routine detail screen: rename, schedule editing, task list (drag or
- * accessible move up/down to reorder, tap to edit), add/delete task, and
- * delete routine. Edits to name/schedule are saved immediately via
- * `useRoutinesContext()` — there's no separate "draft" state here like on
- * the create-routine screen, since editing an existing routine commits
- * each field as it's changed. `dragIndices` tracks where a task currently
- * being dragged would land, purely to preview rounded-corner placement
- * (`getDisplayIndex`) on the first/last row during the gesture.
+ * Routine detail screen: a single route with a `mode` of `'view'`
+ * (read-only: schedule summary, task list, play button) or `'edit'`
+ * (rename, schedule editing, drag/accessible reorder, add/delete task,
+ * delete routine) — switched in-place via the appbar pencil action rather
+ * than navigating to a separate route, following the same pattern as the
+ * run screen (see docs/adr/0009-run-screen-single-route-in-place-phases.md
+ * and docs/adr/0010-routine-view-edit-split.md). Back navigation steps out
+ * of edit mode before leaving the screen, the same way it already closes
+ * open dialogs/sheets before leaving. Tapping a task navigates to that
+ * task's own edit screen in both modes — editing a single task isn't
+ * considered part of editing the routine's structure. Edits to
+ * name/schedule are saved immediately via `useRoutinesContext()` — there's
+ * no separate "draft" state here like on the create-routine screen, since
+ * editing an existing routine commits each field as it's changed. The name
+ * field is a plain `TextInput` bound to `nameDraft` (no separate
+ * view/pencil toggle like `EditableTitle` uses elsewhere) since the whole
+ * screen is already in an explicit edit mode by the time it's shown;
+ * `commitNameEdit` runs on blur/submit and again when leaving edit mode.
+ * `dragIndices` tracks where a task currently being dragged would land,
+ * purely to preview rounded-corner placement (`getDisplayIndex`) on the
+ * first/last row during the gesture.
  */
 export default function RoutineDetail() {
   const paperTheme = useTheme();
@@ -36,7 +49,7 @@ export default function RoutineDetail() {
   const notificationPermission = useNotificationPermission();
   const routine = routines.find((candidate) => candidate.id === id);
 
-  const [isEditingName, setIsEditingName] = useState(false);
+  const [mode, setMode] = useState<'view' | 'edit'>('view');
   const [nameDraft, setNameDraft] = useState('');
   const isNameDraftEmpty = nameDraft.trim().length === 0;
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
@@ -58,12 +71,12 @@ export default function RoutineDetail() {
     }
   }
 
-  function startEditingName() {
+  function handleEditPress() {
     if (!routine) {
       return;
     }
     setNameDraft(routine.name);
-    setIsEditingName(true);
+    setMode('edit');
   }
 
   function commitNameEdit() {
@@ -71,7 +84,6 @@ export default function RoutineDetail() {
       return;
     }
     renameRoutine(routine.id, nameDraft);
-    setIsEditingName(false);
   }
 
   function handleBack() {
@@ -87,12 +99,10 @@ export default function RoutineDetail() {
       setIsFrequencySheetOpen(false);
       return;
     }
-    if (isEditingName) {
-      if (isNameDraftEmpty) {
-        setIsEditingName(false);
-      } else {
-        commitNameEdit();
-      }
+    if (mode === 'edit') {
+      commitNameEdit();
+      setMode('view');
+      return;
     }
     router.back();
   }
@@ -138,24 +148,42 @@ export default function RoutineDetail() {
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
         <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
+        <Appbar.Content title="" />
+        {mode === 'view' && (
+          <Appbar.Action icon="pencil" accessibilityLabel="Edit routine" rippleColor="transparent" onPress={handleEditPress} />
+        )}
       </Appbar.Header>
       {routine && (
         <View style={styles.content}>
-          <EditableTitle
-            value={routine.name}
-            isEditing={isEditingName}
-            draft={nameDraft}
-            onChangeDraft={setNameDraft}
-            onStartEditing={startEditingName}
-            onCommit={commitNameEdit}
-            showError={isEditingName && isNameDraftEmpty}
-            placeholder="e.g. Morning routine"
-            errorMessage="Routine name can't be empty"
-            accessibilityLabel="Routine name"
-            editAccessibilityLabel="Edit routine name"
-          />
-          <View style={styles.scheduleRow}>
-            <View style={styles.scheduleRowChips}>
+          {mode === 'edit' ? (
+            <>
+              <TextInput
+                mode="flat"
+                dense
+                value={nameDraft}
+                onChangeText={setNameDraft}
+                onSubmitEditing={commitNameEdit}
+                onBlur={commitNameEdit}
+                error={isNameDraftEmpty}
+                placeholder="e.g. Morning routine"
+                placeholderTextColor={paperTheme.colors.outline}
+                accessibilityLabel="Routine name"
+                style={styles.nameInput}
+                contentStyle={paperTheme.fonts.headlineMedium}
+              />
+              {isNameDraftEmpty && (
+                <HelperText type="error" visible>
+                  {"Routine name can't be empty"}
+                </HelperText>
+              )}
+            </>
+          ) : (
+            <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
+              {routine.name}
+            </Text>
+          )}
+          {mode === 'edit' ? (
+            <View style={styles.scheduleRow}>
               <TimeFrequencyRow
                 time={routine.time}
                 frequency={routine.frequency}
@@ -176,24 +204,34 @@ export default function RoutineDetail() {
                 onFrequencyClose={() => setIsFrequencySheetOpen(false)}
               />
             </View>
-            <AccentChip
-              square
-              accessibilityLabel={`Start ${routine.name}`}
-              onPress={handlePlayPress}
-              style={
-                !hasTasks && {
-                  backgroundColor: paperTheme.colors.surfaceDisabled,
-                  borderColor: paperTheme.colors.surfaceDisabled,
+          ) : (
+            <View style={styles.scheduleRow}>
+              <View style={styles.scheduleRowSummary}>
+                <ScheduleSummary
+                  time={routine.time}
+                  frequency={routine.frequency}
+                  notificationMode={routine.notificationMode}
+                />
+              </View>
+              <AccentChip
+                square
+                accessibilityLabel={`Start ${routine.name}`}
+                onPress={handlePlayPress}
+                style={
+                  !hasTasks && {
+                    backgroundColor: paperTheme.colors.surfaceDisabled,
+                    borderColor: paperTheme.colors.surfaceDisabled,
+                  }
                 }
-              }
-            >
-              <Icon
-                source="play"
-                size={28}
-                color={hasTasks ? paperTheme.colors.primary : paperTheme.colors.onSurfaceDisabled}
-              />
-            </AccentChip>
-          </View>
+              >
+                <Icon
+                  source="play"
+                  size={28}
+                  color={hasTasks ? paperTheme.colors.primary : paperTheme.colors.onSurfaceDisabled}
+                />
+              </AccentChip>
+            </View>
+          )}
           <View style={styles.summaryRow}>
             <Divider style={styles.summaryDivider} />
             {routine.tasks.length > 0 && (
@@ -210,11 +248,14 @@ export default function RoutineDetail() {
           </View>
           {routine.tasks.length === 0 ? (
             <View style={StyleSheet.absoluteFillObject}>
-              <EmptyTaskList style={{ marginBottom: insets.bottom }}>
-                {deleteRoutineButton}
+              <EmptyTaskList
+                hint={mode === 'edit' ? undefined : 'Edit this routine to add tasks.'}
+                style={{ marginBottom: insets.bottom }}
+              >
+                {mode === 'edit' && deleteRoutineButton}
               </EmptyTaskList>
             </View>
-          ) : (
+          ) : mode === 'edit' ? (
             <DraggableFlatList
               data={routine.tasks}
               keyExtractor={(task) => task.id}
@@ -259,13 +300,31 @@ export default function RoutineDetail() {
               animationConfig={{ stiffness: 400 }}
               ListFooterComponent={deleteRoutineButton}
             />
+          ) : (
+            <FlatList
+              data={routine.tasks}
+              keyExtractor={(task) => task.id}
+              style={styles.taskListView}
+              contentContainerStyle={[styles.taskListContent, { paddingBottom: insets.bottom }]}
+              renderItem={({ item, index }) => (
+                <TaskRow
+                  task={item}
+                  editable={false}
+                  onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
+                  isFirst={index === 0}
+                  isLast={index === routine.tasks.length - 1}
+                />
+              )}
+            />
           )}
-          <FAB
-            icon="plus"
-            accessibilityLabel="Add task"
-            style={[styles.fab, { bottom: 16 + insets.bottom }]}
-            onPress={handleAddTask}
-          />
+          {mode === 'edit' && (
+            <FAB
+              icon="plus"
+              accessibilityLabel="Add task"
+              style={[styles.fab, { bottom: 16 + insets.bottom }]}
+              onPress={handleAddTask}
+            />
+          )}
         </View>
       )}
       <Portal>
@@ -285,7 +344,7 @@ export default function RoutineDetail() {
         onDismiss={() => setSnackbarVisible(false)}
         duration={3000}
       >
-        Add tasks to this routine first
+        Edit this routine to add tasks
       </Snackbar>
     </View>
   );
@@ -299,8 +358,14 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
   },
-  detail: {
-    marginTop: 2,
+  nameText: {
+    marginTop: 8,
+  },
+  nameInput: {
+    marginTop: 8,
+    height: 40,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 0,
   },
   scheduleRow: {
     flexDirection: 'row',
@@ -308,7 +373,7 @@ const styles = StyleSheet.create({
     gap: 4,
     marginTop: 8,
   },
-  scheduleRowChips: {
+  scheduleRowSummary: {
     flex: 1,
   },
   summaryRow: {
@@ -329,10 +394,15 @@ const styles = StyleSheet.create({
   taskList: {
     flex: 1,
   },
+  taskListView: {
+    flex: 1,
+    marginTop: 16,
+  },
   taskListContent: {
     // Ends the last task halfway up the FAB (16dp FAB margin + half of its
     // 56dp height), so the FAB visually overlaps it rather than sitting
-    // flush against its bottom edge.
+    // flush against its bottom edge. View mode has no FAB but the same
+    // padding is harmless there.
     paddingBottom: 44,
   },
   fab: {

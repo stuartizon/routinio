@@ -16,14 +16,22 @@ interface TaskRowProps {
   isLast?: boolean;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
+  editable?: boolean;
 }
 
 /**
- * One row in the task list on the routine detail screen: icon, name,
+ * One row in the task list on the routine view/edit screens: icon, name,
  * duration. Not meant to be used standalone — rows are rendered inside a
  * single rounded card, so `isFirst`/`isLast` round only the outer corners
  * and suppress the divider after the last row. Also hosts the drag handle
- * and the accessible move-up/move-down alternative for reordering.
+ * and the accessible move-up/move-down alternative for reordering. When
+ * `editable` is `false` (read-only view screen), the drag handle is
+ * replaced with the same `IconButton` made invisible via `opacity: 0`
+ * (rather than omitted) so it still occupies its usual space — this keeps
+ * the icon/name/duration columns aligned in the same place whether or not
+ * the row is editable, so switching between view and edit mode doesn't
+ * shift the row's content. `onPress` still navigates to the task's edit
+ * screen either way.
  */
 export function TaskRow({
   task,
@@ -34,6 +42,7 @@ export function TaskRow({
   isLast = false,
   onMoveUp,
   onMoveDown,
+  editable = true,
 }: TaskRowProps) {
   const { colors } = useTheme();
   const icon = getTaskIcon(task.icon);
@@ -69,15 +78,24 @@ export function TaskRow({
       ]}
     >
       <View style={styles.row}>
-        <IconButton
-          icon="drag-horizontal-variant"
-          iconColor={colors.outline}
-          rippleColor="transparent"
-          accessibilityLabel={`Reorder ${task.name}`}
-          accessibilityActions={accessibilityActions}
-          onAccessibilityAction={handleAccessibilityAction}
-          onPressIn={handleDragStart}
-        />
+        {editable ? (
+          <IconButton
+            icon="drag-horizontal-variant"
+            iconColor={colors.outline}
+            rippleColor="transparent"
+            accessibilityLabel={`Reorder ${task.name}`}
+            accessibilityActions={accessibilityActions}
+            onAccessibilityAction={handleAccessibilityAction}
+            onPressIn={handleDragStart}
+          />
+        ) : (
+          <IconButton
+            icon="drag-horizontal-variant"
+            style={styles.hiddenDragHandle}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+          />
+        )}
         <TouchableRipple
           onPress={onPress}
           accessibilityRole="button"
@@ -115,6 +133,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 4,
+  },
+  hiddenDragHandle: {
+    opacity: 0,
   },
   pressable: {
     flex: 1,

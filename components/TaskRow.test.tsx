@@ -190,6 +190,45 @@ describe('TaskRow', () => {
     });
   });
 
+  describe('read-only mode', () => {
+    it('makes the reorder control inaccessible when editable is false', async () => {
+      await renderWithPaper(wakeUpTask, { editable: false });
+
+      expect(screen.queryByLabelText('Reorder Wake up')).toBeNull();
+    });
+
+    it('still reserves the same space for the reorder control when editable is false, so the row does not shift', async () => {
+      await renderWithPaper(wakeUpTask, { editable: false });
+
+      expect(screen.getByTestId('icon-button', { includeHiddenElements: true })).toBeOnTheScreen();
+    });
+
+    it('makes the reorder placeholder fully invisible rather than relying on icon color alone', async () => {
+      await renderWithPaper(wakeUpTask, { editable: false });
+
+      const container = screen.getByTestId('icon-button-container-outer-layer', { includeHiddenElements: true });
+      expect(StyleSheet.flatten(container.props.style).opacity).toBe(0);
+    });
+
+    it('does not call onDrag when the reserved reorder space is pressed while editable is false', async () => {
+      const onDrag = jest.fn();
+      await renderWithPaper(wakeUpTask, { editable: false, onDrag });
+
+      fireEvent(screen.getByTestId('icon-button', { includeHiddenElements: true }), 'pressIn');
+
+      expect(onDrag).not.toHaveBeenCalled();
+    });
+
+    it('still calls onPress when editable is false', async () => {
+      const onPress = jest.fn();
+      await renderWithPaper(wakeUpTask, { editable: false, onPress });
+
+      fireEvent.press(screen.getByLabelText('Edit Wake up'));
+
+      expect(onPress).toHaveBeenCalled();
+    });
+  });
+
   describe('divider', () => {
     it('renders a divider below the task when it is not the last', async () => {
       await renderWithPaper(wakeUpTask, { isLast: false });
