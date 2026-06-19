@@ -21,14 +21,15 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * Routine detail screen: a single route with a `mode` of `'view'`
  * (read-only: schedule summary, task list, play button, plus appbar actions
  * to enter edit mode or delete the routine) or `'edit'` (rename, schedule
- * editing, drag/accessible reorder, add/delete task, delete routine) —
- * switched in-place via the appbar pencil action rather than navigating to a
- * separate route, following the same pattern as the run screen (see
+ * editing, drag/accessible reorder, add/delete task) — switched in-place
+ * via the appbar pencil action rather than navigating to a separate route,
+ * following the same pattern as the run screen (see
  * docs/adr/0009-run-screen-single-route-in-place-phases.md and
- * docs/adr/0010-routine-view-edit-split.md). Routine deletion shares one
- * confirmation dialog (`isDeleteDialogVisible`) reachable from either mode —
- * the view-mode appbar delete action and the edit-mode "Delete routine"
- * button both just open it. Back navigation steps out of edit mode before
+ * docs/adr/0010-routine-view-edit-split.md). Deleting the routine itself is
+ * only available from view mode, via the appbar delete action and its
+ * confirmation dialog (`isDeleteDialogVisible`) — not from edit mode, to
+ * keep "editing the routine's structure" and "removing the routine"
+ * separate actions. Back navigation steps out of edit mode before
  * leaving the screen, the same way it already closes open dialogs/sheets
  * before leaving. Tapping a task navigates to that
  * task's own edit screen in both modes — editing a single task isn't
@@ -141,18 +142,6 @@ export default function RoutineDetail() {
     router.push(`/routine/${routine.id}/task/new`);
   }
 
-  const deleteRoutineButton = (
-    <Button
-      mode="outlined"
-      textColor={paperTheme.colors.error}
-      buttonColor={paperTheme.colors.surface}
-      style={[styles.deleteButton, { borderColor: paperTheme.colors.error }]}
-      onPress={() => setIsDeleteDialogVisible(true)}
-    >
-      Delete routine
-    </Button>
-  );
-
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
@@ -263,9 +252,7 @@ export default function RoutineDetail() {
               <EmptyTaskList
                 hint={mode === 'edit' ? undefined : 'Edit this routine to add tasks.'}
                 style={{ marginBottom: insets.bottom }}
-              >
-                {mode === 'edit' && deleteRoutineButton}
-              </EmptyTaskList>
+              />
             </View>
           ) : mode === 'edit' ? (
             <Surface
@@ -314,7 +301,6 @@ export default function RoutineDetail() {
                   setDragIndices(null);
                 }}
                 animationConfig={{ stiffness: 400 }}
-                ListFooterComponent={deleteRoutineButton}
               />
             </Surface>
           ) : (
@@ -427,9 +413,5 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: 24,
-  },
-  deleteButton: {
-    alignSelf: 'center',
-    marginTop: 24,
   },
 });

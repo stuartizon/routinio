@@ -311,12 +311,12 @@ describe('RoutineDetail', () => {
       expect(screen.getByLabelText('Add task')).toBeOnTheScreen();
     });
 
-    it('reveals the delete routine action', async () => {
+    it('does not reveal a delete routine action', async () => {
       await renderScreen();
 
       await enterEditMode();
 
-      expect(screen.getByText('Delete routine')).toBeOnTheScreen();
+      expect(screen.queryByLabelText('Delete routine')).toBeNull();
     });
 
     it('hides the play button and the read-only schedule summary', async () => {
@@ -609,35 +609,11 @@ describe('RoutineDetail', () => {
   describe('deleting the routine', () => {
     it('shows a confirmation dialog when the delete action is pressed', async () => {
       await renderScreen();
-      await enterEditMode();
-
-      fireEvent.press(screen.getByText('Delete routine'));
-
-      expect(await screen.findByText('Delete this routine?')).toBeOnTheScreen();
-    });
-
-    it('shows a confirmation dialog when the view-mode appbar delete action is pressed', async () => {
-      await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Delete routine'));
 
       expect(await screen.findByText('Delete this routine?')).toBeOnTheScreen();
       expect(screen.getByText(/remove all of its tasks/i)).toBeOnTheScreen();
-    });
-
-    it('deletes the routine and navigates back when confirmed from view mode', async () => {
-      const back = jest.fn();
-      const deleteRoutine = jest.fn();
-      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ deleteRoutine });
-      await renderScreen();
-
-      fireEvent.press(screen.getByLabelText('Delete routine'));
-      await screen.findByText('Delete this routine?');
-      fireEvent.press(screen.getByText('Delete'));
-
-      expect(deleteRoutine).toHaveBeenCalledWith('morning');
-      expect(back).toHaveBeenCalled();
     });
 
     it('keeps the routine and stays on the screen when the dialog is cancelled', async () => {
@@ -646,15 +622,14 @@ describe('RoutineDetail', () => {
       mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
       mockRoutines({ deleteRoutine });
       await renderScreen();
-      await enterEditMode();
 
-      fireEvent.press(screen.getByText('Delete routine'));
+      fireEvent.press(screen.getByLabelText('Delete routine'));
       await screen.findByText('Delete this routine?');
       fireEvent.press(screen.getByText('Cancel'));
 
       expect(deleteRoutine).not.toHaveBeenCalled();
       expect(back).not.toHaveBeenCalled();
-      expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
     });
 
     it('deletes the routine and navigates back when confirmed', async () => {
@@ -663,9 +638,8 @@ describe('RoutineDetail', () => {
       mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
       mockRoutines({ deleteRoutine });
       await renderScreen();
-      await enterEditMode();
 
-      fireEvent.press(screen.getByText('Delete routine'));
+      fireEvent.press(screen.getByLabelText('Delete routine'));
       await screen.findByText('Delete this routine?');
       fireEvent.press(screen.getByText('Delete'));
 
@@ -675,25 +649,26 @@ describe('RoutineDetail', () => {
 
     it('triggers a light impact haptic when the deletion is confirmed', async () => {
       await renderScreen();
-      await enterEditMode();
 
-      fireEvent.press(screen.getByText('Delete routine'));
+      fireEvent.press(screen.getByLabelText('Delete routine'));
       await screen.findByText('Delete this routine?');
       fireEvent.press(screen.getByText('Delete'));
 
       expect(mockImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
     });
 
-    it('dismisses the dialog instead of exiting edit mode when the hardware back button is pressed while it is open', async () => {
+    it('dismisses the dialog instead of navigating back when the hardware back button is pressed while it is open', async () => {
+      const back = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
-      await enterEditMode();
 
-      fireEvent.press(screen.getByText('Delete routine'));
+      fireEvent.press(screen.getByLabelText('Delete routine'));
       await screen.findByText('Delete this routine?');
       const handled = await pressHardwareBack();
 
       expect(handled).toBe(true);
-      expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
+      expect(back).not.toHaveBeenCalled();
+      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
     });
   });
 });
