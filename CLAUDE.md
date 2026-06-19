@@ -138,6 +138,27 @@ To add one:
 - Code must be free of ESLint errors (`npm run lint`, based on
   `eslint-config-expo`).
 
+## Code Documentation
+
+Clear naming is still the primary tool — a well-named function or component
+needs no comment restating what it does (e.g. nothing above
+`formatDuration()` saying "formats duration"). Comments and JSDoc are for
+what naming can't convey:
+
+- Every component, hook, and util file gets a short comment at the top
+  explaining what it is, its overall purpose, and — for components in
+  particular — where/how it's intended to be used (e.g. "row in the task
+  list on the routine detail screen, not meant to be used standalone").
+- Exported functions/components get a JSDoc comment when there's something
+  worth saying beyond the signature: purpose, intended usage, parameters or
+  return values that aren't obvious from their names/types, or a non-obvious
+  constraint/edge case. A trivial one-line pure function with a clear name
+  (e.g. a simple predicate) doesn't need JSDoc just to have one.
+- Keep these comments up to date as code changes — a stale comment is worse
+  than none. When you touch a file's top-of-file comment or a function's
+  JSDoc no longer matches its behavior, fix it as part of the same change
+  (see [Definition of Done](#definition-of-done)).
+
 ## Non-Functional Requirements
 
 - **User data never leaves the device**: routines, tasks, and how the user
@@ -229,3 +250,6 @@ management.
   decision (new architecture, ruling out an approach/dependency, reversing
   a prior decision) and added an ADR under `docs/adr/` if so — see
   [Decision Records](#decision-records).
+- Touched files have an accurate top-of-file comment and JSDoc on exported
+  functions/components per [Code Documentation](#code-documentation); added
+  or corrected where missing or stale.
