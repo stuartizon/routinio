@@ -164,7 +164,7 @@ describe('TaskDetail', () => {
       expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Wake up slowly' });
     });
 
-    it('shows a validation error and does not update the name when cleared', async () => {
+    it('persists a whitespace-only name as typed, with no validation error', async () => {
       const updateDraftTask = jest.fn();
       mockRoutines({ updateDraftTask });
       await renderScreen();
@@ -172,12 +172,12 @@ describe('TaskDetail', () => {
       const input = screen.getByLabelText('Task name');
       fireEvent.changeText(input, '   ');
 
-      await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
-      expect(updateDraftTask).not.toHaveBeenCalled();
-      expect(screen.getByDisplayValue('   ')).toBeOnTheScreen();
+      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
+      expect(screen.queryByText("Task name can't be empty")).toBeNull();
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: '   ' });
     });
 
-    it('does not persist and navigates back directly when navigating back after clearing the name field', async () => {
+    it('persists an empty name and navigates back directly when navigating back after clearing the name field', async () => {
       const back = jest.fn();
       const updateDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
@@ -185,11 +185,11 @@ describe('TaskDetail', () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
-      fireEvent.changeText(input, '   ');
-      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
+      fireEvent.changeText(input, '');
+      await waitFor(() => expect(screen.getByDisplayValue('')).toBeOnTheScreen());
       fireEvent.press(screen.getByLabelText('Back'));
 
-      expect(updateDraftTask).not.toHaveBeenCalled();
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: '' });
       expect(back).toHaveBeenCalled();
     });
   });

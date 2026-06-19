@@ -103,12 +103,6 @@ describe('AddTask', () => {
       expect(screen.getByLabelText('Task name')).toHaveDisplayValue('');
     });
 
-    it('does not show a validation error for the empty name', async () => {
-      await renderScreen();
-
-      expect(screen.queryByText("Task name can't be empty")).toBeNull();
-    });
-
     it('shows placeholder text in the empty name field', async () => {
       await renderScreen();
 
@@ -136,15 +130,15 @@ describe('AddTask', () => {
       expect(screen.getByText('1 min')).toBeOnTheScreen();
     });
 
-    it('disables the save action while the name is empty', async () => {
+    it('enables the save action even while the name is empty', async () => {
       await renderScreen();
 
-      expect(screen.getByLabelText('Save task')).toBeDisabled();
+      expect(screen.getByLabelText('Save task')).toBeEnabled();
     });
   });
 
   describe('entering a name', () => {
-    it('enables the save action once a name is typed, without requiring the field to be committed', async () => {
+    it('keeps the save action enabled once a name is typed', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
@@ -154,7 +148,7 @@ describe('AddTask', () => {
       expect(screen.getByLabelText('Save task')).toBeEnabled();
     });
 
-    it('shows a validation error once the name field is cleared after being typed in', async () => {
+    it('keeps the save action enabled once a typed name is cleared again', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
@@ -162,8 +156,8 @@ describe('AddTask', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
       fireEvent.changeText(input, '');
 
-      await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
-      expect(screen.getByLabelText('Save task')).toBeDisabled();
+      await waitFor(() => expect(screen.getByDisplayValue('')).toBeOnTheScreen());
+      expect(screen.getByLabelText('Save task')).toBeEnabled();
     });
 
     it('keeps the name field as a plain text input once a name is typed, with no separate edit control', async () => {
@@ -174,18 +168,6 @@ describe('AddTask', () => {
 
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
       expect(screen.queryByLabelText('Edit task name')).toBeNull();
-    });
-
-    it('disables the save action when a typed name is cleared again', async () => {
-      await renderScreen();
-
-      const input = screen.getByLabelText('Task name');
-      fireEvent.changeText(input, 'Brush teeth');
-      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
-      fireEvent.changeText(input, '');
-
-      await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
-      expect(screen.getByLabelText('Save task')).toBeDisabled();
     });
   });
 
@@ -202,13 +184,12 @@ describe('AddTask', () => {
       expect(addDraftTask).not.toHaveBeenCalled();
     });
 
-    it('keeps the name field editable and shows a validation error when the icon preview is pressed before typing a name', async () => {
+    it('keeps the name field editable when the icon preview is pressed before typing a name', async () => {
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Choose task icon'));
 
       expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
-      await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
     });
 
     it('keeps the typed name in the field when the icon preview is pressed', async () => {
@@ -259,14 +240,6 @@ describe('AddTask', () => {
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 2 });
       expect(addDraftTask).not.toHaveBeenCalled();
-    });
-
-    it('shows a validation error when the duration chip is pressed before typing a name', async () => {
-      await renderScreen();
-
-      await fireEvent.press(screen.getByLabelText('Edit task duration'));
-
-      await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
     });
 
     it('keeps the typed name in the field when the duration chip is pressed', async () => {
@@ -387,16 +360,24 @@ describe('AddTask', () => {
       expect(back).toHaveBeenCalled();
     });
 
-    it('disables Save in the dialog while the name is empty', async () => {
+    it('creates the task with an empty name and navigates back when Save is pressed in the dialog without typing a name', async () => {
       const back = jest.fn();
+      const addDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addDraftTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Back'));
       await screen.findByText('Discard changes?');
-
       const dialogSaveButtons = screen.getAllByText('Save');
-      expect(dialogSaveButtons[dialogSaveButtons.length - 1]).toBeDisabled();
+      fireEvent.press(dialogSaveButtons[dialogSaveButtons.length - 1]);
+
+      expect(addDraftTask).toHaveBeenCalledWith({
+        name: '',
+        icon: 'check-mark',
+        durationSeconds: 60,
+      });
+      expect(back).toHaveBeenCalled();
     });
 
     it('creates the task and navigates back when Save is pressed in the dialog', async () => {

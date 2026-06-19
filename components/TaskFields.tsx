@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import { HelperText, Icon, Portal, Text, TextInput, TouchableRipple, useTheme } from 'react-native-paper';
+import { Icon, Portal, Text, TextInput, TouchableRipple, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTaskIcon } from '../constants/taskIcons';
@@ -17,7 +17,6 @@ const CONTROL_HIT_SLOP = { top: 10, left: 10, bottom: 10, right: 10 };
 interface TaskFieldsProps {
   name: string;
   onChangeName: (text: string) => void;
-  showNameError: boolean;
   namePlaceholder?: string;
   icon: string;
   isPickerExpanded: boolean;
@@ -46,7 +45,6 @@ interface TaskFieldsProps {
 export function TaskFields({
   name,
   onChangeName,
-  showNameError,
   namePlaceholder,
   icon: iconId,
   isPickerExpanded,
@@ -70,18 +68,12 @@ export function TaskFields({
         dense
         value={name}
         onChangeText={onChangeName}
-        error={showNameError}
         placeholder={namePlaceholder}
         placeholderTextColor={paperTheme.colors.outline}
         accessibilityLabel="Task name"
         style={styles.nameInput}
         contentStyle={paperTheme.fonts.headlineMedium}
       />
-      {showNameError && (
-        <HelperText type="error" visible>
-          Task name can&apos;t be empty
-        </HelperText>
-      )}
 
       <TouchableRipple
         borderless

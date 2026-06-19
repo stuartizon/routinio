@@ -6,6 +6,7 @@ import { Divider, IconButton, Text, useTheme } from 'react-native-paper';
 
 import { getTaskIcon } from '../constants/taskIcons';
 import type { Task } from '../types/routine';
+import { getTaskDisplayName } from '../utils/taskDisplayName';
 import { formatDuration } from '../utils/time';
 
 interface TaskRowProps {
@@ -60,6 +61,7 @@ export function TaskRow({
 }: TaskRowProps) {
   const { colors } = useTheme();
   const icon = getTaskIcon(task.icon);
+  const displayName = getTaskDisplayName(task);
 
   const accessibilityActions = [
     ...(!isFirst ? [{ name: 'moveUp', label: 'Move up' }] : []),
@@ -98,7 +100,7 @@ export function TaskRow({
               icon="drag-horizontal-variant"
               iconColor={colors.outline}
               rippleColor="transparent"
-              accessibilityLabel={`Reorder ${task.name}`}
+              accessibilityLabel={`Reorder ${displayName}`}
               accessibilityActions={accessibilityActions}
               onAccessibilityAction={handleAccessibilityAction}
               onPressIn={handleDragStart}
@@ -107,14 +109,14 @@ export function TaskRow({
         )}
         <Animated.View style={styles.pressableWrapper} layout={LinearTransition.duration(180)}>
           <View
-            accessibilityLabel={task.name}
+            accessibilityLabel={displayName}
             style={[styles.pressable, !editable && styles.pressableInset]}
           >
             <View style={[styles.icon, !editable && styles.iconNoHandle]}>
               {icon && <Image testID="task-icon" source={icon.source} style={styles.iconImage} accessible={false} />}
             </View>
             <View style={styles.info}>
-              <Text variant="titleMedium">{task.name}</Text>
+              <Text variant="titleMedium">{displayName}</Text>
               <Text variant="bodySmall" style={styles.detail}>
                 {formatDuration(task.durationSeconds)}
               </Text>
@@ -127,7 +129,7 @@ export function TaskRow({
               icon="pencil"
               iconColor={colors.outline}
               rippleColor="transparent"
-              accessibilityLabel={`Edit ${task.name}`}
+              accessibilityLabel={`Edit ${displayName}`}
               style={styles.editButton}
               onPress={onEdit}
             />
@@ -139,7 +141,7 @@ export function TaskRow({
               icon="delete"
               iconColor={colors.outline}
               rippleColor="transparent"
-              accessibilityLabel={`Delete ${task.name}`}
+              accessibilityLabel={`Delete ${displayName}`}
               onPress={onDelete}
             />
           </Animated.View>

@@ -14,17 +14,16 @@ import { useNavigationBarColor } from '../../../../hooks/useNavigationBarColor';
  * docs/adr/0012-routine-edit-mode-draft-session.md) rather than the
  * persisted routine — nothing here reaches storage until the outer routine
  * draft is saved. Since the screen is only ever shown while already
- * editing, every field applies to the draft immediately via
- * `updateDraftTask` (no separate save step) — the name field is the one
- * exception: a name update is only pushed when the trimmed value is
- * non-empty, so clearing the field to retype a name doesn't briefly commit
- * an empty/partial value to the draft, while the input itself still shows
- * whatever's typed (with a validation error) until it's non-empty again.
- * Deleting a task is handled from the routine edit screen's per-row delete
- * control, not from here. `hasInitializedDraft` guards against re-seeding
- * the drafts from `task` after the first load, since `task` is re-derived
- * from `draftRoutine` on every render and would otherwise stomp
- * in-progress edits whenever an unrelated update causes a re-render.
+ * editing, every field — including the name, which has no validation —
+ * applies to the draft immediately via `updateDraftTask` on every
+ * keystroke (no separate save step). An empty or whitespace-only name is
+ * pushed to the draft as-is; see `getTaskDisplayName` for how it's shown
+ * once saved. Deleting a task is handled from the routine edit screen's
+ * per-row delete control, not from here. `hasInitializedDraft` guards
+ * against re-seeding the drafts from `task` after the first load, since
+ * `task` is re-derived from `draftRoutine` on every render and would
+ * otherwise stomp in-progress edits whenever an unrelated update causes a
+ * re-render.
  */
 export default function TaskDetail() {
   const paperTheme = useTheme();
@@ -43,7 +42,6 @@ export default function TaskDetail() {
   const [draftName, setDraftName] = useState(task?.name ?? '');
   const [draftIcon, setDraftIcon] = useState(task?.icon ?? '');
   const [draftDurationSeconds, setDraftDurationSeconds] = useState(task?.durationSeconds ?? 0);
-  const isNameEmpty = draftName.trim().length === 0;
 
   const hasInitializedDraft = useRef(false);
 
@@ -58,9 +56,8 @@ export default function TaskDetail() {
 
   function handleChangeName(text: string) {
     setDraftName(text);
-    const trimmed = text.trim();
-    if (task && trimmed.length > 0) {
-      updateDraftTask(task.id, { name: trimmed });
+    if (task) {
+      updateDraftTask(task.id, { name: text });
     }
   }
 
@@ -110,7 +107,6 @@ export default function TaskDetail() {
             name={draftName}
             onChangeName={handleChangeName}
             namePlaceholder="e.g. Brush teeth"
-            showNameError={isNameEmpty}
             icon={draftIcon}
             isPickerExpanded={isPickerExpanded}
             onOpenPicker={() => setIsPickerExpanded(true)}

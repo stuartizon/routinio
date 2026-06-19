@@ -17,6 +17,7 @@ import { getTaskIcon } from '../../../constants/taskIcons';
 import { useRoutinesContext } from '../../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../../hooks/useNavigationBarColor';
 import { useRoutineRunner } from '../../../hooks/useRoutineRunner';
+import { getTaskDisplayName } from '../../../utils/taskDisplayName';
 import { formatCountdown } from '../../../utils/time';
 
 /**
@@ -119,7 +120,7 @@ export default function RunRoutine() {
                     style={[styles.resultName, isSkipped && styles.skippedDim, isSkipped && styles.skippedName]}
                     numberOfLines={1}
                   >
-                    {task.name}
+                    {getTaskDisplayName(task)}
                   </Text>
                   <Text
                     variant="bodyMedium"
@@ -170,7 +171,7 @@ export default function RunRoutine() {
           )}
         </View>
         <Text variant="titleLarge" style={styles.taskName}>
-          {runner.currentTask.name}
+          {getTaskDisplayName(runner.currentTask)}
         </Text>
         <Text
           variant="displayMedium"

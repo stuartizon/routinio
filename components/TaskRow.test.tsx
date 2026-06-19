@@ -32,6 +32,20 @@ describe('TaskRow', () => {
     expect(screen.getByText('5 min')).toBeOnTheScreen();
   });
 
+  it('shows "(Untitled task)" when the task name is blank', async () => {
+    await renderWithPaper({ ...wakeUpTask, name: '' });
+
+    expect(screen.getByText('(Untitled task)')).toBeOnTheScreen();
+  });
+
+  it('shows "(Untitled task)" in the reorder, edit, and delete accessibility labels when the task name is blank', async () => {
+    await renderWithPaper({ ...wakeUpTask, name: '' });
+
+    expect(screen.getByLabelText('Reorder (Untitled task)')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Edit (Untitled task)')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Delete (Untitled task)')).toBeOnTheScreen();
+  });
+
   it('has an accessible reorder control', async () => {
     await renderWithPaper(wakeUpTask);
 

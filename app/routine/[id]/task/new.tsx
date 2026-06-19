@@ -24,9 +24,9 @@ const DEFAULT_TASK_DURATION_SECONDS = 60;
  * itself is saved (contrast with the edit-task screen, which applies
  * icon/duration changes to the draft immediately on change). The name
  * field is a plain always-editable `TextInput` (see `TaskFields`) bound to
- * local `draftName` state; `hasTouchedName` only gates when the "can't be
- * empty" error is shown, so it doesn't flash before the user has typed
- * anything.
+ * local `draftName` state — task names have no validation, so an empty or
+ * whitespace-only name is saved as-is (see `getTaskDisplayName` for how
+ * it's displayed once saved).
  */
 export default function AddTask() {
   const paperTheme = useTheme();
@@ -36,7 +36,6 @@ export default function AddTask() {
   const routine = draftRoutine?.id === id ? draftRoutine : undefined;
 
   const [draftName, setDraftName] = useState('');
-  const [hasTouchedName, setHasTouchedName] = useState(false);
   const [draftIcon, setDraftIcon] = useState(DEFAULT_TASK_ICON);
   const [draftDurationSeconds, setDraftDurationSeconds] = useState(DEFAULT_TASK_DURATION_SECONDS);
   const [isPickerExpanded, setIsPickerExpanded] = useState(false);
@@ -46,20 +45,11 @@ export default function AddTask() {
     isPickerExpanded || isDurationPickerOpen ? paperTheme.colors.surface : paperTheme.colors.background,
   );
 
-  const isNameEmpty = draftName.trim().length === 0;
-  const isSaveDisabled = isNameEmpty;
-  const showNameError = hasTouchedName && isNameEmpty;
-
-  function handleChangeName(text: string) {
-    setDraftName(text);
-    setHasTouchedName(true);
-  }
-
   function handleSave() {
-    if (!routine || isSaveDisabled) {
+    if (!routine) {
       return;
     }
-    addDraftTask({ name: draftName.trim(), icon: draftIcon, durationSeconds: draftDurationSeconds });
+    addDraftTask({ name: draftName, icon: draftIcon, durationSeconds: draftDurationSeconds });
     router.back();
   }
 
@@ -92,16 +82,6 @@ export default function AddTask() {
     setIsPickerExpanded(false);
   }
 
-  function handleOpenPicker() {
-    setHasTouchedName(true);
-    setIsPickerExpanded(true);
-  }
-
-  function handleOpenDurationPicker() {
-    setHasTouchedName(true);
-    setIsDurationPickerOpen(true);
-  }
-
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
@@ -111,7 +91,6 @@ export default function AddTask() {
           icon="check"
           accessibilityLabel="Save task"
           rippleColor="transparent"
-          disabled={isSaveDisabled}
           onPress={handleSave}
         />
       </Appbar.Header>
@@ -119,18 +98,17 @@ export default function AddTask() {
         <View style={styles.content}>
           <TaskFields
             name={draftName}
-            onChangeName={handleChangeName}
-            showNameError={showNameError}
+            onChangeName={setDraftName}
             namePlaceholder="e.g. Brush teeth"
             icon={draftIcon}
             isPickerExpanded={isPickerExpanded}
-            onOpenPicker={handleOpenPicker}
+            onOpenPicker={() => setIsPickerExpanded(true)}
             onClosePicker={() => setIsPickerExpanded(false)}
             onSelectIcon={handleSelectIcon}
             durationSeconds={draftDurationSeconds}
             onChangeDuration={setDraftDurationSeconds}
             isDurationPickerOpen={isDurationPickerOpen}
-            onOpenDurationPicker={handleOpenDurationPicker}
+            onOpenDurationPicker={() => setIsDurationPickerOpen(true)}
             onCloseDurationPicker={() => setIsDurationPickerOpen(false)}
           />
         </View>
@@ -144,7 +122,7 @@ export default function AddTask() {
           <Dialog.Actions>
             <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
             <Button onPress={() => router.back()}>Discard</Button>
-            <Button onPress={handleSave} disabled={isSaveDisabled}>Save</Button>
+            <Button onPress={handleSave}>Save</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>
