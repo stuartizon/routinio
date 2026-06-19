@@ -19,14 +19,18 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
 
 /**
  * Routine detail screen: a single route with a `mode` of `'view'`
- * (read-only: schedule summary, task list, play button) or `'edit'`
- * (rename, schedule editing, drag/accessible reorder, add/delete task,
- * delete routine) — switched in-place via the appbar pencil action rather
- * than navigating to a separate route, following the same pattern as the
- * run screen (see docs/adr/0009-run-screen-single-route-in-place-phases.md
- * and docs/adr/0010-routine-view-edit-split.md). Back navigation steps out
- * of edit mode before leaving the screen, the same way it already closes
- * open dialogs/sheets before leaving. Tapping a task navigates to that
+ * (read-only: schedule summary, task list, play button, plus appbar actions
+ * to enter edit mode or delete the routine) or `'edit'` (rename, schedule
+ * editing, drag/accessible reorder, add/delete task, delete routine) —
+ * switched in-place via the appbar pencil action rather than navigating to a
+ * separate route, following the same pattern as the run screen (see
+ * docs/adr/0009-run-screen-single-route-in-place-phases.md and
+ * docs/adr/0010-routine-view-edit-split.md). Routine deletion shares one
+ * confirmation dialog (`isDeleteDialogVisible`) reachable from either mode —
+ * the view-mode appbar delete action and the edit-mode "Delete routine"
+ * button both just open it. Back navigation steps out of edit mode before
+ * leaving the screen, the same way it already closes open dialogs/sheets
+ * before leaving. Tapping a task navigates to that
  * task's own edit screen in both modes — editing a single task isn't
  * considered part of editing the routine's structure. Edits to
  * name/schedule are saved immediately via `useRoutinesContext()` — there's
@@ -155,7 +159,10 @@ export default function RoutineDetail() {
         <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
         <Appbar.Content title="" />
         {mode === 'view' && (
-          <Appbar.Action icon="pencil" accessibilityLabel="Edit routine" rippleColor="transparent" onPress={handleEditPress} />
+          <>
+            <Appbar.Action icon="pencil" accessibilityLabel="Edit routine" rippleColor="transparent" onPress={handleEditPress} />
+            <Appbar.Action icon="delete" accessibilityLabel="Delete routine" rippleColor="transparent" onPress={() => setIsDeleteDialogVisible(true)} />
+          </>
         )}
       </Appbar.Header>
       {routine && (

@@ -212,6 +212,12 @@ describe('RoutineDetail', () => {
       expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
     });
 
+    it('has an accessible delete control', async () => {
+      await renderScreen();
+
+      expect(screen.getByLabelText('Delete routine')).toBeOnTheScreen();
+    });
+
     it('has a back button that navigates back', async () => {
       const back = jest.fn();
       mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
@@ -608,6 +614,30 @@ describe('RoutineDetail', () => {
       fireEvent.press(screen.getByText('Delete routine'));
 
       expect(await screen.findByText('Delete this routine?')).toBeOnTheScreen();
+    });
+
+    it('shows a confirmation dialog when the view-mode appbar delete action is pressed', async () => {
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Delete routine'));
+
+      expect(await screen.findByText('Delete this routine?')).toBeOnTheScreen();
+      expect(screen.getByText(/remove all of its tasks/i)).toBeOnTheScreen();
+    });
+
+    it('deletes the routine and navigates back when confirmed from view mode', async () => {
+      const back = jest.fn();
+      const deleteRoutine = jest.fn();
+      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ deleteRoutine });
+      await renderScreen();
+
+      fireEvent.press(screen.getByLabelText('Delete routine'));
+      await screen.findByText('Delete this routine?');
+      fireEvent.press(screen.getByText('Delete'));
+
+      expect(deleteRoutine).toHaveBeenCalledWith('morning');
+      expect(back).toHaveBeenCalled();
     });
 
     it('keeps the routine and stays on the screen when the dialog is cancelled', async () => {
