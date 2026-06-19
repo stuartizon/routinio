@@ -11,7 +11,7 @@ const DEFAULT_TASK_DURATION_SECONDS = 60;
 
 /**
  * Add-task screen: name, icon, and duration via the shared
- * `TaskEditorScreen`/`TaskFields`. Only reachable from the routine detail
+ * `TaskEditorScreen`. Only reachable from the routine detail
  * screen's edit mode, so it operates on the in-progress `draftRoutine`
  * (see docs/adr/0012-routine-edit-mode-draft-session.md). Unlike
  * `task/[taskId].tsx`, field changes here only update local state —

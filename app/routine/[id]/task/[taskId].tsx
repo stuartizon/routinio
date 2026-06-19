@@ -8,7 +8,7 @@ import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 
 /**
  * Edit-task screen: name, icon, and duration via the shared
- * `TaskEditorScreen`/`TaskFields`. Only reachable from the routine detail
+ * `TaskEditorScreen`. Only reachable from the routine detail
  * screen's edit mode, so it reads/writes the in-progress `draftRoutine`
  * (see docs/adr/0012-routine-edit-mode-draft-session.md) rather than the
  * persisted routine — nothing here reaches storage until the outer
