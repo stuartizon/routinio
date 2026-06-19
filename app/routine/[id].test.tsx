@@ -366,62 +366,27 @@ describe('RoutineDetail', () => {
     });
   });
 
-  describe('exiting edit mode', () => {
-    it('returns to view mode instead of navigating back when the back button is pressed', async () => {
+  describe('saving and discarding the routine draft', () => {
+    it('discards the (unchanged) draft and navigates back to the home screen when back is pressed with no changes', async () => {
+      const discardRoutineDraft = jest.fn();
       const back = jest.fn();
-      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ discardRoutineDraft });
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
-
       await enterEditMode();
+
       await fireEvent.press(screen.getByLabelText('Back'));
 
-      expect(back).not.toHaveBeenCalled();
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
-    });
-
-    it('returns to view mode instead of navigating back when the hardware back button is pressed', async () => {
-      const back = jest.fn();
-      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
-      await renderScreen();
-
-      await enterEditMode();
-      const handled = await pressHardwareBack();
-
-      expect(back).not.toHaveBeenCalled();
-      expect(handled).toBe(true);
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
-    });
-
-    it('navigates back when the back button is pressed again from view mode', async () => {
-      const back = jest.fn();
-      mockUseRouter.mockReturnValue({ back } as unknown as ReturnType<typeof useRouter>);
-      await renderScreen();
-
-      await enterEditMode();
-      await fireEvent.press(screen.getByLabelText('Back'));
-      await fireEvent.press(screen.getByLabelText('Back'));
-
+      expect(discardRoutineDraft).toHaveBeenCalled();
+      expect(screen.queryByText('Discard changes?')).toBeNull();
       expect(back).toHaveBeenCalled();
     });
-  });
 
-  describe('saving and discarding the routine draft', () => {
-    it('discards the (unchanged) draft without showing a dialog when back is pressed with no changes', async () => {
+    it('discards the (unchanged) draft and navigates back to the home screen when the hardware back button is pressed with no changes', async () => {
       const discardRoutineDraft = jest.fn();
+      const back = jest.fn();
       mockRoutines({ discardRoutineDraft });
-      await renderScreen();
-      await enterEditMode();
-
-      await fireEvent.press(screen.getByLabelText('Back'));
-
-      expect(discardRoutineDraft).toHaveBeenCalled();
-      expect(screen.queryByText('Discard changes?')).toBeNull();
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
-    });
-
-    it('discards the (unchanged) draft without showing a dialog when the hardware back button is pressed with no changes', async () => {
-      const discardRoutineDraft = jest.fn();
-      mockRoutines({ discardRoutineDraft });
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
       await enterEditMode();
 
@@ -430,7 +395,7 @@ describe('RoutineDetail', () => {
       expect(discardRoutineDraft).toHaveBeenCalled();
       expect(handled).toBe(true);
       expect(screen.queryByText('Discard changes?')).toBeNull();
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
+      expect(back).toHaveBeenCalled();
     });
 
     it('shows a discard confirmation dialog when back is pressed after a change', async () => {
@@ -475,12 +440,14 @@ describe('RoutineDetail', () => {
       expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
     });
 
-    it('discards the draft and returns to view mode when Discard is pressed in the dialog', async () => {
+    it('discards the draft and navigates back to the home screen when Discard is pressed in the dialog', async () => {
       const discardRoutineDraft = jest.fn();
+      const back = jest.fn();
       mockRoutines({
         draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' },
         discardRoutineDraft,
       });
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
       await enterEditMode();
 
@@ -489,15 +456,17 @@ describe('RoutineDetail', () => {
       await fireEvent.press(screen.getByText('Discard'));
 
       expect(discardRoutineDraft).toHaveBeenCalled();
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
+      expect(back).toHaveBeenCalled();
     });
 
-    it('saves the draft and returns to view mode when Save is pressed in the dialog', async () => {
+    it('saves the draft and navigates back to the home screen when Save is pressed in the dialog', async () => {
       const saveRoutineDraft = jest.fn();
+      const back = jest.fn();
       mockRoutines({
         draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' },
         saveRoutineDraft,
       });
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
       await enterEditMode();
 
@@ -506,7 +475,7 @@ describe('RoutineDetail', () => {
       await fireEvent.press(screen.getByText('Save'));
 
       expect(saveRoutineDraft).toHaveBeenCalled();
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
+      expect(back).toHaveBeenCalled();
     });
 
     it('disables Save in the dialog when the name is empty', async () => {

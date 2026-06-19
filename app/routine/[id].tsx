@@ -30,9 +30,14 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * only available from view mode, via the appbar delete action and its
  * confirmation dialog (`isDeleteDialogVisible`) — not from edit mode, to
  * keep "editing the routine's structure" and "removing the routine"
- * separate actions. Back navigation steps out of edit mode before
- * leaving the screen, the same way it already closes open dialogs/sheets
- * before leaving. Tapping a task only navigates to that task's own edit
+ * separate actions. Back navigation (appbar back action or hardware back)
+ * from edit mode leaves the screen entirely, navigating back to whatever
+ * pushed it (the home screen) rather than dropping into view mode first —
+ * resolving the discard dialog when one is shown, same as it already closes
+ * open dialogs/sheets before leaving. Only the appbar Save action (the
+ * checkmark) returns to view mode in place, since that's a save while
+ * staying on the routine rather than backing out of editing it. Tapping a
+ * task only navigates to that task's own edit
  * screen in edit mode — view mode is read-only, so rows aren't
  * interactive there. Entering edit mode calls `beginRoutineDraft()`, which
  * clones the routine into `draftRoutine` on `useRoutinesContext()`; every
@@ -43,7 +48,10 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * edit mode only shows the Cancel/Discard/Save confirmation dialog
  * (`isDiscardDialogVisible`) when `areRoutinesEqual` finds the draft
  * actually differs from the original — an unchanged draft is discarded
- * (a no-op) and returns to view mode silently. The name field is a plain
+ * (a no-op) and the screen navigates back silently. The dialog's own
+ * Discard/Save actions (`handleDiscardAndExit`/`handleSaveAndExit`) resolve
+ * a back attempt, so both navigate back afterwards too, unlike the appbar
+ * Save action's `handleSavePress`. The name field is a plain
  * `TextInput` bound to local `nameDraft` state (no separate view/pencil
  * toggle like `EditableTitle` uses elsewhere, since the whole screen is
  * already in an explicit edit mode by the time it's shown) rather than
@@ -124,10 +132,19 @@ export default function RoutineDetail() {
     renameDraftRoutine(text);
   }
 
-  function handleDiscard() {
+  function handleDiscardAndExit() {
     discardRoutineDraft();
-    setMode('view');
     setIsDiscardDialogVisible(false);
+    router.back();
+  }
+
+  function handleSaveAndExit() {
+    if (isNameDraftEmpty) {
+      return;
+    }
+    saveRoutineDraft();
+    setIsDiscardDialogVisible(false);
+    router.back();
   }
 
   function handleSavePress() {
@@ -136,7 +153,6 @@ export default function RoutineDetail() {
     }
     saveRoutineDraft();
     setMode('view');
-    setIsDiscardDialogVisible(false);
   }
 
   function handleBack() {
@@ -159,7 +175,7 @@ export default function RoutineDetail() {
     if (mode === 'edit') {
       if (routine && draftRoutine && areRoutinesEqual(routine, draftRoutine)) {
         discardRoutineDraft();
-        setMode('view');
+        router.back();
       } else {
         setIsDiscardDialogVisible(true);
       }
@@ -401,8 +417,8 @@ export default function RoutineDetail() {
           </Dialog.Content>
           <Dialog.Actions>
             <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
-            <Button onPress={handleDiscard}>Discard</Button>
-            <Button onPress={handleSavePress} disabled={isNameDraftEmpty}>Save</Button>
+            <Button onPress={handleDiscardAndExit}>Discard</Button>
+            <Button onPress={handleSaveAndExit} disabled={isNameDraftEmpty}>Save</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>
