@@ -139,7 +139,7 @@ describe('AddTask', () => {
     it('disables the save action while the name is empty', async () => {
       await renderScreen();
 
-      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
+      expect(screen.getByLabelText('Save task')).toBeDisabled();
     });
   });
 
@@ -151,7 +151,7 @@ describe('AddTask', () => {
       fireEvent.changeText(input, 'Brush teeth');
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
 
-      expect(screen.getByRole('button', { name: 'Save task' })).toBeEnabled();
+      expect(screen.getByLabelText('Save task')).toBeEnabled();
     });
 
     it('shows a validation error once the name field is cleared after being typed in', async () => {
@@ -163,7 +163,7 @@ describe('AddTask', () => {
       fireEvent.changeText(input, '');
 
       await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
-      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
+      expect(screen.getByLabelText('Save task')).toBeDisabled();
     });
 
     it('keeps the name field as a plain text input once a name is typed, with no separate edit control', async () => {
@@ -185,7 +185,7 @@ describe('AddTask', () => {
       fireEvent.changeText(input, '');
 
       await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
-      expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
+      expect(screen.getByLabelText('Save task')).toBeDisabled();
     });
   });
 
@@ -294,7 +294,7 @@ describe('AddTask', () => {
   });
 
   describe('saving', () => {
-    it('creates the task with the entered values and navigates back when Save is pressed', async () => {
+    it('creates the task with the entered values and navigates back when the save action is pressed', async () => {
       const back = jest.fn();
       const addDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
@@ -309,7 +309,7 @@ describe('AddTask', () => {
       await fireEvent.press(screen.getByLabelText('Edit task duration'));
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
-      fireEvent.press(screen.getByRole('button', { name: 'Save task' }));
+      fireEvent.press(screen.getByLabelText('Save task'));
 
       expect(addDraftTask).toHaveBeenCalledWith({
         name: 'Brush teeth',
@@ -321,22 +321,6 @@ describe('AddTask', () => {
   });
 
   describe('discard action', () => {
-    it('renders an accessible discard action that navigates back without persisting', async () => {
-      const back = jest.fn();
-      const addDraftTask = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ addDraftTask });
-      await renderScreen();
-
-      const input = screen.getByLabelText('Task name');
-      fireEvent.changeText(input, 'Brush teeth');
-      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
-      fireEvent.press(screen.getByRole('button', { name: 'Discard' }));
-
-      expect(addDraftTask).not.toHaveBeenCalled();
-      expect(back).toHaveBeenCalled();
-    });
-
     it('does not render a delete action', async () => {
       await renderScreen();
 

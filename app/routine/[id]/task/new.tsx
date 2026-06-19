@@ -12,16 +12,19 @@ const DEFAULT_TASK_DURATION_SECONDS = 60;
 
 /**
  * Add-task screen: name, icon, and duration via shared `TaskFields`, with
- * unsaved-changes protection on back/discard. Only reachable from the
- * routine detail screen's edit mode, so it reads/writes the in-progress
- * `draftRoutine` (see docs/adr/0012-routine-edit-mode-draft-session.md)
- * rather than the persisted routine. Like the create-routine screen, all
- * fields are local draft state until "Save task" calls `addDraftTask` —
- * nothing is persisted here; the new task only reaches storage when the
- * routine draft itself is saved (contrast with the edit-task screen, which
- * applies icon/duration changes to the draft immediately on change). The
- * name field is a plain always-editable `TextInput` (see `TaskFields`) bound
- * to local `draftName` state; `hasTouchedName` only gates when the "can't be
+ * unsaved-changes protection on back. Saving is a "check" action in the
+ * appbar; discarding is handled entirely by the back button (hardware or
+ * appbar), which prompts via a confirmation dialog rather than a dedicated
+ * on-screen discard control. Only reachable from the routine detail
+ * screen's edit mode, so it reads/writes the in-progress `draftRoutine`
+ * (see docs/adr/0012-routine-edit-mode-draft-session.md) rather than the
+ * persisted routine. Like the create-routine screen, all fields are local
+ * draft state until the save action calls `addDraftTask` — nothing is
+ * persisted here; the new task only reaches storage when the routine draft
+ * itself is saved (contrast with the edit-task screen, which applies
+ * icon/duration changes to the draft immediately on change). The name
+ * field is a plain always-editable `TextInput` (see `TaskFields`) bound to
+ * local `draftName` state; `hasTouchedName` only gates when the "can't be
  * empty" error is shown, so it doesn't flash before the user has typed
  * anything.
  */
@@ -103,6 +106,14 @@ export default function AddTask() {
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
         <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
+        <Appbar.Content title="" />
+        <Appbar.Action
+          icon="check"
+          accessibilityLabel="Save task"
+          rippleColor="transparent"
+          disabled={isSaveDisabled}
+          onPress={handleSave}
+        />
       </Appbar.Header>
       {routine && (
         <View style={styles.content}>
@@ -122,25 +133,6 @@ export default function AddTask() {
             onOpenDurationPicker={handleOpenDurationPicker}
             onCloseDurationPicker={() => setIsDurationPickerOpen(false)}
           />
-
-          <View style={styles.actionsRow}>
-            <Button
-              mode="outlined"
-              buttonColor={paperTheme.colors.surface}
-              style={styles.actionButton}
-              onPress={() => router.back()}
-            >
-              Discard
-            </Button>
-            <Button
-              mode="contained"
-              style={styles.actionButton}
-              onPress={handleSave}
-              disabled={isSaveDisabled}
-            >
-              Save task
-            </Button>
-          </View>
         </View>
       )}
       <Portal>
@@ -167,13 +159,5 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 16,
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginTop: 24,
-  },
-  actionButton: {
-    flex: 1,
   },
 });
