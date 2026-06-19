@@ -156,8 +156,8 @@ export default function RoutineDetail() {
       </Appbar.Header>
       {routine && (
         <View style={styles.content}>
-          {mode === 'edit' ? (
-            <>
+          <View style={styles.titleRow}>
+            {mode === 'edit' ? (
               <TextInput
                 mode="flat"
                 dense
@@ -172,16 +172,16 @@ export default function RoutineDetail() {
                 style={styles.nameInput}
                 contentStyle={paperTheme.fonts.headlineMedium}
               />
-              {isNameDraftEmpty && (
-                <HelperText type="error" visible>
-                  {"Routine name can't be empty"}
-                </HelperText>
-              )}
-            </>
-          ) : (
-            <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
-              {routine.name}
-            </Text>
+            ) : (
+              <Text variant="headlineMedium" numberOfLines={1}>
+                {routine.name}
+              </Text>
+            )}
+          </View>
+          {mode === 'edit' && isNameDraftEmpty && (
+            <HelperText type="error" visible>
+              {"Routine name can't be empty"}
+            </HelperText>
           )}
           {mode === 'edit' ? (
             <View style={styles.scheduleRow}>
@@ -363,11 +363,13 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
   },
-  nameText: {
+  titleRow: {
+    height: 48,
     marginTop: 8,
+    justifyContent: 'center',
+    overflow: 'hidden',
   },
   nameInput: {
-    marginTop: 8,
     height: 40,
     backgroundColor: 'transparent',
     paddingHorizontal: 0,
