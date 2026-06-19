@@ -238,7 +238,7 @@ export default function RoutineDetail() {
         <Appbar.Content title="" />
         {mode === 'view' && (
           <>
-            <Appbar.Action icon="pencil" accessibilityLabel="Edit routine" rippleColor="transparent" onPress={handleEditPress} />
+            <Appbar.Action icon="pencil" accessibilityLabel="Edit routine" rippleColor="transparent" style={styles.appbarActionTight} onPress={handleEditPress} />
             <Appbar.Action icon="delete" accessibilityLabel="Delete routine" rippleColor="transparent" onPress={() => setIsDeleteDialogVisible(true)} />
           </>
         )}
@@ -528,5 +528,10 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: 24,
+  },
+  // Halves the default IconButton margin (6 on every side) on the side
+  // facing the adjacent delete action, tightening the gap between them.
+  appbarActionTight: {
+    marginRight: 0,
   },
 });

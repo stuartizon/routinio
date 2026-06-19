@@ -128,6 +128,7 @@ export function TaskRow({
               iconColor={colors.outline}
               rippleColor="transparent"
               accessibilityLabel={`Edit ${task.name}`}
+              style={styles.editButton}
               onPress={onEdit}
             />
           </Animated.View>
@@ -204,5 +205,10 @@ const styles = StyleSheet.create({
   },
   divider: {
     marginHorizontal: 16,
+  },
+  // Halves the default IconButton margin (6 on every side) on the side
+  // facing the adjacent delete control, tightening the gap between them.
+  editButton: {
+    marginRight: 0,
   },
 });
