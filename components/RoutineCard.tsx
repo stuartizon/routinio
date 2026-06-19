@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import type { AccessibilityActionEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
-import { Icon, IconButton, Text, TouchableRipple, useTheme } from 'react-native-paper';
+import { Icon, IconButton, Surface, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { formatDuration, formatTime } from '../utils/time';
 import type { Routine } from '../types/routine';
@@ -90,64 +90,69 @@ export function RoutineCard({
   }
 
   return (
-    <TouchableRipple
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`Edit ${routine.name}`}
+    <Surface
+      elevation={isActive ? 2 : 1}
       style={[
         styles.card,
         { backgroundColor: isActive ? colors.elevation.level3 : colors.surface },
       ]}
     >
-      <View style={styles.row}>
-        <IconButton
-          icon="drag-horizontal-variant"
-          iconColor={colors.outline}
-          rippleColor="transparent"
-          accessibilityLabel={`Reorder ${routine.name}`}
-          accessibilityActions={accessibilityActions}
-          onAccessibilityAction={handleAccessibilityAction}
-          onPressIn={handleDragStart}
-        />
-        <View style={styles.info}>
-          <Text variant="titleMedium">{routine.name}</Text>
-          <View style={[styles.detail, styles.timeRow]}>
-            {routine.notificationMode === 'notification' ? (
-              <>
-                <View style={styles.timeIcon}>
-                  <Icon source="bell-outline" size={16} color={colors.onSurfaceVariant} />
-                </View>
-                <Text variant="bodyMedium" style={styles.timeText}>
-                  {formatTime(routine.time)} · <FrequencyLabel frequency={routine.frequency} />
-                </Text>
-              </>
-            ) : (
-              <>
-                <View style={styles.timeIcon}>
-                  <Icon source="bell-off-outline" size={16} color={colors.onSurfaceVariant} />
-                </View>
-                <Text variant="bodyMedium" style={styles.timeText}>Manual only</Text>
-              </>
-            )}
+      <TouchableRipple
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`Edit ${routine.name}`}
+        style={styles.touchable}
+      >
+        <View style={styles.row}>
+          <IconButton
+            icon="drag-horizontal-variant"
+            iconColor={colors.outline}
+            rippleColor="transparent"
+            accessibilityLabel={`Reorder ${routine.name}`}
+            accessibilityActions={accessibilityActions}
+            onAccessibilityAction={handleAccessibilityAction}
+            onPressIn={handleDragStart}
+          />
+          <View style={styles.info}>
+            <Text variant="titleMedium">{routine.name}</Text>
+            <View style={[styles.detail, styles.timeRow]}>
+              {routine.notificationMode === 'notification' ? (
+                <>
+                  <View style={styles.timeIcon}>
+                    <Icon source="bell-outline" size={16} color={colors.onSurfaceVariant} />
+                  </View>
+                  <Text variant="bodyMedium" style={styles.timeText}>
+                    {formatTime(routine.time)} · <FrequencyLabel frequency={routine.frequency} />
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <View style={styles.timeIcon}>
+                    <Icon source="bell-off-outline" size={16} color={colors.onSurfaceVariant} />
+                  </View>
+                  <Text variant="bodyMedium" style={styles.timeText}>Manual only</Text>
+                </>
+              )}
+            </View>
+            <Text variant="bodySmall" style={styles.detail}>
+              {routine.tasks.length === 0
+                ? 'No tasks'
+                : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalSeconds)}`}
+            </Text>
           </View>
-          <Text variant="bodySmall" style={styles.detail}>
-            {routine.tasks.length === 0
-              ? 'No tasks'
-              : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalSeconds)}`}
-          </Text>
+          <IconButton
+            icon="play"
+            size={35}
+            accessibilityLabel={`Start ${routine.name}`}
+            iconColor={hasNoTasks ? colors.onSurfaceDisabled : isPlayPressed ? colors.primary : '#000000'}
+            rippleColor="transparent"
+            onPress={handlePlayPress}
+            onPressIn={handlePlayPressIn}
+            onPressOut={handlePlayPressOut}
+          />
         </View>
-        <IconButton
-          icon="play"
-          size={35}
-          accessibilityLabel={`Start ${routine.name}`}
-          iconColor={hasNoTasks ? colors.onSurfaceDisabled : isPlayPressed ? colors.primary : '#000000'}
-          rippleColor="transparent"
-          onPress={handlePlayPress}
-          onPressIn={handlePlayPressIn}
-          onPressOut={handlePlayPressOut}
-        />
-      </View>
-    </TouchableRipple>
+      </TouchableRipple>
+    </Surface>
   );
 }
 
@@ -156,6 +161,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 12,
     borderRadius: 28,
+  },
+  touchable: {
+    borderRadius: 28,
+    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
