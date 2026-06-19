@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, FlatList, StyleSheet, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
-import { Appbar, Button, Dialog, Divider, FAB, HelperText, Icon, Portal, Snackbar, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, Divider, FAB, HelperText, Icon, Portal, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccentChip } from '../../components/AccentChip';
@@ -38,7 +38,12 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * `commitNameEdit` runs on blur/submit and again when leaving edit mode.
  * `dragIndices` tracks where a task currently being dragged would land,
  * purely to preview rounded-corner placement (`getDisplayIndex`) on the
- * first/last row during the gesture.
+ * first/last row during the gesture. The task list (in either mode) is
+ * wrapped in a `Surface` purely for its elevation/shadow, matching
+ * `RoutineCard`'s treatment — its `backgroundColor` is set to match the
+ * screen background rather than relying on overflow clipping, since the
+ * rounded card look already comes from each `TaskRow`'s own first/last
+ * corner rounding.
  */
 export default function RoutineDetail() {
   const paperTheme = useTheme();
@@ -256,66 +261,73 @@ export default function RoutineDetail() {
               </EmptyTaskList>
             </View>
           ) : mode === 'edit' ? (
-            <DraggableFlatList
-              data={routine.tasks}
-              keyExtractor={(task) => task.id}
-              containerStyle={[styles.taskListContainer, { marginBottom: insets.bottom }]}
-              style={styles.taskList}
-              contentContainerStyle={styles.taskListContent}
-              renderItem={({ item, getIndex, drag, isActive }) => {
-                const index = getIndex();
-                const lastIndex = routine.tasks.length - 1;
+            <Surface
+              elevation={1}
+              style={[styles.taskListSurface, { backgroundColor: paperTheme.colors.background, marginBottom: insets.bottom }]}
+            >
+              <DraggableFlatList
+                data={routine.tasks}
+                keyExtractor={(task) => task.id}
+                containerStyle={styles.taskListContainer}
+                style={styles.taskList}
+                contentContainerStyle={styles.taskListContent}
+                renderItem={({ item, getIndex, drag, isActive }) => {
+                  const index = getIndex();
+                  const lastIndex = routine.tasks.length - 1;
 
-                let isFirst = index === 0;
-                let isLast = index === lastIndex;
+                  let isFirst = index === 0;
+                  let isLast = index === lastIndex;
 
-                if (isActive) {
-                  isFirst = false;
-                  isLast = false;
-                } else if (dragIndices && index !== undefined) {
-                  const displayIndex = getDisplayIndex(index, dragIndices.from, dragIndices.to);
-                  isFirst = displayIndex === 0;
-                  isLast = displayIndex === lastIndex;
-                }
+                  if (isActive) {
+                    isFirst = false;
+                    isLast = false;
+                  } else if (dragIndices && index !== undefined) {
+                    const displayIndex = getDisplayIndex(index, dragIndices.from, dragIndices.to);
+                    isFirst = displayIndex === 0;
+                    isLast = displayIndex === lastIndex;
+                  }
 
-                return (
+                  return (
+                    <TaskRow
+                      task={item}
+                      onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
+                      onDrag={drag}
+                      isActive={isActive}
+                      isFirst={isFirst}
+                      isLast={isLast}
+                      onMoveUp={() => index !== undefined && moveTask(routine.id, index, index - 1)}
+                      onMoveDown={() => index !== undefined && moveTask(routine.id, index, index + 1)}
+                    />
+                  );
+                }}
+                onDragBegin={(index) => setDragIndices({ from: index, to: index })}
+                onPlaceholderIndexChange={(to) => setDragIndices((current) => (current ? { ...current, to } : current))}
+                onDragEnd={({ from, to }) => {
+                  moveTask(routine.id, from, to);
+                  setDragIndices(null);
+                }}
+                animationConfig={{ stiffness: 400 }}
+                ListFooterComponent={deleteRoutineButton}
+              />
+            </Surface>
+          ) : (
+            <Surface elevation={1} style={[styles.taskListSurface, { backgroundColor: paperTheme.colors.background }]}>
+              <FlatList
+                data={routine.tasks}
+                keyExtractor={(task) => task.id}
+                style={styles.taskList}
+                contentContainerStyle={[styles.taskListContent, { paddingBottom: insets.bottom }]}
+                renderItem={({ item, index }) => (
                   <TaskRow
                     task={item}
+                    editable={false}
                     onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
-                    onDrag={drag}
-                    isActive={isActive}
-                    isFirst={isFirst}
-                    isLast={isLast}
-                    onMoveUp={() => index !== undefined && moveTask(routine.id, index, index - 1)}
-                    onMoveDown={() => index !== undefined && moveTask(routine.id, index, index + 1)}
+                    isFirst={index === 0}
+                    isLast={index === routine.tasks.length - 1}
                   />
-                );
-              }}
-              onDragBegin={(index) => setDragIndices({ from: index, to: index })}
-              onPlaceholderIndexChange={(to) => setDragIndices((current) => (current ? { ...current, to } : current))}
-              onDragEnd={({ from, to }) => {
-                moveTask(routine.id, from, to);
-                setDragIndices(null);
-              }}
-              animationConfig={{ stiffness: 400 }}
-              ListFooterComponent={deleteRoutineButton}
-            />
-          ) : (
-            <FlatList
-              data={routine.tasks}
-              keyExtractor={(task) => task.id}
-              style={styles.taskListView}
-              contentContainerStyle={[styles.taskListContent, { paddingBottom: insets.bottom }]}
-              renderItem={({ item, index }) => (
-                <TaskRow
-                  task={item}
-                  editable={false}
-                  onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
-                  isFirst={index === 0}
-                  isLast={index === routine.tasks.length - 1}
-                />
-              )}
-            />
+                )}
+              />
+            </Surface>
           )}
           {mode === 'edit' && (
             <FAB
@@ -387,16 +399,16 @@ const styles = StyleSheet.create({
   summaryText: {
     marginHorizontal: 12,
   },
-  taskListContainer: {
+  taskListSurface: {
     flex: 1,
     marginTop: 16,
+    borderRadius: 28,
+  },
+  taskListContainer: {
+    flex: 1,
   },
   taskList: {
     flex: 1,
-  },
-  taskListView: {
-    flex: 1,
-    marginTop: 16,
   },
   taskListContent: {
     // Ends the last task halfway up the FAB (16dp FAB margin + half of its
