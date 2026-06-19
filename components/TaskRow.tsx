@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import type { AccessibilityActionEvent } from 'react-native';
 import { Image, StyleSheet, View } from 'react-native';
-import Animated, { FadeInLeft, FadeOutLeft, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight, LinearTransition } from 'react-native-reanimated';
 import { Divider, IconButton, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { getTaskIcon } from '../constants/taskIcons';
@@ -12,6 +12,7 @@ interface TaskRowProps {
   task: Task;
   onPress?: () => void;
   onDrag?: () => void;
+  onDelete?: () => void;
   isActive?: boolean;
   isFirst?: boolean;
   isLast?: boolean;
@@ -24,25 +25,31 @@ interface TaskRowProps {
  * One row in the task list on the routine view/edit screens: icon, name,
  * duration. Not meant to be used standalone — rows are rendered inside a
  * single rounded card, so `isFirst`/`isLast` round only the outer corners
- * and suppress the divider after the last row. Also hosts the drag handle
- * and the accessible move-up/move-down alternative for reordering. When
- * `editable` is `false` (read-only view screen), the drag handle is
- * omitted entirely rather than hidden in place, so the icon/name/duration
- * columns start flush left (with their own small inset, see `pressableInset`)
- * instead of leaving a reserved gap. The view and edit screens share a
- * single `DraggableFlatList`/row instance and just flip `editable` as the
- * routine detail screen's mode changes, so the handle's mount/unmount
- * (animated with `FadeInLeft`/`FadeOutLeft`) and the resulting shift of the
- * icon/name/duration columns (animated via the `layout` transition on their
- * wrapping `Animated.View`) play out as smooth in-place transitions rather
- * than a hard cut. `onPress` is only passed by the edit-mode screen (to
- * navigate to the task's edit screen); when omitted, the row is presented
- * as non-interactive rather than an inert "Edit" button.
+ * and suppress the divider after the last row. Also hosts the drag handle,
+ * a delete control, and the accessible move-up/move-down alternative for
+ * reordering. When `editable` is `false` (read-only view screen), the drag
+ * handle and delete control are omitted entirely rather than hidden in
+ * place, so the icon/name/duration columns start flush left (with their own
+ * small inset, see `pressableInset`) instead of leaving a reserved gap. The
+ * view and edit screens share a single `DraggableFlatList`/row instance and
+ * just flip `editable` as the routine detail screen's mode changes, so the
+ * handle/delete control's mount/unmount (animated with
+ * `FadeInLeft`/`FadeOutLeft` and `FadeInRight`/`FadeOutRight` respectively)
+ * and the resulting shift of the icon/name/duration columns (animated via
+ * the `layout` transition on their wrapping `Animated.View`) play out as
+ * smooth in-place transitions rather than a hard cut. `onPress` is only
+ * passed by the edit-mode screen (to navigate to the task's edit screen);
+ * when omitted, the row is presented as non-interactive rather than an
+ * inert "Edit" button. `onDelete` is called when the delete control is
+ * pressed — the row itself shows no confirmation, that's the caller's
+ * responsibility (the routine detail screen shows a confirmation dialog
+ * before actually removing the task from the draft).
  */
 export function TaskRow({
   task,
   onPress,
   onDrag,
+  onDelete,
   isActive = false,
   isFirst = false,
   isLast = false,
@@ -117,6 +124,17 @@ export function TaskRow({
             </>
           </TouchableRipple>
         </Animated.View>
+        {editable && (
+          <Animated.View entering={FadeInRight.duration(180)} exiting={FadeOutRight.duration(180)}>
+            <IconButton
+              icon="delete"
+              iconColor={colors.outline}
+              rippleColor="transparent"
+              accessibilityLabel={`Delete ${task.name}`}
+              onPress={onDelete}
+            />
+          </Animated.View>
+        )}
       </View>
       {!isLast && <Divider testID="task-divider" style={styles.divider} />}
     </View>

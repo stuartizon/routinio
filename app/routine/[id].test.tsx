@@ -665,6 +665,72 @@ describe('RoutineDetail', () => {
     });
   });
 
+  describe('deleting a task', () => {
+    it('shows a delete control on each task in edit mode', async () => {
+      await renderScreen();
+      await enterEditMode();
+
+      expect(screen.getByLabelText('Delete Wake up')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Delete Stretch')).toBeOnTheScreen();
+    });
+
+    it('does not show a delete control in view mode', async () => {
+      await renderScreen();
+
+      expect(screen.queryByLabelText('Delete Wake up')).toBeNull();
+    });
+
+    it('shows a confirmation dialog when a task delete control is pressed', async () => {
+      await renderScreen();
+      await enterEditMode();
+
+      fireEvent.press(screen.getByLabelText('Delete Wake up'));
+
+      expect(await screen.findByText('Delete this task?')).toBeOnTheScreen();
+      expect(screen.getByText('This will remove it from the routine.')).toBeOnTheScreen();
+    });
+
+    it('keeps the task and stays in edit mode when the dialog is cancelled', async () => {
+      const deleteDraftTask = jest.fn();
+      mockRoutines({ deleteDraftTask });
+      await renderScreen();
+      await enterEditMode();
+
+      fireEvent.press(screen.getByLabelText('Delete Wake up'));
+      await screen.findByText('Delete this task?');
+      fireEvent.press(screen.getByText('Cancel'));
+
+      expect(deleteDraftTask).not.toHaveBeenCalled();
+      expect(screen.getByText('Wake up')).toBeOnTheScreen();
+    });
+
+    it('deletes the task from the draft when confirmed', async () => {
+      const deleteDraftTask = jest.fn();
+      mockRoutines({ deleteDraftTask });
+      await renderScreen();
+      await enterEditMode();
+
+      fireEvent.press(screen.getByLabelText('Delete Wake up'));
+      await screen.findByText('Delete this task?');
+      fireEvent.press(screen.getByText('Delete'));
+
+      expect(deleteDraftTask).toHaveBeenCalledWith('wake');
+    });
+
+    it('dismisses the confirmation dialog instead of exiting edit mode when the hardware back button is pressed while it is open', async () => {
+      await renderScreen();
+      await enterEditMode();
+
+      fireEvent.press(screen.getByLabelText('Delete Wake up'));
+      await screen.findByText('Delete this task?');
+
+      const handled = await pressHardwareBack();
+
+      expect(handled).toBe(true);
+      expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
+    });
+  });
+
   describe('deleting the routine', () => {
     it('shows a confirmation dialog when the delete action is pressed', async () => {
       await renderScreen();

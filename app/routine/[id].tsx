@@ -64,16 +64,22 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * render the same `DraggableFlatList` (see
  * docs/adr/0011-unified-task-list-for-view-and-edit-modes.md) — `renderItem`
  * derives an `editable` flag from `mode` and only wires up
- * `onPress`/`onDrag`/`onMoveUp`/`onMoveDown` when it's true, so dragging can
- * only ever be initiated from edit mode even though the list type doesn't
- * change. Sharing one list also means the same `TaskRow` instances persist
- * across the mode switch, which is what lets `TaskRow`'s internal
- * animations (drag handle fade, content reflow) play smoothly instead of
- * popping. The task list (in either mode) is wrapped in a `Surface` purely
- * for its elevation/shadow, matching `RoutineCard`'s treatment — its
- * `backgroundColor` is set to match the screen background rather than
- * relying on overflow clipping, since the rounded card look already comes
- * from each `TaskRow`'s own first/last corner rounding.
+ * `onPress`/`onDrag`/`onMoveUp`/`onMoveDown`/`onDelete` when it's true, so
+ * dragging and deleting can only ever be initiated from edit mode even
+ * though the list type doesn't change. Sharing one list also means the same
+ * `TaskRow` instances persist across the mode switch, which is what lets
+ * `TaskRow`'s internal animations (drag handle fade, delete control fade,
+ * content reflow) play smoothly instead of popping. The task list (in
+ * either mode) is wrapped in a `Surface` purely for its elevation/shadow,
+ * matching `RoutineCard`'s treatment — its `backgroundColor` is set to
+ * match the screen background rather than relying on overflow clipping,
+ * since the rounded card look already comes from each `TaskRow`'s own
+ * first/last corner rounding. Deleting a task (the per-row delete control,
+ * edit mode only) shows its own confirmation dialog keyed by
+ * `taskPendingDeleteId` — the id of the task pending confirmation, or
+ * `null` when no dialog is open — and on confirm calls `deleteDraftTask`,
+ * mutating only the draft like every other edit-mode change; it's separate
+ * from `isDeleteDialogVisible`, which confirms deleting the whole routine.
  */
 export default function RoutineDetail() {
   const paperTheme = useTheme();
@@ -90,6 +96,7 @@ export default function RoutineDetail() {
     renameDraftRoutine,
     updateDraftRoutineSchedule,
     moveDraftTask,
+    deleteDraftTask,
   } = useRoutinesContext();
   const notificationPermission = useNotificationPermission();
   const routine = routines.find((candidate) => candidate.id === id);
@@ -100,6 +107,7 @@ export default function RoutineDetail() {
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
+  const [taskPendingDeleteId, setTaskPendingDeleteId] = useState<string | null>(null);
   const [isTimeSheetOpen, setIsTimeSheetOpen] = useState(false);
   const [isFrequencySheetOpen, setIsFrequencySheetOpen] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
@@ -160,6 +168,10 @@ export default function RoutineDetail() {
       setIsDeleteDialogVisible(false);
       return;
     }
+    if (taskPendingDeleteId) {
+      setTaskPendingDeleteId(null);
+      return;
+    }
     if (isDiscardDialogVisible) {
       setIsDiscardDialogVisible(false);
       return;
@@ -192,6 +204,15 @@ export default function RoutineDetail() {
     deleteRoutine(routine.id);
     setIsDeleteDialogVisible(false);
     router.back();
+  }
+
+  function handleConfirmDeleteTask() {
+    if (!taskPendingDeleteId) {
+      return;
+    }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    deleteDraftTask(taskPendingDeleteId);
+    setTaskPendingDeleteId(null);
   }
 
   useEffect(() => {
@@ -374,6 +395,7 @@ export default function RoutineDetail() {
                       isLast={isLast}
                       onMoveUp={editable ? () => index !== undefined && moveDraftTask(index, index - 1) : undefined}
                       onMoveDown={editable ? () => index !== undefined && moveDraftTask(index, index + 1) : undefined}
+                      onDelete={editable ? () => setTaskPendingDeleteId(item.id) : undefined}
                     />
                   );
                 }}
@@ -406,6 +428,18 @@ export default function RoutineDetail() {
           <Dialog.Actions>
             <Button onPress={() => setIsDeleteDialogVisible(false)}>Cancel</Button>
             <Button onPress={handleDelete} textColor={paperTheme.colors.error}>Delete</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+      <Portal>
+        <Dialog visible={taskPendingDeleteId !== null} onDismiss={() => setTaskPendingDeleteId(null)}>
+          <Dialog.Title>Delete this task?</Dialog.Title>
+          <Dialog.Content>
+            <Text variant="bodyMedium">This will remove it from the routine.</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setTaskPendingDeleteId(null)}>Cancel</Button>
+            <Button onPress={handleConfirmDeleteTask} textColor={paperTheme.colors.error}>Delete</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>

@@ -213,6 +213,29 @@ describe('TaskRow', () => {
     });
   });
 
+  describe('deleting', () => {
+    it('has an accessible delete control', async () => {
+      await renderWithPaper(wakeUpTask);
+
+      expect(screen.getByLabelText('Delete Wake up')).toBeOnTheScreen();
+    });
+
+    it('calls onDelete when the delete control is pressed', async () => {
+      const onDelete = jest.fn();
+      await renderWithPaper(wakeUpTask, { onDelete });
+
+      fireEvent.press(screen.getByLabelText('Delete Wake up'));
+
+      expect(onDelete).toHaveBeenCalled();
+    });
+
+    it('omits the delete control when editable is false', async () => {
+      await renderWithPaper(wakeUpTask, { editable: false });
+
+      expect(screen.queryByLabelText('Delete Wake up')).toBeNull();
+    });
+  });
+
   describe('divider', () => {
     it('renders a divider below the task when it is not the last', async () => {
       await renderWithPaper(wakeUpTask, { isLast: false });
