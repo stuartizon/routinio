@@ -12,13 +12,15 @@ have a one-time download price in future.
 ## Stack
 
 - [Expo](https://expo.dev) — React Native toolchain
-- TypeScript
+- [TypeScript](https://www.typescriptlang.org)
 - Android only for now (Material Design)
 - [expo-router](https://docs.expo.dev/router/introduction/) — file-based navigation
 - [React Native Paper](https://callstack.github.io/react-native-paper/) — Material components
-- `@react-native-async-storage/async-storage` — on-device persistence
-- `react-native-draggable-flatlist` (with `react-native-reanimated` and
-  `react-native-gesture-handler`) — drag-to-reorder routines
+- [`@react-native-async-storage/async-storage`](https://react-native-async-storage.github.io/async-storage/) — on-device persistence
+- [`react-native-draggable-flatlist`](https://github.com/computerjazz/react-native-draggable-flatlist)
+  (with [`react-native-reanimated`](https://docs.swmansion.com/react-native-reanimated/) and
+  [`react-native-gesture-handler`](https://docs.swmansion.com/react-native-gesture-handler/)) — drag-to-reorder routines
+- [`expo-notifications`](https://docs.expo.dev/versions/latest/sdk/notifications/) — local notification reminders per routine
 
 ## Commands
 
@@ -34,15 +36,27 @@ have a one-time download price in future.
 
 This project targets **Expo SDK 54** so it works with the Expo Go app from the Play Store. New projects scaffolded with `create-expo-app` default to SDK 56, which requires installing a separate Expo Go build from [expo.dev/go](https://expo.dev/go) (not available on the Play Store yet).
 
+Notifications are the one exception: `expo-notifications` was removed from
+Expo Go in SDK 53, so testing reminders requires a development build or EAS
+preview APK — Expo Go can't schedule or receive them.
+
 ## Status
 
-Home screen ("My Routines" list) is in place, showing persisted routines or
-an empty state, with drag-to-reorder (and an accessible move up/down
-alternative for screen readers). Navigation uses expo-router file-based
-routing (`app/`) to a routine detail screen, where the routine name can be
-edited, and tasks can be reordered (drag or accessible move up/down) and
-edited (name and duration via a dialog). Routine creation and running a
-routine are not yet implemented.
+Home screen ("My Routines" list) shows persisted routines or an empty
+state, with drag-to-reorder (and an accessible move up/down alternative for
+screen readers) and a play button to start each routine. Routines can be
+created, renamed, and deleted, and their schedule (time of day, frequency,
+notification mode) edited. Tasks within a routine can be added, edited
+(name, duration, icon), reordered (drag or accessible move up/down), and
+removed.
+
+Running a routine is implemented: a dedicated run screen steps through each
+task with a countdown timer (switching to an overtime count-up if a task
+runs long), letting the user complete or skip each task, then shows a
+completion summary. Local notifications can remind the user at a routine's
+scheduled time, with a per-routine mode (manual, notification, or a
+reserved future "alarm" mode) and a home-screen banner if notification
+permission is denied.
 
 ## License
 
