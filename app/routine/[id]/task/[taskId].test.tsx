@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import { BackHandler } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 
@@ -15,7 +14,6 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(),
 }));
 
-const mockImpactAsync = Haptics.impactAsync as jest.Mock;
 const mockUseRoutines = useRoutinesContext as jest.MockedFunction<typeof useRoutinesContext>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 const mockUseLocalSearchParams = useLocalSearchParams as jest.MockedFunction<typeof useLocalSearchParams>;
@@ -89,10 +87,10 @@ describe('TaskDetail', () => {
     jest.resetAllMocks();
   });
 
-  it('renders the task name', async () => {
+  it('renders the task name in an always-editable field', async () => {
     await renderScreen();
 
-    expect(screen.getByText('Wake up')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Task name')).toHaveDisplayValue('Wake up');
   });
 
   it('renders the duration on the chip', async () => {
@@ -142,55 +140,27 @@ describe('TaskDetail', () => {
   });
 
   describe('editing the task name', () => {
-    it('has an accessible edit control', async () => {
+    it('shows placeholder text in the name field', async () => {
       await renderScreen();
 
-      expect(screen.getByLabelText('Edit task name')).toBeOnTheScreen();
+      expect(screen.getByPlaceholderText('e.g. Brush teeth')).toBeOnTheScreen();
     });
 
-    it('shows an editable field pre-filled with the current name when pressed', async () => {
+    it('does not show a delete or edit control next to the name', async () => {
       await renderScreen();
 
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-
-      await waitFor(() => expect(screen.getByDisplayValue('Wake up')).toBeOnTheScreen());
+      expect(screen.queryByLabelText('Edit task name')).toBeNull();
     });
 
-    it('shows placeholder text in the name field while editing', async () => {
-      await renderScreen();
-
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-
-      await waitFor(() => expect(screen.getByPlaceholderText('e.g. Brush teeth')).toBeOnTheScreen());
-    });
-
-    it('updates the displayed name and persists it when editing is submitted', async () => {
+    it('updates the displayed name and persists it on every keystroke', async () => {
       const updateDraftTask = jest.fn();
       mockRoutines({ updateDraftTask });
       await renderScreen();
 
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
+      const input = screen.getByLabelText('Task name');
       fireEvent.changeText(input, 'Wake up slowly');
+
       await waitFor(() => expect(screen.getByDisplayValue('Wake up slowly')).toBeOnTheScreen());
-      fireEvent(input, 'submitEditing');
-
-      await waitFor(() => expect(screen.getByText('Wake up slowly')).toBeOnTheScreen());
-      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Wake up slowly' });
-    });
-
-    it('updates the displayed name and persists it when the field loses focus', async () => {
-      const updateDraftTask = jest.fn();
-      mockRoutines({ updateDraftTask });
-      await renderScreen();
-
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
-      fireEvent.changeText(input, 'Wake up slowly');
-      await waitFor(() => expect(screen.getByDisplayValue('Wake up slowly')).toBeOnTheScreen());
-      fireEvent(input, 'blur');
-
-      await waitFor(() => expect(screen.getByText('Wake up slowly')).toBeOnTheScreen());
       expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Wake up slowly' });
     });
 
@@ -199,77 +169,27 @@ describe('TaskDetail', () => {
       mockRoutines({ updateDraftTask });
       await renderScreen();
 
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
+      const input = screen.getByLabelText('Task name');
       fireEvent.changeText(input, '   ');
-      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
-      fireEvent(input, 'submitEditing');
 
       await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
       expect(updateDraftTask).not.toHaveBeenCalled();
-      expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
+      expect(screen.getByDisplayValue('   ')).toBeOnTheScreen();
     });
 
-    it('commits and persists the edited name when the icon preview is pressed', async () => {
-      const updateDraftTask = jest.fn();
-      mockRoutines({ updateDraftTask });
-      await renderScreen();
-
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
-      fireEvent.changeText(input, 'Wake up slowly');
-      await waitFor(() => expect(screen.getByDisplayValue('Wake up slowly')).toBeOnTheScreen());
-      await fireEvent.press(screen.getByLabelText('Choose task icon'));
-
-      expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
-      expect(screen.queryByLabelText('Task name')).toBeNull();
-      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Wake up slowly' });
-    });
-
-    it('commits and persists the edited name when the duration chip is pressed', async () => {
-      const updateDraftTask = jest.fn();
-      mockRoutines({ updateDraftTask });
-      await renderScreen();
-
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
-      fireEvent.changeText(input, 'Wake up slowly');
-      await waitFor(() => expect(screen.getByDisplayValue('Wake up slowly')).toBeOnTheScreen());
-      await fireEvent.press(screen.getByLabelText('Edit task duration'));
-
-      expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
-      expect(screen.queryByLabelText('Task name')).toBeNull();
-      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Wake up slowly' });
-    });
-
-    it('keeps the editable field with a validation error when the icon preview is pressed while the name is cleared', async () => {
-      await renderScreen();
-
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
-      fireEvent.changeText(input, '   ');
-      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
-      await fireEvent.press(screen.getByLabelText('Choose task icon'));
-
-      expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen();
-      expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
-    });
-
-    it('does not persist and navigates back when navigating back after clearing the name field', async () => {
+    it('does not persist and navigates back directly when navigating back after clearing the name field', async () => {
       const back = jest.fn();
       const updateDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
       mockRoutines({ updateDraftTask });
       await renderScreen();
 
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      const input = await screen.findByLabelText('Task name');
+      const input = screen.getByLabelText('Task name');
       fireEvent.changeText(input, '   ');
       await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
       fireEvent.press(screen.getByLabelText('Back'));
 
       expect(updateDraftTask).not.toHaveBeenCalled();
-      expect(screen.queryByText('Discard changes?')).toBeNull();
       expect(back).toHaveBeenCalled();
     });
   });
@@ -373,59 +293,10 @@ describe('TaskDetail', () => {
   });
 
   describe('deleting the task', () => {
-    it('renders an accessible delete action', async () => {
+    it('does not render a delete action, since deletion is handled from the routine edit screen', async () => {
       await renderScreen();
 
-      expect(screen.getByText('Delete task')).toBeOnTheScreen();
-    });
-
-    it('shows a confirmation dialog when the delete action is pressed', async () => {
-      await renderScreen();
-
-      fireEvent.press(screen.getByText('Delete task'));
-
-      expect(await screen.findByText('Delete this task?')).toBeOnTheScreen();
-    });
-
-    it('keeps the task and stays on the screen when the dialog is cancelled', async () => {
-      const back = jest.fn();
-      const deleteDraftTask = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ deleteDraftTask });
-      await renderScreen();
-
-      fireEvent.press(screen.getByText('Delete task'));
-      await screen.findByText('Delete this task?');
-      fireEvent.press(screen.getByText('Cancel'));
-
-      expect(deleteDraftTask).not.toHaveBeenCalled();
-      expect(back).not.toHaveBeenCalled();
-      expect(screen.getByText('Wake up')).toBeOnTheScreen();
-    });
-
-    it('deletes the task and navigates back when confirmed', async () => {
-      const back = jest.fn();
-      const deleteDraftTask = jest.fn();
-      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ deleteDraftTask });
-      await renderScreen();
-
-      fireEvent.press(screen.getByText('Delete task'));
-      await screen.findByText('Delete this task?');
-      fireEvent.press(screen.getByText('Delete'));
-
-      expect(deleteDraftTask).toHaveBeenCalledWith('wake');
-      expect(back).toHaveBeenCalled();
-    });
-
-    it('triggers a light impact haptic when the deletion is confirmed', async () => {
-      await renderScreen();
-
-      fireEvent.press(screen.getByText('Delete task'));
-      await screen.findByText('Delete this task?');
-      fireEvent.press(screen.getByText('Delete'));
-
-      expect(mockImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
+      expect(screen.queryByText('Delete task')).toBeNull();
     });
   });
 });

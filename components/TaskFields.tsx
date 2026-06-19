@@ -1,22 +1,22 @@
 import * as Haptics from 'expo-haptics';
 import { Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import { Icon, Portal, Text, useTheme } from 'react-native-paper';
+import { HelperText, Icon, Portal, Text, TextInput, TouchableRipple, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTaskIcon } from '../constants/taskIcons';
 import { formatDuration } from '../utils/time';
-import { AccentChip } from './AccentChip';
 import { DurationPicker } from './DurationPicker';
-import { EditableTitle } from './EditableTitle';
 import { IconPicker } from './IconPicker';
+
+// Expands the touch target of the duration control without affecting its
+// visual size, since hitSlop doesn't take up layout space — matches the
+// hitSlop TimeFrequencyRow uses for the equivalent controls on the edit
+// routine screen.
+const CONTROL_HIT_SLOP = { top: 10, left: 10, bottom: 10, right: 10 };
 
 interface TaskFieldsProps {
   name: string;
-  isEditingName: boolean;
-  nameDraft: string;
-  onChangeNameDraft: (text: string) => void;
-  onStartEditingName: () => void;
-  onCommitNameEdit: () => void;
+  onChangeName: (text: string) => void;
   showNameError: boolean;
   namePlaceholder?: string;
   icon: string;
@@ -34,18 +34,18 @@ interface TaskFieldsProps {
 /**
  * Shared name/duration/icon fields for the add-task and edit-task screens —
  * factored out so both stay in sync rather than duplicating the layout and
- * bottom-sheet pickers. Purely controlled/presentational: all editing
- * state (name draft, which picker is open, etc.) is owned by the caller
- * and passed in, so this component has no state of its own beyond what's
- * needed to render.
+ * bottom-sheet pickers. Both screens are only ever reached from the routine
+ * detail screen's edit mode, so the name field is a plain always-editable
+ * `TextInput` (no separate view/pencil toggle), the same reasoning the
+ * routine name field on the routine detail screen uses — see
+ * docs/adr/0010-routine-view-edit-split.md. Purely controlled/presentational:
+ * all editing state (which picker is open, etc.) is owned by the caller and
+ * passed in, so this component has no state of its own beyond what's needed
+ * to render.
  */
 export function TaskFields({
   name,
-  isEditingName,
-  nameDraft,
-  onChangeNameDraft,
-  onStartEditingName,
-  onCommitNameEdit,
+  onChangeName,
   showNameError,
   namePlaceholder,
   icon: iconId,
@@ -63,50 +63,52 @@ export function TaskFields({
   const insets = useSafeAreaInsets();
   const icon = getTaskIcon(iconId);
 
-  function dismissNameEditing() {
-    if (isEditingName) {
-      Keyboard.dismiss();
-      onCommitNameEdit();
-    }
-  }
-
   return (
     <>
-      <EditableTitle
+      <TextInput
+        mode="flat"
+        dense
         value={name}
-        isEditing={isEditingName}
-        draft={nameDraft}
-        onChangeDraft={onChangeNameDraft}
-        onStartEditing={onStartEditingName}
-        onCommit={onCommitNameEdit}
-        showError={showNameError}
-        errorMessage="Task name can't be empty"
+        onChangeText={onChangeName}
+        error={showNameError}
         placeholder={namePlaceholder}
+        placeholderTextColor={paperTheme.colors.outline}
         accessibilityLabel="Task name"
-        editAccessibilityLabel="Edit task name"
+        style={styles.nameInput}
+        contentStyle={paperTheme.fonts.headlineMedium}
       />
+      {showNameError && (
+        <HelperText type="error" visible>
+          Task name can&apos;t be empty
+        </HelperText>
+      )}
 
-      <AccentChip
+      <TouchableRipple
+        borderless
+        accessibilityRole="button"
         accessibilityLabel="Edit task duration"
+        rippleColor={paperTheme.colors.primaryContainer}
+        hitSlop={CONTROL_HIT_SLOP}
+        style={styles.durationControl}
         onPress={() => {
           Keyboard.dismiss();
-          dismissNameEditing();
           onOpenDurationPicker();
         }}
-        style={styles.durationChip}
       >
-        <Icon source="timer-sand" size={18} color={paperTheme.colors.primary} />
-        <Text style={[paperTheme.fonts.labelLarge, { color: paperTheme.colors.primary }]}>
-          {formatDuration(durationSeconds)}
-        </Text>
-      </AccentChip>
+        <View style={styles.durationContent}>
+          <Icon source="timer-sand" size={18} color={paperTheme.colors.primary} />
+          <Text style={[paperTheme.fonts.labelLarge, { color: paperTheme.colors.primary }]}>
+            {formatDuration(durationSeconds)}
+          </Text>
+        </View>
+      </TouchableRipple>
 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Choose task icon"
         onPress={() => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          dismissNameEditing();
+          Keyboard.dismiss();
           onOpenPicker();
         }}
         style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
@@ -168,9 +170,22 @@ export function TaskFields({
 }
 
 const styles = StyleSheet.create({
-  durationChip: {
+  nameInput: {
+    height: 40,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 0,
+  },
+  durationControl: {
     alignSelf: 'flex-start',
+    justifyContent: 'center',
+    minHeight: 44,
     marginTop: 8,
+    borderRadius: 8,
+  },
+  durationContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   iconPreview: {
     width: 112,

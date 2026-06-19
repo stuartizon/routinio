@@ -19,7 +19,11 @@ const DEFAULT_TASK_DURATION_SECONDS = 60;
  * fields are local draft state until "Save task" calls `addDraftTask` —
  * nothing is persisted here; the new task only reaches storage when the
  * routine draft itself is saved (contrast with the edit-task screen, which
- * applies icon/duration changes to the draft immediately on change).
+ * applies icon/duration changes to the draft immediately on change). The
+ * name field is a plain always-editable `TextInput` (see `TaskFields`) bound
+ * to local `draftName` state; `hasTouchedName` only gates when the "can't be
+ * empty" error is shown, so it doesn't flash before the user has typed
+ * anything.
  */
 export default function AddTask() {
   const paperTheme = useTheme();
@@ -28,40 +32,23 @@ export default function AddTask() {
   const { draftRoutine, addDraftTask } = useRoutinesContext();
   const routine = draftRoutine?.id === id ? draftRoutine : undefined;
 
-  const [isEditingName, setIsEditingName] = useState(true);
-  const [nameDraft, setNameDraft] = useState('');
-  const [hasTouchedName, setHasTouchedName] = useState(false);
   const [draftName, setDraftName] = useState('');
+  const [hasTouchedName, setHasTouchedName] = useState(false);
   const [draftIcon, setDraftIcon] = useState(DEFAULT_TASK_ICON);
   const [draftDurationSeconds, setDraftDurationSeconds] = useState(DEFAULT_TASK_DURATION_SECONDS);
   const [isPickerExpanded, setIsPickerExpanded] = useState(false);
   const [isDurationPickerOpen, setIsDurationPickerOpen] = useState(false);
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
-  const isNameDraftEmpty = nameDraft.trim().length === 0;
   useNavigationBarColor(
     isPickerExpanded || isDurationPickerOpen ? paperTheme.colors.surface : paperTheme.colors.background,
   );
 
-  const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
-  const isSaveDisabled = effectiveName.length === 0 || (isEditingName && isNameDraftEmpty);
-  const showNameError = isEditingName && isNameDraftEmpty && hasTouchedName;
+  const isNameEmpty = draftName.trim().length === 0;
+  const isSaveDisabled = isNameEmpty;
+  const showNameError = hasTouchedName && isNameEmpty;
 
-  function startEditingName() {
-    setNameDraft(draftName);
-    setIsEditingName(true);
-  }
-
-  function commitNameEdit() {
-    if (isNameDraftEmpty) {
-      setHasTouchedName(true);
-      return;
-    }
-    setDraftName(nameDraft.trim());
-    setIsEditingName(false);
-  }
-
-  function handleChangeNameDraft(text: string) {
-    setNameDraft(text);
+  function handleChangeName(text: string) {
+    setDraftName(text);
     setHasTouchedName(true);
   }
 
@@ -69,7 +56,7 @@ export default function AddTask() {
     if (!routine || isSaveDisabled) {
       return;
     }
-    addDraftTask({ name: effectiveName, icon: draftIcon, durationSeconds: draftDurationSeconds });
+    addDraftTask({ name: draftName.trim(), icon: draftIcon, durationSeconds: draftDurationSeconds });
     router.back();
   }
 
@@ -85,9 +72,6 @@ export default function AddTask() {
     if (isDurationPickerOpen) {
       setIsDurationPickerOpen(false);
       return;
-    }
-    if (isEditingName && !isNameDraftEmpty) {
-      commitNameEdit();
     }
     setIsDiscardDialogVisible(true);
   }
@@ -105,6 +89,16 @@ export default function AddTask() {
     setIsPickerExpanded(false);
   }
 
+  function handleOpenPicker() {
+    setHasTouchedName(true);
+    setIsPickerExpanded(true);
+  }
+
+  function handleOpenDurationPicker() {
+    setHasTouchedName(true);
+    setIsDurationPickerOpen(true);
+  }
+
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
@@ -114,22 +108,18 @@ export default function AddTask() {
         <View style={styles.content}>
           <TaskFields
             name={draftName}
-            isEditingName={isEditingName}
-            nameDraft={nameDraft}
-            onChangeNameDraft={handleChangeNameDraft}
-            onStartEditingName={startEditingName}
-            onCommitNameEdit={commitNameEdit}
+            onChangeName={handleChangeName}
             showNameError={showNameError}
             namePlaceholder="e.g. Brush teeth"
             icon={draftIcon}
             isPickerExpanded={isPickerExpanded}
-            onOpenPicker={() => setIsPickerExpanded(true)}
+            onOpenPicker={handleOpenPicker}
             onClosePicker={() => setIsPickerExpanded(false)}
             onSelectIcon={handleSelectIcon}
             durationSeconds={draftDurationSeconds}
             onChangeDuration={setDraftDurationSeconds}
             isDurationPickerOpen={isDurationPickerOpen}
-            onOpenDurationPicker={() => setIsDurationPickerOpen(true)}
+            onOpenDurationPicker={handleOpenDurationPicker}
             onCloseDurationPicker={() => setIsDurationPickerOpen(false)}
           />
 

@@ -166,30 +166,23 @@ describe('AddTask', () => {
       expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
     });
 
-    it('switches to display mode with an edit control once a name is committed', async () => {
+    it('keeps the name field as a plain text input once a name is typed, with no separate edit control', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
       fireEvent.changeText(input, 'Brush teeth');
-      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
-      fireEvent(input, 'submitEditing');
 
-      await waitFor(() => expect(screen.getByText('Brush teeth')).toBeOnTheScreen());
-      expect(screen.getByLabelText('Edit task name')).toBeOnTheScreen();
+      await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
+      expect(screen.queryByLabelText('Edit task name')).toBeNull();
     });
 
-    it('disables the save action when a committed name is re-edited and cleared', async () => {
+    it('disables the save action when a typed name is cleared again', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
       fireEvent.changeText(input, 'Brush teeth');
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
-      fireEvent(input, 'submitEditing');
-      await waitFor(() => expect(screen.getByText('Brush teeth')).toBeOnTheScreen());
-
-      fireEvent.press(screen.getByLabelText('Edit task name'));
-      await waitFor(() => expect(screen.getByLabelText('Task name')).toBeOnTheScreen());
-      fireEvent.changeText(screen.getByLabelText('Task name'), '');
+      fireEvent.changeText(input, '');
 
       await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
       expect(screen.getByRole('button', { name: 'Save task' })).toBeDisabled();
@@ -218,7 +211,7 @@ describe('AddTask', () => {
       await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
     });
 
-    it('commits the typed name and switches to display mode when the icon preview is pressed', async () => {
+    it('keeps the typed name in the field when the icon preview is pressed', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
@@ -226,8 +219,7 @@ describe('AddTask', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
       await fireEvent.press(screen.getByLabelText('Choose task icon'));
 
-      expect(screen.getByText('Brush teeth')).toBeOnTheScreen();
-      expect(screen.queryByLabelText('Task name')).toBeNull();
+      expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen();
     });
 
     it('triggers a light impact haptic when the icon preview is pressed', async () => {
@@ -277,7 +269,7 @@ describe('AddTask', () => {
       await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
     });
 
-    it('commits the typed name and switches to display mode when the duration chip is pressed', async () => {
+    it('keeps the typed name in the field when the duration chip is pressed', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
@@ -285,8 +277,7 @@ describe('AddTask', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
       await fireEvent.press(screen.getByLabelText('Edit task duration'));
 
-      expect(screen.getByText('Brush teeth')).toBeOnTheScreen();
-      expect(screen.queryByLabelText('Task name')).toBeNull();
+      expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen();
     });
 
     it('decreases the displayed duration without persisting', async () => {
@@ -390,7 +381,7 @@ describe('AddTask', () => {
       fireEvent.press(screen.getByText('Cancel'));
 
       expect(back).not.toHaveBeenCalled();
-      expect(screen.getByText('Brush teeth')).toBeOnTheScreen();
+      expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen();
     });
 
     it('discards without persisting and navigates back when Discard is pressed', async () => {
