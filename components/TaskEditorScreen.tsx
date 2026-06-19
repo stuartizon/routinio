@@ -104,6 +104,7 @@ export function TaskEditorScreen({
           onChangeText={onChangeName}
           placeholder="e.g. Brush teeth"
           placeholderTextColor={paperTheme.colors.outline}
+          autoFocus
           accessibilityLabel="Task name"
           style={styles.nameInput}
           contentStyle={paperTheme.fonts.headlineMedium}
