@@ -10,6 +10,13 @@ import { useNavigationBarColor } from '../../../../hooks/useNavigationBarColor';
 const DEFAULT_TASK_ICON = 'check-mark';
 const DEFAULT_TASK_DURATION_SECONDS = 60;
 
+/**
+ * Add-task screen: name, icon, and duration via shared `TaskFields`, with
+ * unsaved-changes protection on back/discard. Like the create-routine
+ * screen, all fields are local draft state until "Save task" calls
+ * `addTask` — nothing is persisted while editing here (contrast with the
+ * edit-task screen, which saves icon/duration immediately on change).
+ */
 export default function AddTask() {
   const paperTheme = useTheme();
   const router = useRouter();

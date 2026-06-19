@@ -8,6 +8,13 @@ import { RoutinesProvider, useRoutinesContext } from '../contexts/RoutinesContex
 import { useNotificationSync } from '../hooks/useNotificationSync';
 import { theme } from '../theme';
 
+/**
+ * Root layout: wraps every screen in `GestureHandlerRootView` (required by
+ * `react-native-gesture-handler`/drag-to-reorder) and `PaperProvider`, and
+ * mounts `RoutinesProvider` so all screens share one routines instance.
+ * Split into `AppContent` so `useRoutinesContext()`/`useNotificationSync()`
+ * run inside the provider they depend on, not above it.
+ */
 function AppContent() {
   const { routines, isLoading, resetNotificationModesToManual } = useRoutinesContext();
   useNotificationSync(routines, isLoading, resetNotificationModesToManual);

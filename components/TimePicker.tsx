@@ -14,6 +14,13 @@ interface TimePickerProps {
   onChange: (time: string) => void;
 }
 
+/**
+ * Two-wheel (hour/minute) 12-hour clock time picker with an AM/PM wheel,
+ * built from `WheelColumn`. Takes and returns the app's 24-hour "HH:mm"
+ * string format (`time`/`onChange`), converting to/from 12-hour parts
+ * internally via `parseTime`/`formatTime24` so callers never deal with
+ * AM/PM directly. Used in the notification time bottom sheet.
+ */
 export function TimePicker({ time, onChange }: TimePickerProps) {
   const paperTheme = useTheme();
   const { hour12, minute, period } = parseTime(time);

@@ -21,6 +21,15 @@ interface RoutineCardProps {
   onMoveDown?: () => void;
 }
 
+/**
+ * One row on the home screen's routine list: name, schedule/notification
+ * summary, task count + total duration, and a play button. Also hosts the
+ * drag handle and the accessible move-up/move-down alternative for
+ * reordering (screen readers can't perform a drag gesture) — `isFirst`/
+ * `isLast` control which of those two actions are offered. The play button
+ * is disabled (and calls `onPlayDisabled` instead of `onPlay`) when the
+ * routine has no tasks, since there'd be nothing to run.
+ */
 export function RoutineCard({
   routine,
   onPress,

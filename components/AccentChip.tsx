@@ -12,6 +12,13 @@ interface AccentChipProps {
   children: ReactNode;
 }
 
+/**
+ * Blue-accented selectable chip — a `Pressable` styled to match the app's
+ * chip design (time/frequency/icon pickers, notification toggle), used in
+ * place of Paper's own `Chip` because Paper's chip doesn't support the
+ * square, icon-only variant or the exact accent color used here. Pass
+ * `square` for an icon-only/toggle chip; otherwise it sizes to its content.
+ */
 export function AccentChip({ onPress, accessibilityLabel, selected, square, style, children }: AccentChipProps) {
   const paperTheme = useTheme();
 

@@ -1,5 +1,13 @@
 import type { ImageSourcePropType } from 'react-native';
 
+/**
+ * Registry of selectable task icons, used by `IconPicker` and rendered on
+ * `TaskRow`/`RoutineCard`. Each entry's `source` PNG lives in
+ * `assets/task-icons/` — see CLAUDE.md's "Adding Task Icons" section for
+ * the process to add a new one (icons are sourced from Twemoji, not drawn
+ * from scratch).
+ */
+
 export interface TaskIconOption {
   id: string;
   label: string;
@@ -1808,6 +1816,7 @@ export function getTaskIcon(id: string): TaskIconOption | undefined {
   return TASK_ICONS.find((icon) => icon.id === id);
 }
 
+/** Matches `query` against each icon's label, category, and keywords (case-insensitive); returns all icons for an empty query. */
 export function searchTaskIcons(query: string): TaskIconOption[] {
   const trimmed = query.trim().toLowerCase();
   if (!trimmed) {

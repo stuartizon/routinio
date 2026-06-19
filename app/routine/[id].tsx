@@ -17,6 +17,16 @@ import { useRoutinesContext } from '../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
 import { useNotificationPermission } from '../../hooks/useNotificationPermission';
 
+/**
+ * Routine detail screen: rename, schedule editing, task list (drag or
+ * accessible move up/down to reorder, tap to edit), add/delete task, and
+ * delete routine. Edits to name/schedule are saved immediately via
+ * `useRoutinesContext()` — there's no separate "draft" state here like on
+ * the create-routine screen, since editing an existing routine commits
+ * each field as it's changed. `dragIndices` tracks where a task currently
+ * being dragged would land, purely to preview rounded-corner placement
+ * (`getDisplayIndex`) on the first/last row during the gesture.
+ */
 export default function RoutineDetail() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();

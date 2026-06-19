@@ -14,6 +14,15 @@ import { ALL_DAYS } from '../../utils/frequency';
 const DEFAULT_ROUTINE_TIME = '08:00';
 const DEFAULT_ROUTINE_FREQUENCY = ALL_DAYS;
 
+/**
+ * Create-routine screen: name, schedule, and notification mode, with
+ * unsaved-changes protection on back/discard via a confirmation dialog.
+ * All fields are local draft state until "Save routine" calls `addRoutine`
+ * — nothing is persisted while editing here. `userHasChangedNotificationMode`
+ * tracks whether the user has explicitly touched the toggle, so the
+ * permission-denied default (forcing `'manual'`) doesn't keep overriding a
+ * choice they already made if permission is re-checked after that.
+ */
 export default function NewRoutine() {
   const paperTheme = useTheme();
   const router = useRouter();

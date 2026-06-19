@@ -31,6 +31,14 @@ interface TaskFieldsProps {
   onCloseDurationPicker: () => void;
 }
 
+/**
+ * Shared name/duration/icon fields for the add-task and edit-task screens —
+ * factored out so both stay in sync rather than duplicating the layout and
+ * bottom-sheet pickers. Purely controlled/presentational: all editing
+ * state (name draft, which picker is open, etc.) is owned by the caller
+ * and passed in, so this component has no state of its own beyond what's
+ * needed to render.
+ */
 export function TaskFields({
   name,
   isEditingName,

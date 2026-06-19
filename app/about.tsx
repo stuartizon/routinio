@@ -6,6 +6,12 @@ import { useNavigationBarColor } from '../hooks/useNavigationBarColor';
 
 const TWEMOJI_LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/';
 
+/**
+ * About screen: app version, developer credit, and the Twemoji attribution
+ * required by its CC BY 4.0 license (see
+ * docs/adr/0007-task-icons-from-twemoji.md) — this is the credit, not just
+ * a nice-to-have. Reached from the home screen's app bar info action.
+ */
 export default function About() {
   const paperTheme = useTheme();
   const router = useRouter();

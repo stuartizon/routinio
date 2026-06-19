@@ -19,6 +19,16 @@ import { useNavigationBarColor } from '../../../hooks/useNavigationBarColor';
 import { useRoutineRunner } from '../../../hooks/useRoutineRunner';
 import { formatCountdown } from '../../../utils/time';
 
+/**
+ * Run screen: hosts both the running and complete phases of
+ * `useRoutineRunner` in place, per
+ * docs/adr/0009-run-screen-single-route-in-place-phases.md. Renders `null`
+ * if the routine isn't found or has no tasks — callers (`RoutineCard`'s
+ * play button, the detail screen's play chip) are expected not to navigate
+ * here in that case, this is just a defensive fallback. A placeholder
+ * empty routine is passed to `useRoutineRunner` while the real `routine`
+ * is still resolving, since hooks can't be called conditionally.
+ */
 export default function RunRoutine() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();

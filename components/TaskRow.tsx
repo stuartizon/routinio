@@ -18,6 +18,13 @@ interface TaskRowProps {
   onMoveDown?: () => void;
 }
 
+/**
+ * One row in the task list on the routine detail screen: icon, name,
+ * duration. Not meant to be used standalone — rows are rendered inside a
+ * single rounded card, so `isFirst`/`isLast` round only the outer corners
+ * and suppress the divider after the last row. Also hosts the drag handle
+ * and the accessible move-up/move-down alternative for reordering.
+ */
 export function TaskRow({
   task,
   onPress,

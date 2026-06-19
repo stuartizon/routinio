@@ -9,6 +9,12 @@ interface FrequencyPickerProps {
   onChange: (frequency: number[]) => void;
 }
 
+/**
+ * Row of seven tappable day-of-week toggles for setting a routine's
+ * frequency, used in the schedule editing sheet. At least one day must
+ * stay selected — toggling off the last remaining day is a no-op rather
+ * than allowing an empty frequency (which would mean "never repeats").
+ */
 export function FrequencyPicker({ frequency, onChange }: FrequencyPickerProps) {
   const paperTheme = useTheme();
 

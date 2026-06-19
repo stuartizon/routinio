@@ -26,6 +26,16 @@ interface TimeFrequencyRowProps {
   onFrequencyClose: () => void;
 }
 
+/**
+ * Schedule row on the create/edit routine screen: a bell toggle chip for
+ * `notificationMode`, plus time/frequency chips (each opening a bottom
+ * sheet picker) that only render while notifications are enabled — in
+ * `'manual'` mode there's nothing to schedule, so they're hidden rather
+ * than just disabled. Tapping the bell while permission was previously
+ * denied re-requests permission instead of toggling the mode directly; see
+ * docs/adr/0008-local-notifications-not-alarms.md for the permission
+ * model this implements.
+ */
 export function TimeFrequencyRow({
   time,
   frequency,

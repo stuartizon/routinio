@@ -4,6 +4,16 @@ import { loadRoutines, saveRoutines } from '../storage/routines';
 import { sampleRoutines } from '../storage/sampleRoutines';
 import type { Routine, Task } from '../types/routine';
 
+/**
+ * Owns all routine/task state for the app and keeps it persisted. Loads
+ * routines from AsyncStorage once on mount; every mutation below updates
+ * state and fires a `saveRoutines()` write as a side effect inside the
+ * `setRoutines` updater (not awaited — persistence is best-effort and not
+ * surfaced to the caller). Consumed via `RoutinesContext`
+ * (`contexts/RoutinesContext.tsx`) rather than called directly in more than
+ * one place in the tree.
+ */
+
 function createTaskId(): string {
   return `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -187,6 +197,12 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
+  /**
+   * Forces every routine's `notificationMode` to `'manual'`. Called when
+   * notification permission is denied, so a routine's displayed mode never
+   * implies it can notify when it actually can't — see
+   * docs/adr/0008-local-notifications-not-alarms.md.
+   */
   function resetNotificationModesToManual() {
     setRoutines((current) => {
       const next = current.map((routine) =>
@@ -199,6 +215,7 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
+  /** Dev-only helper: overwrites all persisted routines with `sampleRoutines`. */
   function loadSampleData() {
     setRoutines(sampleRoutines);
     saveRoutines(sampleRoutines);

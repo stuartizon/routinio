@@ -1,3 +1,10 @@
+/**
+ * Pure helpers for working with a routine's weekly frequency — the set of
+ * days (0=Sunday..6=Saturday) it repeats on. Provides day-name constants
+ * and turns a frequency array into the natural-language or short labels
+ * shown on routine cards, schedule rows, and accessibility labels.
+ */
+
 /** Full day names, Sunday-first, matching `Date.getDay()` (0=Sunday..6=Saturday). */
 export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 

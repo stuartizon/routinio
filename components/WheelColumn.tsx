@@ -14,6 +14,14 @@ interface WheelColumnProps<T extends string | number> {
   onChange: (value: T) => void;
 }
 
+/**
+ * Single scrollable "wheel" of values that snaps to the centered item on
+ * release — the building block behind `TimePicker` and `DurationPicker`.
+ * Generic over `T` so it works for both numbers (hours/minutes/seconds)
+ * and string unions (AM/PM). Exposes an `accessibilityRole="adjustable"`
+ * increment/decrement action pair as a non-gesture alternative to
+ * scrolling, for screen reader users.
+ */
 export function WheelColumn<T extends string | number>({
   values,
   selectedValue,

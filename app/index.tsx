@@ -11,6 +11,13 @@ import { useRoutinesContext } from '../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../hooks/useNavigationBarColor';
 import { useNotificationPermission } from '../hooks/useNotificationPermission';
 
+/**
+ * Home screen: "My Routines" list. Shows an empty state when there are no
+ * routines, otherwise a drag-to-reorder list of `RoutineCard`s with a
+ * banner if notification permission is denied. The dev-only "Load sample
+ * data" action (`__DEV__` only) overwrites real persisted data with
+ * `sampleRoutines` — never shown in production builds.
+ */
 export default function Home() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();

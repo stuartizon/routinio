@@ -2,10 +2,23 @@ import { useEffect, useReducer } from 'react';
 
 import type { Routine, Task } from '../types/routine';
 
+/**
+ * Owns all timer and session state for the run screen
+ * (`app/routine/[id]/run.tsx`) — see
+ * docs/adr/0009-run-screen-single-route-in-place-phases.md for the design
+ * this implements. Ticks once per second; once a task's countdown reaches
+ * zero it counts up as overtime instead of auto-advancing — the user must
+ * always call `complete()` or `skip()` to move on. State is in-memory only
+ * and is not persisted, so backgrounding/killing the app mid-run loses
+ * progress by design (a run is a live session, not a record).
+ */
+
+/** Outcome recorded for one task once the user completes or skips it. */
 export type TaskResult =
   | { outcome: 'completed'; plannedSeconds: number; actualSeconds: number }
   | { outcome: 'skipped'; plannedSeconds: number; secondsElapsed: number };
 
+/** `'running'` while stepping through tasks; `'complete'` once every task has a result. */
 export type RunPhase = 'running' | 'complete';
 
 export interface UseRoutineRunnerResult {
@@ -98,6 +111,11 @@ function createReducer(tasks: Task[]) {
   };
 }
 
+/**
+ * Drives one run of `routine` through its tasks in order. Assumes
+ * `routine.tasks` is non-empty — callers (the run screen's entry point)
+ * must not navigate here for an empty routine.
+ */
 export function useRoutineRunner(routine: Routine): UseRoutineRunnerResult {
   const { tasks } = routine;
 

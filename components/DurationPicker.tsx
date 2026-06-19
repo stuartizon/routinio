@@ -20,6 +20,14 @@ interface DurationPickerProps {
   onChange: (durationSeconds: number) => void;
 }
 
+/**
+ * Three-wheel (hours/minutes/seconds) duration picker built from
+ * `WheelColumn`, used in the add/edit task dialog. Seconds snap to 5-second
+ * steps (`SECONDS`) since that's the smallest increment the rest of the UI
+ * allows; an incoming `durationSeconds` that isn't a multiple of 5 (or has
+ * an hours part above 9) is rounded to the closest representable value via
+ * `closestValue` rather than rejected.
+ */
 export function DurationPicker({ durationSeconds, onChange }: DurationPickerProps) {
   const paperTheme = useTheme();
   const hours = closestValue(HOURS, Math.floor(durationSeconds / 3600));

@@ -9,6 +9,12 @@ interface EmptyTaskListProps {
   children?: ReactNode;
 }
 
+/**
+ * Empty-state placeholder (icon, title, hint) shown on the routine detail
+ * screen when a routine has no tasks yet. `children` is for slotting in an
+ * action below the hint text (e.g. an "Add task" button); title/hint have
+ * defaults but can be overridden for other empty-task contexts.
+ */
 export function EmptyTaskList({
   title = 'No tasks yet',
   hint = 'Tap the + button to add a task to this routine.',

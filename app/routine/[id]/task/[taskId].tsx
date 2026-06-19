@@ -8,6 +8,17 @@ import { TaskFields } from '../../../../components/TaskFields';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../../../hooks/useNavigationBarColor';
 
+/**
+ * Edit-task screen: name, icon, and duration via shared `TaskFields`, plus
+ * delete. Unlike the add-task screen, icon and duration changes save
+ * immediately via `updateTask` (no separate save step) — only the name
+ * goes through draft state, committed on blur/submit/back, so a name edit
+ * can still be cancelled by navigating away mid-edit without saving an
+ * empty/partial value. `hasInitializedDraft` guards against re-seeding the
+ * drafts from `task` after the first load, since `task` is re-derived from
+ * the routines list on every render and would otherwise stomp in-progress
+ * edits whenever an unrelated routines update causes a re-render.
+ */
 export default function TaskDetail() {
   const paperTheme = useTheme();
   const router = useRouter();

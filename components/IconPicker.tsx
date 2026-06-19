@@ -35,6 +35,15 @@ function chunk<T>(items: T[], size: number): T[][] {
   return rows;
 }
 
+/**
+ * Full-screen icon browser for choosing a task's icon, used in the add/edit
+ * task dialog. Shows a category chip strip + sectioned grid (from
+ * `TASK_ICONS`/`TASK_ICON_CATEGORIES`) by default; typing in the search bar
+ * switches to a single flat, untitled section of search results
+ * (`searchTaskIcons`) and hides the chip strip. Icons are grouped into
+ * fixed-width rows (`chunk`) rather than relying on `SectionList`/grid
+ * column support, since `SectionList` only lays out one item per row.
+ */
 export function IconPicker({ selectedIconId, onSelect }: IconPickerProps) {
   const { width } = useWindowDimensions();
   const paperTheme = useTheme();

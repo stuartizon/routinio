@@ -6,6 +6,18 @@ import {
 } from '../notifications/routineNotifications';
 import type { Routine } from '../types/routine';
 
+/**
+ * Keeps scheduled local notifications in sync with `routines` and requests
+ * notification permission once, on first mount. Mounted once near the root
+ * (see `app/_layout.tsx`) alongside `useRoutines()`, not per-screen.
+ *
+ * @param routines - current routines; any change reschedules all of them.
+ * @param isLoading - true while routines are still loading from storage;
+ *   used to defer `onPermissionDenied` until routines have actually loaded
+ *   (calling it earlier would race the initial render).
+ * @param onPermissionDenied - called once if permission is denied, after
+ *   loading has finished (immediately if it's already finished).
+ */
 export function useNotificationSync(
   routines: Routine[],
   isLoading: boolean,

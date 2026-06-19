@@ -15,6 +15,14 @@ export interface EditableTitleProps {
   editAccessibilityLabel: string;
 }
 
+/**
+ * Tap-to-edit heading: renders `value` as a headline with a pencil button
+ * until `isEditing` is true, then swaps to a `TextInput` bound to `draft`.
+ * Used for the routine name on the routine detail screen. This component
+ * is purely presentational — it doesn't own edit state or validation
+ * itself; the caller drives `isEditing`/`draft` and decides what counts as
+ * an error (passed in via `showError`/`errorMessage`).
+ */
 export function EditableTitle({
   value,
   isEditing,
