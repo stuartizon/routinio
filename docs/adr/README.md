@@ -43,3 +43,4 @@ Superseded.
 | [0010](0010-routine-view-edit-split.md) | Routine view/edit: single route, in-place mode toggle | Accepted |
 | [0011](0011-unified-task-list-for-view-and-edit-modes.md) | Unified task list for view and edit modes | Accepted |
 | [0012](0012-routine-edit-mode-draft-session.md) | Routine edit mode: in-memory draft, explicit save | Accepted |
+| [0013](0013-add-task-screen-kept-separate-commits-on-back.md) | Add-task screen kept separate from edit-task; commits to the draft only on back | Accepted |
