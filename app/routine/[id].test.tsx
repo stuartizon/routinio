@@ -354,7 +354,7 @@ describe('RoutineDetail', () => {
       expect(screen.queryByLabelText('Edit routine')).toBeNull();
     });
 
-    it('navigates to the task detail screen when a task is pressed', async () => {
+    it('navigates to the task detail screen when its edit control is pressed', async () => {
       const push = jest.fn();
       mockUseRouter.mockReturnValue({ back: jest.fn(), push } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();

@@ -125,22 +125,34 @@ describe('TaskRow', () => {
   });
 
   describe('editing', () => {
-    it('calls onPress when the task row is pressed', async () => {
-      const onPress = jest.fn();
-      await renderWithPaper(wakeUpTask, { onPress });
+    it('has an accessible edit control', async () => {
+      await renderWithPaper(wakeUpTask);
+
+      expect(screen.getByLabelText('Edit Wake up')).toBeOnTheScreen();
+    });
+
+    it('calls onEdit when the edit control is pressed', async () => {
+      const onEdit = jest.fn();
+      await renderWithPaper(wakeUpTask, { onEdit });
 
       fireEvent.press(screen.getByLabelText('Edit Wake up'));
 
-      expect(onPress).toHaveBeenCalled();
+      expect(onEdit).toHaveBeenCalled();
     });
 
-    it('does not call onPress when the reorder handle is pressed', async () => {
-      const onPress = jest.fn();
-      await renderWithPaper(wakeUpTask, { onPress, onDrag: jest.fn() });
+    it('omits the edit control when editable is false', async () => {
+      await renderWithPaper(wakeUpTask, { editable: false });
+
+      expect(screen.queryByLabelText('Edit Wake up')).toBeNull();
+    });
+
+    it('does not call onEdit when the reorder handle is pressed', async () => {
+      const onEdit = jest.fn();
+      await renderWithPaper(wakeUpTask, { onEdit, onDrag: jest.fn() });
 
       fireEvent(screen.getByLabelText('Reorder Wake up'), 'pressIn');
 
-      expect(onPress).not.toHaveBeenCalled();
+      expect(onEdit).not.toHaveBeenCalled();
     });
   });
 
@@ -201,15 +213,6 @@ describe('TaskRow', () => {
       await renderWithPaper(wakeUpTask, { editable: false });
 
       expect(screen.queryByTestId('icon-button', { includeHiddenElements: true })).toBeNull();
-    });
-
-    it('still calls onPress when editable is false', async () => {
-      const onPress = jest.fn();
-      await renderWithPaper(wakeUpTask, { editable: false, onPress });
-
-      fireEvent.press(screen.getByLabelText('Edit Wake up'));
-
-      expect(onPress).toHaveBeenCalled();
     });
   });
 

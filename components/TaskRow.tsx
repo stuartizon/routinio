@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import type { AccessibilityActionEvent } from 'react-native';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight, LinearTransition } from 'react-native-reanimated';
-import { Divider, IconButton, Text, TouchableRipple, useTheme } from 'react-native-paper';
+import { Divider, IconButton, Text, useTheme } from 'react-native-paper';
 
 import { getTaskIcon } from '../constants/taskIcons';
 import type { Task } from '../types/routine';
@@ -10,7 +10,7 @@ import { formatDuration } from '../utils/time';
 
 interface TaskRowProps {
   task: Task;
-  onPress?: () => void;
+  onEdit?: () => void;
   onDrag?: () => void;
   onDelete?: () => void;
   isActive?: boolean;
@@ -28,26 +28,27 @@ interface TaskRowProps {
  * and suppress the divider after the last row. Also hosts the drag handle,
  * a delete control, and the accessible move-up/move-down alternative for
  * reordering. When `editable` is `false` (read-only view screen), the drag
- * handle and delete control are omitted entirely rather than hidden in
- * place, so the icon/name/duration columns start flush left (with their own
- * small inset, see `pressableInset`) instead of leaving a reserved gap. The
- * view and edit screens share a single `DraggableFlatList`/row instance and
- * just flip `editable` as the routine detail screen's mode changes, so the
- * handle/delete control's mount/unmount (animated with
+ * handle, edit control, and delete control are omitted entirely rather than
+ * hidden in place, so the icon/name/duration columns start flush left (with
+ * their own small inset, see `pressableInset`) instead of leaving a reserved
+ * gap. The view and edit screens share a single `DraggableFlatList`/row
+ * instance and just flip `editable` as the routine detail screen's mode
+ * changes, so the handle/edit/delete controls' mount/unmount (animated with
  * `FadeInLeft`/`FadeOutLeft` and `FadeInRight`/`FadeOutRight` respectively)
  * and the resulting shift of the icon/name/duration columns (animated via
  * the `layout` transition on their wrapping `Animated.View`) play out as
- * smooth in-place transitions rather than a hard cut. `onPress` is only
- * passed by the edit-mode screen (to navigate to the task's edit screen);
- * when omitted, the row is presented as non-interactive rather than an
- * inert "Edit" button. `onDelete` is called when the delete control is
+ * smooth in-place transitions rather than a hard cut. The task content
+ * itself is never interactive — tapping it does nothing in either mode;
+ * navigating to the task's own edit screen is only possible via the edit
+ * control (`onEdit`), which sits to the right of the task content, next to
+ * the delete control. `onDelete` is called when the delete control is
  * pressed — the row itself shows no confirmation, that's the caller's
  * responsibility (the routine detail screen shows a confirmation dialog
  * before actually removing the task from the draft).
  */
 export function TaskRow({
   task,
-  onPress,
+  onEdit,
   onDrag,
   onDelete,
   isActive = false,
@@ -105,25 +106,32 @@ export function TaskRow({
           </Animated.View>
         )}
         <Animated.View style={styles.pressableWrapper} layout={LinearTransition.duration(180)}>
-          <TouchableRipple
-            onPress={onPress}
-            accessibilityRole={onPress ? 'button' : undefined}
-            accessibilityLabel={onPress ? `Edit ${task.name}` : task.name}
+          <View
+            accessibilityLabel={task.name}
             style={[styles.pressable, !editable && styles.pressableInset]}
           >
-            <>
-              <View style={[styles.icon, !editable && styles.iconNoHandle]}>
-                {icon && <Image testID="task-icon" source={icon.source} style={styles.iconImage} accessible={false} />}
-              </View>
-              <View style={styles.info}>
-                <Text variant="titleMedium">{task.name}</Text>
-                <Text variant="bodySmall" style={styles.detail}>
-                  {formatDuration(task.durationSeconds)}
-                </Text>
-              </View>
-            </>
-          </TouchableRipple>
+            <View style={[styles.icon, !editable && styles.iconNoHandle]}>
+              {icon && <Image testID="task-icon" source={icon.source} style={styles.iconImage} accessible={false} />}
+            </View>
+            <View style={styles.info}>
+              <Text variant="titleMedium">{task.name}</Text>
+              <Text variant="bodySmall" style={styles.detail}>
+                {formatDuration(task.durationSeconds)}
+              </Text>
+            </View>
+          </View>
         </Animated.View>
+        {editable && (
+          <Animated.View entering={FadeInRight.duration(180)} exiting={FadeOutRight.duration(180)}>
+            <IconButton
+              icon="pencil"
+              iconColor={colors.outline}
+              rippleColor="transparent"
+              accessibilityLabel={`Edit ${task.name}`}
+              onPress={onEdit}
+            />
+          </Animated.View>
+        )}
         {editable && (
           <Animated.View entering={FadeInRight.duration(180)} exiting={FadeOutRight.duration(180)}>
             <IconButton

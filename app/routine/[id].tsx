@@ -37,9 +37,9 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * open dialogs/sheets before leaving. Only the appbar Save action (the
  * checkmark) returns to view mode in place, since that's a save while
  * staying on the routine rather than backing out of editing it. Tapping a
- * task only navigates to that task's own edit
- * screen in edit mode — view mode is read-only, so rows aren't
- * interactive there. Entering edit mode calls `beginRoutineDraft()`, which
+ * task row itself never navigates, in either mode — only its per-row edit
+ * control (edit mode only) navigates to that task's own edit screen.
+ * Entering edit mode calls `beginRoutineDraft()`, which
  * clones the routine into `draftRoutine` on `useRoutinesContext()`; every
  * field/task change in edit mode (rename, schedule, reorder, and — via the
  * task screens — add/edit/delete) mutates only that draft, never the
@@ -64,12 +64,13 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * render the same `DraggableFlatList` (see
  * docs/adr/0011-unified-task-list-for-view-and-edit-modes.md) — `renderItem`
  * derives an `editable` flag from `mode` and only wires up
- * `onPress`/`onDrag`/`onMoveUp`/`onMoveDown`/`onDelete` when it's true, so
- * dragging and deleting can only ever be initiated from edit mode even
- * though the list type doesn't change. Sharing one list also means the same
- * `TaskRow` instances persist across the mode switch, which is what lets
- * `TaskRow`'s internal animations (drag handle fade, delete control fade,
- * content reflow) play smoothly instead of popping. The task list (in
+ * `onEdit`/`onDrag`/`onMoveUp`/`onMoveDown`/`onDelete` when it's true, so
+ * navigating to a task's edit screen, dragging, and deleting can only ever
+ * be initiated from edit mode even though the list type doesn't change.
+ * Sharing one list also means the same `TaskRow` instances persist across
+ * the mode switch, which is what lets `TaskRow`'s internal animations (drag
+ * handle fade, edit/delete control fade, content reflow) play smoothly
+ * instead of popping. The task list (in
  * either mode) is wrapped in a `Surface` purely for its elevation/shadow,
  * matching `RoutineCard`'s treatment — its `backgroundColor` is set to
  * match the screen background rather than relying on overflow clipping,
@@ -388,7 +389,7 @@ export default function RoutineDetail() {
                     <TaskRow
                       task={item}
                       editable={editable}
-                      onPress={editable ? () => router.push(`/routine/${routine.id}/task/${item.id}`) : undefined}
+                      onEdit={editable ? () => router.push(`/routine/${routine.id}/task/${item.id}`) : undefined}
                       onDrag={editable ? drag : undefined}
                       isActive={isActive}
                       isFirst={isFirst}
