@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import DraggableFlatList from 'react-native-draggable-flatlist';
+import { NestableDraggableFlatList, NestableScrollContainer } from 'react-native-draggable-flatlist';
 import { Appbar, Button, Dialog, Divider, FAB, HelperText, Icon, Portal, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,6 +17,19 @@ import { formatDuration } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
 import { useNotificationPermission } from '../../hooks/useNotificationPermission';
+
+// Vertical breathing room left below the page's scrollable content, before
+// any further reserve for the add-task FAB in edit mode.
+const LIST_BOTTOM_BREATHING_ROOM = 24;
+// Extra space reserved below the page's content in edit mode, on top of
+// `LIST_BOTTOM_BREATHING_ROOM`, so the FAB doesn't sit flush against the
+// last task row once scrolled to the end. Deliberately less than the FAB's
+// own footprint (size + margin) — a partial overlap reads fine, and a full
+// clearance reserve was visibly more empty space than this needed.
+const FAB_CLEARANCE = 36;
+// The add-task FAB's own margin from the screen edge (see `fab` style
+// below).
+const FAB_BOTTOM_MARGIN = 16;
 
 /**
  * Routine detail screen: a single route with a `mode` of `'view'`
@@ -61,7 +74,7 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * tracks where a task currently being dragged would land, purely to
  * preview rounded-corner placement
  * (`getDisplayIndex`) on the first/last row during the gesture. Both modes
- * render the same `DraggableFlatList` (see
+ * render the same `NestableDraggableFlatList` (see
  * docs/adr/0011-unified-task-list-for-view-and-edit-modes.md) — `renderItem`
  * derives an `editable` flag from `mode` and only wires up
  * `onEdit`/`onDrag`/`onMoveUp`/`onMoveDown`/`onDelete` when it's true, so
@@ -70,12 +83,25 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * Sharing one list also means the same `TaskRow` instances persist across
  * the mode switch, which is what lets `TaskRow`'s internal animations (drag
  * handle fade, edit/delete control fade, content reflow) play smoothly
- * instead of popping. The task list (in
- * either mode) is wrapped in a `Surface` purely for its elevation/shadow,
- * matching `RoutineCard`'s treatment — its `backgroundColor` is set to
- * match the screen background rather than relying on overflow clipping,
- * since the rounded card look already comes from each `TaskRow`'s own
- * first/last corner rounding. Deleting a task (the per-row delete control,
+ * instead of popping. The whole screen (title, schedule row, summary, and
+ * the task list) is one `NestableScrollContainer`, with the task list
+ * itself a `NestableDraggableFlatList` rather than a self-scrolling
+ * `DraggableFlatList` — see docs/adr/0014-single-page-scroll-for-routine-detail.md
+ * for why: a `DraggableFlatList` bounded to its own bounded-height card
+ * needed manual height measurement to shrink-wrap a short task list, and
+ * even then a long list's card got clipped at an arbitrary, often mid-row,
+ * point with no rounded edge to show for it. Letting the whole page scroll
+ * means the task list (in either mode) just renders at its natural height —
+ * wrapped in a `Surface` purely for its elevation/shadow, matching
+ * `RoutineCard`'s treatment, with `backgroundColor` set to match the screen
+ * background rather than relying on overflow clipping, since the rounded
+ * card look already comes from each `TaskRow`'s own first/last corner
+ * rounding — and there is no longer a viewport boundary for it to be
+ * clipped against. `contentBottomPadding` is added below the whole page's
+ * content (breathing room in both modes, plus `FAB_CLEARANCE` in edit mode)
+ * so the FAB doesn't sit flush against the last task row once scrolled all
+ * the way down. Deleting a
+ * task (the per-row delete control,
  * edit mode only) shows its own confirmation dialog keyed by
  * `taskPendingDeleteId` — the id of the task pending confirmation, or
  * `null` when no dialog is open — and on confirm calls `deleteDraftTask`,
@@ -112,6 +138,11 @@ export default function RoutineDetail() {
   const [isTimeSheetOpen, setIsTimeSheetOpen] = useState(false);
   const [isFrequencySheetOpen, setIsFrequencySheetOpen] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
+  // Reserved below the page's whole scrollable content: breathing room in
+  // both modes, plus `FAB_CLEARANCE` in edit mode, so the FAB doesn't sit
+  // flush against the last task row even once scrolled to the end.
+  const contentBottomPadding =
+    (mode === 'edit' ? FAB_CLEARANCE : 0) + LIST_BOTTOM_BREATHING_ROOM + insets.bottom;
   useNavigationBarColor((isTimeSheetOpen || isFrequencySheetOpen) ? paperTheme.colors.surface : paperTheme.colors.background);
 
   const displayTasks = mode === 'edit' ? (draftRoutine?.tasks ?? routine?.tasks ?? []) : (routine?.tasks ?? []);
@@ -253,7 +284,10 @@ export default function RoutineDetail() {
         )}
       </Appbar.Header>
       {routine && (
-        <View style={styles.content}>
+        <NestableScrollContainer
+          style={styles.scrollContainer}
+          contentContainerStyle={[styles.content, { paddingBottom: contentBottomPadding }]}
+        >
           <View style={styles.titleRow}>
             {mode === 'edit' ? (
               <TextInput
@@ -344,30 +378,17 @@ export default function RoutineDetail() {
             )}
           </View>
           {displayTasks.length === 0 ? (
-            <View style={StyleSheet.absoluteFillObject}>
-              <EmptyTaskList
-                hint={mode === 'edit' ? undefined : 'Edit this routine to add tasks.'}
-                style={{ marginBottom: insets.bottom }}
-              />
-            </View>
+            <EmptyTaskList
+              hint={mode === 'edit' ? undefined : 'Edit this routine to add tasks.'}
+            />
           ) : (
             <Surface
               elevation={1}
-              style={[
-                styles.taskListSurface,
-                { backgroundColor: paperTheme.colors.background },
-                mode === 'edit' && { marginBottom: insets.bottom },
-              ]}
+              style={[styles.taskListSurface, { backgroundColor: paperTheme.colors.background }]}
             >
-              <DraggableFlatList
+              <NestableDraggableFlatList
                 data={displayTasks}
                 keyExtractor={(task) => task.id}
-                containerStyle={styles.taskListContainer}
-                style={styles.taskList}
-                contentContainerStyle={[
-                  styles.taskListContent,
-                  mode === 'view' && { paddingBottom: insets.bottom },
-                ]}
                 renderItem={({ item, getIndex, drag, isActive }) => {
                   const index = getIndex();
                   const lastIndex = displayTasks.length - 1;
@@ -410,15 +431,15 @@ export default function RoutineDetail() {
               />
             </Surface>
           )}
-          {mode === 'edit' && (
-            <FAB
-              icon="plus"
-              accessibilityLabel="Add task"
-              style={[styles.fab, { bottom: 16 + insets.bottom }]}
-              onPress={handleAddTask}
-            />
-          )}
-        </View>
+        </NestableScrollContainer>
+      )}
+      {routine && mode === 'edit' && (
+        <FAB
+          icon="plus"
+          accessibilityLabel="Add task"
+          style={[styles.fab, { bottom: FAB_BOTTOM_MARGIN + insets.bottom }]}
+          onPress={handleAddTask}
+        />
       )}
       <Portal>
         <Dialog visible={isDeleteDialogVisible} onDismiss={() => setIsDeleteDialogVisible(false)}>
@@ -472,8 +493,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
+  scrollContainer: {
     flex: 1,
+  },
+  content: {
+    flexGrow: 1,
     paddingHorizontal: 16,
   },
   titleRow: {
@@ -508,22 +532,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
   taskListSurface: {
-    flex: 1,
     marginTop: 16,
     borderRadius: 28,
-  },
-  taskListContainer: {
-    flex: 1,
-  },
-  taskList: {
-    flex: 1,
-  },
-  taskListContent: {
-    // Ends the last task halfway up the FAB (16dp FAB margin + half of its
-    // 56dp height), so the FAB visually overlaps it rather than sitting
-    // flush against its bottom edge. View mode has no FAB but the same
-    // padding is harmless there.
-    paddingBottom: 44,
   },
   fab: {
     position: 'absolute',

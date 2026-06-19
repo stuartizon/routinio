@@ -23,6 +23,43 @@ console.warn = (...args) => {
 
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
 
+// `NestableScrollContainer`/`NestableDraggableFlatList` (used to embed a
+// drag-reorderable list inside a page-level scroll) drive an auto-scroll
+// `useAnimatedReaction` against the reanimated mock above that never settles
+// under the test renderer — it OOMs in an infinite passive-effect loop with
+// no real native scheduler to throttle it. The plain (non-nestable)
+// `DraggableFlatList` default export isn't affected and is left untouched.
+// Reordering is exercised in tests via the accessible move-up/move-down
+// actions, never the library's own drag callbacks, so this stub — rendering
+// every row directly with a no-op `drag` — doesn't lose any test coverage.
+jest.mock('react-native-draggable-flatlist', () => {
+  const actual = jest.requireActual('react-native-draggable-flatlist');
+  const React = require('react');
+  const { View } = require('react-native');
+
+  function NestableScrollContainer({ children }) {
+    return React.createElement(View, null, children);
+  }
+
+  function NestableDraggableFlatList({ data, keyExtractor, renderItem }) {
+    return React.createElement(
+      View,
+      null,
+      data.map((item, index) => React.createElement(
+        React.Fragment,
+        { key: keyExtractor(item, index) },
+        renderItem({ item, getIndex: () => index, drag: () => {}, isActive: false }),
+      )),
+    );
+  }
+
+  // `__esModule` on the real module is non-enumerable, so `{ ...actual }`
+  // drops it; without it, Babel's interop helper re-wraps this whole object
+  // as a default export instead of treating `default` below as the
+  // `DraggableFlatList` default export untouched by this mock.
+  return { __esModule: true, ...actual, NestableScrollContainer, NestableDraggableFlatList };
+});
+
 jest.mock('expo-navigation-bar', () => ({
   setBackgroundColorAsync: jest.fn(),
   setButtonStyleAsync: jest.fn(),

@@ -44,3 +44,4 @@ Superseded.
 | [0011](0011-unified-task-list-for-view-and-edit-modes.md) | Unified task list for view and edit modes | Accepted |
 | [0012](0012-routine-edit-mode-draft-session.md) | Routine edit mode: in-memory draft, explicit save | Accepted |
 | [0013](0013-add-task-screen-kept-separate-commits-on-back.md) | Add-task screen kept separate from edit-task; commits to the draft only on back | Accepted |
+| [0014](0014-single-page-scroll-for-routine-detail.md) | Routine detail screen scrolls as a single page, not a bounded list-in-a-card | Accepted |
