@@ -41,3 +41,4 @@ Superseded.
 | [0008](0008-local-notifications-not-alarms.md) | Local notifications, not alarms, for reminders | Accepted |
 | [0009](0009-run-screen-single-route-in-place-phases.md) | Run screen: single route, in-place phase switching | Accepted |
 | [0010](0010-routine-view-edit-split.md) | Routine view/edit: single route, in-place mode toggle | Accepted |
+| [0011](0011-unified-task-list-for-view-and-edit-modes.md) | Unified task list for view and edit modes | Accepted |

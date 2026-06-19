@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import type { AccessibilityActionEvent } from 'react-native';
 import { Image, StyleSheet, View } from 'react-native';
+import Animated, { FadeInLeft, FadeOutLeft, LinearTransition } from 'react-native-reanimated';
 import { Divider, IconButton, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
 import { getTaskIcon } from '../constants/taskIcons';
@@ -26,13 +27,17 @@ interface TaskRowProps {
  * and suppress the divider after the last row. Also hosts the drag handle
  * and the accessible move-up/move-down alternative for reordering. When
  * `editable` is `false` (read-only view screen), the drag handle is
- * replaced with the same `IconButton` made invisible via `opacity: 0`
- * (rather than omitted) so it still occupies its usual space — this keeps
- * the icon/name/duration columns aligned in the same place whether or not
- * the row is editable, so switching between view and edit mode doesn't
- * shift the row's content. `onPress` is only passed by the edit-mode
- * screen (to navigate to the task's edit screen); when omitted, the row
- * is presented as non-interactive rather than an inert "Edit" button.
+ * omitted entirely rather than hidden in place, so the icon/name/duration
+ * columns start flush left (with their own small inset, see `pressableInset`)
+ * instead of leaving a reserved gap. The view and edit screens share a
+ * single `DraggableFlatList`/row instance and just flip `editable` as the
+ * routine detail screen's mode changes, so the handle's mount/unmount
+ * (animated with `FadeInLeft`/`FadeOutLeft`) and the resulting shift of the
+ * icon/name/duration columns (animated via the `layout` transition on their
+ * wrapping `Animated.View`) play out as smooth in-place transitions rather
+ * than a hard cut. `onPress` is only passed by the edit-mode screen (to
+ * navigate to the task's edit screen); when omitted, the row is presented
+ * as non-interactive rather than an inert "Edit" button.
  */
 export function TaskRow({
   task,
@@ -79,42 +84,39 @@ export function TaskRow({
       ]}
     >
       <View style={styles.row}>
-        {editable ? (
-          <IconButton
-            icon="drag-horizontal-variant"
-            iconColor={colors.outline}
-            rippleColor="transparent"
-            accessibilityLabel={`Reorder ${task.name}`}
-            accessibilityActions={accessibilityActions}
-            onAccessibilityAction={handleAccessibilityAction}
-            onPressIn={handleDragStart}
-          />
-        ) : (
-          <IconButton
-            icon="drag-horizontal-variant"
-            style={styles.hiddenDragHandle}
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
-          />
+        {editable && (
+          <Animated.View entering={FadeInLeft.duration(180)} exiting={FadeOutLeft.duration(180)}>
+            <IconButton
+              icon="drag-horizontal-variant"
+              iconColor={colors.outline}
+              rippleColor="transparent"
+              accessibilityLabel={`Reorder ${task.name}`}
+              accessibilityActions={accessibilityActions}
+              onAccessibilityAction={handleAccessibilityAction}
+              onPressIn={handleDragStart}
+            />
+          </Animated.View>
         )}
-        <TouchableRipple
-          onPress={onPress}
-          accessibilityRole={onPress ? 'button' : undefined}
-          accessibilityLabel={onPress ? `Edit ${task.name}` : task.name}
-          style={styles.pressable}
-        >
-          <>
-            <View style={styles.icon}>
-              {icon && <Image testID="task-icon" source={icon.source} style={styles.iconImage} accessible={false} />}
-            </View>
-            <View style={styles.info}>
-              <Text variant="titleMedium">{task.name}</Text>
-              <Text variant="bodySmall" style={styles.detail}>
-                {formatDuration(task.durationSeconds)}
-              </Text>
-            </View>
-          </>
-        </TouchableRipple>
+        <Animated.View style={styles.pressableWrapper} layout={LinearTransition.duration(180)}>
+          <TouchableRipple
+            onPress={onPress}
+            accessibilityRole={onPress ? 'button' : undefined}
+            accessibilityLabel={onPress ? `Edit ${task.name}` : task.name}
+            style={[styles.pressable, !editable && styles.pressableInset]}
+          >
+            <>
+              <View style={[styles.icon, !editable && styles.iconNoHandle]}>
+                {icon && <Image testID="task-icon" source={icon.source} style={styles.iconImage} accessible={false} />}
+              </View>
+              <View style={styles.info}>
+                <Text variant="titleMedium">{task.name}</Text>
+                <Text variant="bodySmall" style={styles.detail}>
+                  {formatDuration(task.durationSeconds)}
+                </Text>
+              </View>
+            </>
+          </TouchableRipple>
+        </Animated.View>
       </View>
       {!isLast && <Divider testID="task-divider" style={styles.divider} />}
     </View>
@@ -135,8 +137,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 4,
   },
-  hiddenDragHandle: {
-    opacity: 0,
+  pressableWrapper: {
+    flex: 1,
   },
   pressable: {
     flex: 1,
@@ -145,6 +147,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingRight: 16,
   },
+  // Only applied when `editable` is false: with no drag handle ahead of it,
+  // the row needs its own left inset instead of relying on the handle's
+  // margin for breathing room from the card's edge.
+  pressableInset: {
+    paddingLeft: 16,
+  },
   icon: {
     width: 32,
     height: 32,
@@ -152,6 +160,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: -8,
     marginRight: 8,
+  },
+  // Cancels `icon`'s negative marginLeft (which tucks the icon closer to
+  // the drag handle) when there's no handle to tuck against.
+  iconNoHandle: {
+    marginLeft: 0,
   },
   iconImage: {
     width: 24,

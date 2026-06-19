@@ -2,6 +2,12 @@
 
 **Status:** Accepted
 
+> **Note (2026-06-19):** the task list shape described below (a read-only
+> `FlatList` in view mode, a `DraggableFlatList` in edit mode) was later
+> unified into a single `DraggableFlatList` for both modes — see
+> [ADR 0011](0011-unified-task-list-for-view-and-edit-modes.md). The rest of
+> this decision (single route, in-place mode toggle) is unchanged.
+
 ## Context
 
 The routine detail screen used to mix two purposes: viewing a routine

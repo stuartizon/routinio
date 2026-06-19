@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { BackHandler, FlatList, StyleSheet, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import { Appbar, Button, Dialog, Divider, FAB, HelperText, Icon, Portal, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,24 +31,31 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * keep "editing the routine's structure" and "removing the routine"
  * separate actions. Back navigation steps out of edit mode before
  * leaving the screen, the same way it already closes open dialogs/sheets
- * before leaving. Tapping a task navigates to that
- * task's own edit screen in both modes — editing a single task isn't
- * considered part of editing the routine's structure. Edits to
- * name/schedule are saved immediately via `useRoutinesContext()` — there's
- * no separate "draft" state here like on the create-routine screen, since
- * editing an existing routine commits each field as it's changed. The name
- * field is a plain `TextInput` bound to `nameDraft` (no separate
- * view/pencil toggle like `EditableTitle` uses elsewhere) since the whole
- * screen is already in an explicit edit mode by the time it's shown;
- * `commitNameEdit` runs on blur/submit and again when leaving edit mode.
- * `dragIndices` tracks where a task currently being dragged would land,
- * purely to preview rounded-corner placement (`getDisplayIndex`) on the
- * first/last row during the gesture. The task list (in either mode) is
- * wrapped in a `Surface` purely for its elevation/shadow, matching
- * `RoutineCard`'s treatment — its `backgroundColor` is set to match the
- * screen background rather than relying on overflow clipping, since the
- * rounded card look already comes from each `TaskRow`'s own first/last
- * corner rounding.
+ * before leaving. Tapping a task only navigates to that task's own edit
+ * screen in edit mode — view mode is read-only, so rows aren't
+ * interactive there. Edits to name/schedule are saved immediately via
+ * `useRoutinesContext()` — there's no separate "draft" state here like on
+ * the create-routine screen, since editing an existing routine commits
+ * each field as it's changed. The name field is a plain `TextInput` bound
+ * to `nameDraft` (no separate view/pencil toggle like `EditableTitle` uses
+ * elsewhere) since the whole screen is already in an explicit edit mode by
+ * the time it's shown; `commitNameEdit` runs on blur/submit and again when
+ * leaving edit mode. `dragIndices` tracks where a task currently being
+ * dragged would land, purely to preview rounded-corner placement
+ * (`getDisplayIndex`) on the first/last row during the gesture. Both modes
+ * render the same `DraggableFlatList` (see
+ * docs/adr/0011-unified-task-list-for-view-and-edit-modes.md) — `renderItem`
+ * derives an `editable` flag from `mode` and only wires up
+ * `onPress`/`onDrag`/`onMoveUp`/`onMoveDown` when it's true, so dragging can
+ * only ever be initiated from edit mode even though the list type doesn't
+ * change. Sharing one list also means the same `TaskRow` instances persist
+ * across the mode switch, which is what lets `TaskRow`'s internal
+ * animations (drag handle fade, content reflow) play smoothly instead of
+ * popping. The task list (in either mode) is wrapped in a `Surface` purely
+ * for its elevation/shadow, matching `RoutineCard`'s treatment — its
+ * `backgroundColor` is set to match the screen background rather than
+ * relying on overflow clipping, since the rounded card look already comes
+ * from each `TaskRow`'s own first/last corner rounding.
  */
 export default function RoutineDetail() {
   const paperTheme = useTheme();
@@ -254,20 +261,28 @@ export default function RoutineDetail() {
                 style={{ marginBottom: insets.bottom }}
               />
             </View>
-          ) : mode === 'edit' ? (
+          ) : (
             <Surface
               elevation={1}
-              style={[styles.taskListSurface, { backgroundColor: paperTheme.colors.background, marginBottom: insets.bottom }]}
+              style={[
+                styles.taskListSurface,
+                { backgroundColor: paperTheme.colors.background },
+                mode === 'edit' && { marginBottom: insets.bottom },
+              ]}
             >
               <DraggableFlatList
                 data={routine.tasks}
                 keyExtractor={(task) => task.id}
                 containerStyle={styles.taskListContainer}
                 style={styles.taskList}
-                contentContainerStyle={styles.taskListContent}
+                contentContainerStyle={[
+                  styles.taskListContent,
+                  mode === 'view' && { paddingBottom: insets.bottom },
+                ]}
                 renderItem={({ item, getIndex, drag, isActive }) => {
                   const index = getIndex();
                   const lastIndex = routine.tasks.length - 1;
+                  const editable = mode === 'edit';
 
                   let isFirst = index === 0;
                   let isLast = index === lastIndex;
@@ -284,13 +299,14 @@ export default function RoutineDetail() {
                   return (
                     <TaskRow
                       task={item}
-                      onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
-                      onDrag={drag}
+                      editable={editable}
+                      onPress={editable ? () => router.push(`/routine/${routine.id}/task/${item.id}`) : undefined}
+                      onDrag={editable ? drag : undefined}
                       isActive={isActive}
                       isFirst={isFirst}
                       isLast={isLast}
-                      onMoveUp={() => index !== undefined && moveTask(routine.id, index, index - 1)}
-                      onMoveDown={() => index !== undefined && moveTask(routine.id, index, index + 1)}
+                      onMoveUp={editable ? () => index !== undefined && moveTask(routine.id, index, index - 1) : undefined}
+                      onMoveDown={editable ? () => index !== undefined && moveTask(routine.id, index, index + 1) : undefined}
                     />
                   );
                 }}
@@ -301,23 +317,6 @@ export default function RoutineDetail() {
                   setDragIndices(null);
                 }}
                 animationConfig={{ stiffness: 400 }}
-              />
-            </Surface>
-          ) : (
-            <Surface elevation={1} style={[styles.taskListSurface, { backgroundColor: paperTheme.colors.background }]}>
-              <FlatList
-                data={routine.tasks}
-                keyExtractor={(task) => task.id}
-                style={styles.taskList}
-                contentContainerStyle={[styles.taskListContent, { paddingBottom: insets.bottom }]}
-                renderItem={({ item, index }) => (
-                  <TaskRow
-                    task={item}
-                    editable={false}
-                    isFirst={index === 0}
-                    isLast={index === routine.tasks.length - 1}
-                  />
-                )}
               />
             </Surface>
           )}
