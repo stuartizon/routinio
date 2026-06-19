@@ -194,15 +194,15 @@ describe('RoutineDetail', () => {
       expect(screen.queryByText('Delete routine')).toBeNull();
     });
 
-    describe('editing a task', () => {
-      it('navigates to the task detail screen when pressed', async () => {
+    describe('pressing a task', () => {
+      it('does not navigate to the task detail screen', async () => {
         const push = jest.fn();
         mockUseRouter.mockReturnValue({ back: jest.fn(), push } as unknown as ReturnType<typeof useRouter>);
         await renderScreen();
 
-        await fireEvent.press(screen.getByLabelText('Edit Wake up'));
+        await fireEvent.press(screen.getByText('Wake up'));
 
-        expect(push).toHaveBeenCalledWith('/routine/morning/task/wake');
+        expect(push).not.toHaveBeenCalledWith('/routine/morning/task/wake');
       });
     });
 
@@ -334,6 +334,17 @@ describe('RoutineDetail', () => {
       await enterEditMode();
 
       expect(screen.queryByLabelText('Edit routine')).toBeNull();
+    });
+
+    it('navigates to the task detail screen when a task is pressed', async () => {
+      const push = jest.fn();
+      mockUseRouter.mockReturnValue({ back: jest.fn(), push } as unknown as ReturnType<typeof useRouter>);
+      await renderScreen();
+
+      await enterEditMode();
+      await fireEvent.press(screen.getByLabelText('Edit Wake up'));
+
+      expect(push).toHaveBeenCalledWith('/routine/morning/task/wake');
     });
   });
 

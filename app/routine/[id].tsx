@@ -314,7 +314,6 @@ export default function RoutineDetail() {
                   <TaskRow
                     task={item}
                     editable={false}
-                    onPress={() => router.push(`/routine/${routine.id}/task/${item.id}`)}
                     isFirst={index === 0}
                     isLast={index === routine.tasks.length - 1}
                   />

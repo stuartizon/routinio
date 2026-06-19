@@ -30,8 +30,9 @@ interface TaskRowProps {
  * (rather than omitted) so it still occupies its usual space — this keeps
  * the icon/name/duration columns aligned in the same place whether or not
  * the row is editable, so switching between view and edit mode doesn't
- * shift the row's content. `onPress` still navigates to the task's edit
- * screen either way.
+ * shift the row's content. `onPress` is only passed by the edit-mode
+ * screen (to navigate to the task's edit screen); when omitted, the row
+ * is presented as non-interactive rather than an inert "Edit" button.
  */
 export function TaskRow({
   task,
@@ -98,8 +99,8 @@ export function TaskRow({
         )}
         <TouchableRipple
           onPress={onPress}
-          accessibilityRole="button"
-          accessibilityLabel={`Edit ${task.name}`}
+          accessibilityRole={onPress ? 'button' : undefined}
+          accessibilityLabel={onPress ? `Edit ${task.name}` : task.name}
           style={styles.pressable}
         >
           <>
