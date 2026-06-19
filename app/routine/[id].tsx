@@ -12,6 +12,7 @@ import { ScheduleSummary } from '../../components/ScheduleSummary';
 import { TaskRow } from '../../components/TaskRow';
 import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
 import { getDisplayIndex } from '../../utils/dragReorder';
+import { areRoutinesEqual } from '../../utils/routineEquality';
 import { formatDuration } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
@@ -33,15 +34,24 @@ import { useNotificationPermission } from '../../hooks/useNotificationPermission
  * leaving the screen, the same way it already closes open dialogs/sheets
  * before leaving. Tapping a task only navigates to that task's own edit
  * screen in edit mode — view mode is read-only, so rows aren't
- * interactive there. Edits to name/schedule are saved immediately via
- * `useRoutinesContext()` — there's no separate "draft" state here like on
- * the create-routine screen, since editing an existing routine commits
- * each field as it's changed. The name field is a plain `TextInput` bound
- * to `nameDraft` (no separate view/pencil toggle like `EditableTitle` uses
- * elsewhere) since the whole screen is already in an explicit edit mode by
- * the time it's shown; `commitNameEdit` runs on blur/submit and again when
- * leaving edit mode. `dragIndices` tracks where a task currently being
- * dragged would land, purely to preview rounded-corner placement
+ * interactive there. Entering edit mode calls `beginRoutineDraft()`, which
+ * clones the routine into `draftRoutine` on `useRoutinesContext()`; every
+ * field/task change in edit mode (rename, schedule, reorder, and — via the
+ * task screens — add/edit/delete) mutates only that draft, never the
+ * persisted routine, until the appbar Save action calls `saveRoutineDraft()`
+ * (see docs/adr/0012-routine-edit-mode-draft-session.md). Backing out of
+ * edit mode only shows the Cancel/Discard/Save confirmation dialog
+ * (`isDiscardDialogVisible`) when `areRoutinesEqual` finds the draft
+ * actually differs from the original — an unchanged draft is discarded
+ * (a no-op) and returns to view mode silently. The name field is a plain
+ * `TextInput` bound to local `nameDraft` state (no separate view/pencil
+ * toggle like `EditableTitle` uses elsewhere, since the whole screen is
+ * already in an explicit edit mode by the time it's shown) rather than
+ * `draftRoutine.name` directly, purely so it stays a normal controlled
+ * input while typing; every keystroke also calls `renameDraftRoutine` to
+ * keep the context draft in sync for the dirty-check and save. `dragIndices`
+ * tracks where a task currently being dragged would land, purely to
+ * preview rounded-corner placement
  * (`getDisplayIndex`) on the first/last row during the gesture. Both modes
  * render the same `DraggableFlatList` (see
  * docs/adr/0011-unified-task-list-for-view-and-edit-modes.md) — `renderItem`
@@ -62,7 +72,17 @@ export default function RoutineDetail() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines, moveTask, renameRoutine, updateRoutineSchedule, deleteRoutine } = useRoutinesContext();
+  const {
+    routines,
+    deleteRoutine,
+    draftRoutine,
+    beginRoutineDraft,
+    discardRoutineDraft,
+    saveRoutineDraft,
+    renameDraftRoutine,
+    updateDraftRoutineSchedule,
+    moveDraftTask,
+  } = useRoutinesContext();
   const notificationPermission = useNotificationPermission();
   const routine = routines.find((candidate) => candidate.id === id);
 
@@ -71,14 +91,16 @@ export default function RoutineDetail() {
   const isNameDraftEmpty = nameDraft.trim().length === 0;
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
+  const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const [isTimeSheetOpen, setIsTimeSheetOpen] = useState(false);
   const [isFrequencySheetOpen, setIsFrequencySheetOpen] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
   useNavigationBarColor((isTimeSheetOpen || isFrequencySheetOpen) ? paperTheme.colors.surface : paperTheme.colors.background);
 
-  const totalSeconds = routine?.tasks.reduce((total, task) => total + task.durationSeconds, 0) ?? 0;
-  const taskLabel = routine?.tasks.length === 1 ? 'task' : 'tasks';
-  const hasTasks = (routine?.tasks.length ?? 0) > 0;
+  const displayTasks = mode === 'edit' ? (draftRoutine?.tasks ?? routine?.tasks ?? []) : (routine?.tasks ?? []);
+  const totalSeconds = displayTasks.reduce((total, task) => total + task.durationSeconds, 0);
+  const taskLabel = displayTasks.length === 1 ? 'task' : 'tasks';
+  const hasTasks = displayTasks.length > 0;
 
   function handlePlayPress() {
     if (!hasTasks) {
@@ -92,20 +114,38 @@ export default function RoutineDetail() {
     if (!routine) {
       return;
     }
+    beginRoutineDraft(routine.id);
     setNameDraft(routine.name);
     setMode('edit');
   }
 
-  function commitNameEdit() {
-    if (!routine || isNameDraftEmpty) {
+  function handleChangeName(text: string) {
+    setNameDraft(text);
+    renameDraftRoutine(text);
+  }
+
+  function handleDiscard() {
+    discardRoutineDraft();
+    setMode('view');
+    setIsDiscardDialogVisible(false);
+  }
+
+  function handleSavePress() {
+    if (isNameDraftEmpty) {
       return;
     }
-    renameRoutine(routine.id, nameDraft);
+    saveRoutineDraft();
+    setMode('view');
+    setIsDiscardDialogVisible(false);
   }
 
   function handleBack() {
     if (isDeleteDialogVisible) {
       setIsDeleteDialogVisible(false);
+      return;
+    }
+    if (isDiscardDialogVisible) {
+      setIsDiscardDialogVisible(false);
       return;
     }
     if (isTimeSheetOpen) {
@@ -117,8 +157,12 @@ export default function RoutineDetail() {
       return;
     }
     if (mode === 'edit') {
-      commitNameEdit();
-      setMode('view');
+      if (routine && draftRoutine && areRoutinesEqual(routine, draftRoutine)) {
+        discardRoutineDraft();
+        setMode('view');
+      } else {
+        setIsDiscardDialogVisible(true);
+      }
       return;
     }
     router.back();
@@ -160,6 +204,15 @@ export default function RoutineDetail() {
             <Appbar.Action icon="delete" accessibilityLabel="Delete routine" rippleColor="transparent" onPress={() => setIsDeleteDialogVisible(true)} />
           </>
         )}
+        {mode === 'edit' && (
+          <Appbar.Action
+            icon="check"
+            accessibilityLabel="Save routine"
+            rippleColor="transparent"
+            disabled={isNameDraftEmpty}
+            onPress={handleSavePress}
+          />
+        )}
       </Appbar.Header>
       {routine && (
         <View style={styles.content}>
@@ -169,9 +222,7 @@ export default function RoutineDetail() {
                 mode="flat"
                 dense
                 value={nameDraft}
-                onChangeText={setNameDraft}
-                onSubmitEditing={commitNameEdit}
-                onBlur={commitNameEdit}
+                onChangeText={handleChangeName}
                 error={isNameDraftEmpty}
                 placeholder="e.g. Morning routine"
                 placeholderTextColor={paperTheme.colors.outline}
@@ -193,17 +244,17 @@ export default function RoutineDetail() {
           {mode === 'edit' ? (
             <View style={styles.scheduleRow}>
               <TimeFrequencyRow
-                time={routine.time}
-                frequency={routine.frequency}
-                notificationMode={routine.notificationMode}
+                time={draftRoutine?.time ?? routine.time}
+                frequency={draftRoutine?.frequency ?? routine.frequency}
+                notificationMode={draftRoutine?.notificationMode ?? routine.notificationMode}
                 notificationPermission={notificationPermission}
                 onChangeNotificationMode={(notificationMode) => {
-                  updateRoutineSchedule(routine.id, { notificationMode });
+                  updateDraftRoutineSchedule({ notificationMode });
                   setIsTimeSheetOpen(false);
                   setIsFrequencySheetOpen(false);
                 }}
-                onChangeTime={(time) => updateRoutineSchedule(routine.id, { time })}
-                onChangeFrequency={(frequency) => updateRoutineSchedule(routine.id, { frequency })}
+                onChangeTime={(time) => updateDraftRoutineSchedule({ time })}
+                onChangeFrequency={(frequency) => updateDraftRoutineSchedule({ frequency })}
                 isTimeOpen={isTimeSheetOpen}
                 onTimeOpen={() => setIsTimeSheetOpen(true)}
                 onTimeClose={() => setIsTimeSheetOpen(false)}
@@ -242,19 +293,19 @@ export default function RoutineDetail() {
           )}
           <View style={styles.summaryRow}>
             <Divider style={styles.summaryDivider} />
-            {routine.tasks.length > 0 && (
+            {displayTasks.length > 0 && (
               <>
                 <Text
                   variant="bodyMedium"
                   style={[styles.summaryText, { color: paperTheme.colors.onSurfaceVariant }]}
                 >
-                  {`${routine.tasks.length} ${taskLabel} · ${formatDuration(totalSeconds)} total`}
+                  {`${displayTasks.length} ${taskLabel} · ${formatDuration(totalSeconds)} total`}
                 </Text>
                 <Divider style={styles.summaryDivider} />
               </>
             )}
           </View>
-          {routine.tasks.length === 0 ? (
+          {displayTasks.length === 0 ? (
             <View style={StyleSheet.absoluteFillObject}>
               <EmptyTaskList
                 hint={mode === 'edit' ? undefined : 'Edit this routine to add tasks.'}
@@ -271,7 +322,7 @@ export default function RoutineDetail() {
               ]}
             >
               <DraggableFlatList
-                data={routine.tasks}
+                data={displayTasks}
                 keyExtractor={(task) => task.id}
                 containerStyle={styles.taskListContainer}
                 style={styles.taskList}
@@ -281,7 +332,7 @@ export default function RoutineDetail() {
                 ]}
                 renderItem={({ item, getIndex, drag, isActive }) => {
                   const index = getIndex();
-                  const lastIndex = routine.tasks.length - 1;
+                  const lastIndex = displayTasks.length - 1;
                   const editable = mode === 'edit';
 
                   let isFirst = index === 0;
@@ -305,15 +356,15 @@ export default function RoutineDetail() {
                       isActive={isActive}
                       isFirst={isFirst}
                       isLast={isLast}
-                      onMoveUp={editable ? () => index !== undefined && moveTask(routine.id, index, index - 1) : undefined}
-                      onMoveDown={editable ? () => index !== undefined && moveTask(routine.id, index, index + 1) : undefined}
+                      onMoveUp={editable ? () => index !== undefined && moveDraftTask(index, index - 1) : undefined}
+                      onMoveDown={editable ? () => index !== undefined && moveDraftTask(index, index + 1) : undefined}
                     />
                   );
                 }}
                 onDragBegin={(index) => setDragIndices({ from: index, to: index })}
                 onPlaceholderIndexChange={(to) => setDragIndices((current) => (current ? { ...current, to } : current))}
                 onDragEnd={({ from, to }) => {
-                  moveTask(routine.id, from, to);
+                  moveDraftTask(from, to);
                   setDragIndices(null);
                 }}
                 animationConfig={{ stiffness: 400 }}
@@ -339,6 +390,19 @@ export default function RoutineDetail() {
           <Dialog.Actions>
             <Button onPress={() => setIsDeleteDialogVisible(false)}>Cancel</Button>
             <Button onPress={handleDelete} textColor={paperTheme.colors.error}>Delete</Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+      <Portal>
+        <Dialog visible={isDiscardDialogVisible} onDismiss={() => setIsDiscardDialogVisible(false)}>
+          <Dialog.Title>Discard changes?</Dialog.Title>
+          <Dialog.Content>
+            <Text variant="bodyMedium">Your changes haven&apos;t been saved.</Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
+            <Button onPress={handleDiscard}>Discard</Button>
+            <Button onPress={handleSavePress} disabled={isNameDraftEmpty}>Save</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>

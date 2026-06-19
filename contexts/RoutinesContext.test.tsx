@@ -24,12 +24,20 @@ function NameDisplay() {
   return <Text>{routines[0]?.name ?? ''}</Text>;
 }
 
-function RenameButton() {
-  const { renameRoutine } = useRoutinesContext();
+function EditDraftButtons() {
+  const { beginRoutineDraft, renameDraftRoutine, saveRoutineDraft } = useRoutinesContext();
   return (
-    <TouchableOpacity onPress={() => renameRoutine('a', 'Renamed Routine')}>
-      <Text>Rename</Text>
-    </TouchableOpacity>
+    <>
+      <TouchableOpacity onPress={() => beginRoutineDraft('a')}>
+        <Text>Begin edit</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => renameDraftRoutine('Renamed Routine')}>
+        <Text>Rename</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={() => saveRoutineDraft()}>
+        <Text>Save</Text>
+      </TouchableOpacity>
+    </>
   );
 }
 
@@ -45,14 +53,16 @@ describe('RoutinesContext', () => {
       render(
         <RoutinesProvider>
           <NameDisplay />
-          <RenameButton />
+          <EditDraftButtons />
         </RoutinesProvider>,
       );
     });
 
     await waitFor(() => expect(screen.getByText('Routine A')).toBeOnTheScreen());
 
-    fireEvent.press(screen.getByText('Rename'));
+    await fireEvent.press(screen.getByText('Begin edit'));
+    await fireEvent.press(screen.getByText('Rename'));
+    await fireEvent.press(screen.getByText('Save'));
 
     await waitFor(() => expect(screen.getByText('Renamed Routine')).toBeOnTheScreen());
     expect(mockSaveRoutines).toHaveBeenCalledWith([{ ...routineA, name: 'Renamed Routine' }]);

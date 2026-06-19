@@ -160,8 +160,36 @@ describe('useRoutines', () => {
     });
   });
 
-  describe('moveTask', () => {
-    it('reorders the tasks within the matching routine and persists the new order', async () => {
+  describe('beginRoutineDraft', () => {
+    it('clones the matching routine into draftRoutine', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('a');
+      });
+
+      expect(result.current.draftRoutine).toEqual(routineA);
+    });
+
+    it('does nothing when no routine matches the id', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('missing');
+      });
+
+      expect(result.current.draftRoutine).toBeNull();
+    });
+
+    it('deep-clones tasks so mutating the draft does not affect the persisted routine', async () => {
       mockLoadRoutines.mockResolvedValue([routineWithTasks]);
 
       const { result } = await renderHook(() => useRoutines());
@@ -169,19 +197,63 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.moveTask('multi', 0, 2);
+        result.current.beginRoutineDraft('multi');
+      });
+      await act(async () => {
+        result.current.updateDraftTask('task-1', { name: 'Changed' });
       });
 
-      expect(result.current.routines[0].tasks).toEqual([
-        routineWithTasks.tasks[1],
-        routineWithTasks.tasks[2],
-        routineWithTasks.tasks[0],
-      ]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([
-          { ...routineWithTasks, tasks: [routineWithTasks.tasks[1], routineWithTasks.tasks[2], routineWithTasks.tasks[0]] },
-        ]),
-      );
+      expect(result.current.routines[0].tasks[0].name).toBe('Task 1');
+      expect(result.current.draftRoutine?.tasks[0].name).toBe('Changed');
+    });
+  });
+
+  describe('discardRoutineDraft', () => {
+    it('clears the draft without persisting anything', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('a');
+      });
+      await act(async () => {
+        result.current.renameDraftRoutine('Changed');
+      });
+      await act(async () => {
+        result.current.discardRoutineDraft();
+      });
+
+      expect(result.current.draftRoutine).toBeNull();
+      expect(result.current.routines).toEqual([routineA]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('saveRoutineDraft', () => {
+    it('writes the trimmed draft into routines, persists it, and clears the draft', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('a');
+      });
+      await act(async () => {
+        result.current.renameDraftRoutine('  Renamed  ');
+      });
+      await act(async () => {
+        result.current.saveRoutineDraft();
+      });
+
+      const expected = { ...routineA, name: 'Renamed' };
+      expect(result.current.routines).toEqual([expected, routineB]);
+      expect(result.current.draftRoutine).toBeNull();
+      await waitFor(() => expect(mockSaveRoutines).toHaveBeenCalledWith([expected, routineB]));
     });
 
     it('does not affect other routines', async () => {
@@ -192,10 +264,141 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.moveTask('multi', 2, 0);
+        result.current.beginRoutineDraft('multi');
+      });
+      await act(async () => {
+        result.current.renameDraftRoutine('Renamed');
+      });
+      await act(async () => {
+        result.current.saveRoutineDraft();
       });
 
       expect(result.current.routines[0]).toEqual(routineA);
+    });
+
+    it('does not persist and keeps the draft when the trimmed name is empty', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('a');
+      });
+      await act(async () => {
+        result.current.renameDraftRoutine('   ');
+      });
+      await act(async () => {
+        result.current.saveRoutineDraft();
+      });
+
+      expect(result.current.routines).toEqual([routineA]);
+      expect(result.current.draftRoutine).not.toBeNull();
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when there is no active draft', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.saveRoutineDraft();
+      });
+
+      expect(result.current.routines).toEqual([routineA]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('renameDraftRoutine', () => {
+    it('updates the name of the draft without persisting', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('a');
+      });
+      await act(async () => {
+        result.current.renameDraftRoutine('New Name');
+      });
+
+      expect(result.current.draftRoutine?.name).toBe('New Name');
+      expect(result.current.routines).toEqual([routineA]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+
+    it('allows an empty name in the draft, deferring validation to save time', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('a');
+      });
+      await act(async () => {
+        result.current.renameDraftRoutine('');
+      });
+
+      expect(result.current.draftRoutine?.name).toBe('');
+    });
+  });
+
+  describe('updateDraftRoutineSchedule', () => {
+    it('updates time, frequency, and notificationMode on the draft without persisting', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('a');
+      });
+      await act(async () => {
+        result.current.updateDraftRoutineSchedule({ time: '18:00', frequency: [6], notificationMode: 'manual' });
+      });
+
+      expect(result.current.draftRoutine).toMatchObject({
+        time: '18:00',
+        frequency: [6],
+        notificationMode: 'manual',
+      });
+      expect(result.current.routines).toEqual([routineA]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('moveDraftTask', () => {
+    it('reorders the draft tasks without persisting', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('multi');
+      });
+      await act(async () => {
+        result.current.moveDraftTask(0, 2);
+      });
+
+      expect(result.current.draftRoutine?.tasks).toEqual([
+        routineWithTasks.tasks[1],
+        routineWithTasks.tasks[2],
+        routineWithTasks.tasks[0],
+      ]);
+      expect(result.current.routines[0].tasks).toEqual(routineWithTasks.tasks);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
 
     it('does nothing when the source and destination indexes are the same', async () => {
@@ -206,155 +409,18 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.moveTask('multi', 1, 1);
+        result.current.beginRoutineDraft('multi');
+      });
+      await act(async () => {
+        result.current.moveDraftTask(1, 1);
       });
 
-      expect(result.current.routines[0].tasks).toEqual(routineWithTasks.tasks);
-      expect(mockSaveRoutines).not.toHaveBeenCalled();
+      expect(result.current.draftRoutine?.tasks).toEqual(routineWithTasks.tasks);
     });
   });
 
-  describe('renameRoutine', () => {
-    it('updates the name of the matching routine and persists it', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.renameRoutine('a', 'Renamed Routine');
-      });
-
-      expect(result.current.routines).toEqual([
-        { ...routineA, name: 'Renamed Routine' },
-        routineB,
-      ]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([
-          { ...routineA, name: 'Renamed Routine' },
-          routineB,
-        ]),
-      );
-    });
-
-    it('trims surrounding whitespace from the new name', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.renameRoutine('a', '  Renamed Routine  ');
-      });
-
-      expect(result.current.routines).toEqual([{ ...routineA, name: 'Renamed Routine' }]);
-    });
-
-    it('does not update or persist when the new name is empty or whitespace-only', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.renameRoutine('a', '   ');
-      });
-
-      expect(result.current.routines).toEqual([routineA]);
-      expect(mockSaveRoutines).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('updateRoutineSchedule', () => {
-    it('updates the time of the matching routine and persists it', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.updateRoutineSchedule('a', { time: '08:30' });
-      });
-
-      expect(result.current.routines).toEqual([
-        { ...routineA, time: '08:30' },
-        routineB,
-      ]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([
-          { ...routineA, time: '08:30' },
-          routineB,
-        ]),
-      );
-    });
-
-    it('updates the frequency of the matching routine and persists it', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.updateRoutineSchedule('a', { frequency: [1, 3] });
-      });
-
-      expect(result.current.routines).toEqual([
-        { ...routineA, frequency: [1, 3] },
-        routineB,
-      ]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([
-          { ...routineA, frequency: [1, 3] },
-          routineB,
-        ]),
-      );
-    });
-
-    it('updates both time and frequency together', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.updateRoutineSchedule('a', { time: '18:00', frequency: [6] });
-      });
-
-      expect(result.current.routines).toEqual([{ ...routineA, time: '18:00', frequency: [6] }]);
-    });
-
-    it('updates the notificationMode of the matching routine and persists it', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA, routineB]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.updateRoutineSchedule('a', { notificationMode: 'manual' });
-      });
-
-      expect(result.current.routines).toEqual([
-        { ...routineA, notificationMode: 'manual' },
-        routineB,
-      ]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([
-          { ...routineA, notificationMode: 'manual' },
-          routineB,
-        ]),
-      );
-    });
-  });
-
-  describe('updateTask', () => {
-    it('updates the name and duration of the matching task and persists it', async () => {
+  describe('addDraftTask', () => {
+    it('appends a new task to the draft without persisting', async () => {
       mockLoadRoutines.mockResolvedValue([routineWithTasks]);
 
       const { result } = await renderHook(() => useRoutines());
@@ -362,96 +428,18 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.updateTask('multi', 'task-2', { name: 'Renamed task', durationSeconds: 750 });
+        result.current.beginRoutineDraft('multi');
       });
-
-      const updatedTask: Task = { ...routineWithTasks.tasks[1], name: 'Renamed task', durationSeconds: 750 };
-      expect(result.current.routines[0].tasks).toEqual([
-        routineWithTasks.tasks[0],
-        updatedTask,
-        routineWithTasks.tasks[2],
-      ]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([
-          { ...routineWithTasks, tasks: [routineWithTasks.tasks[0], updatedTask, routineWithTasks.tasks[2]] },
-        ]),
-      );
-    });
-
-    it('does not affect other routines', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA, routineWithTasks]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.updateTask('multi', 'task-1', { name: 'Renamed task', durationSeconds: 60 });
-      });
-
-      expect(result.current.routines[0]).toEqual(routineA);
-    });
-
-    it('updates the icon of the matching task and persists it', async () => {
-      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.updateTask('multi', 'task-2', { icon: 'bed' });
-      });
-
-      const updatedTask: Task = { ...routineWithTasks.tasks[1], icon: 'bed' };
-      expect(result.current.routines[0].tasks).toEqual([
-        routineWithTasks.tasks[0],
-        updatedTask,
-        routineWithTasks.tasks[2],
-      ]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([
-          { ...routineWithTasks, tasks: [routineWithTasks.tasks[0], updatedTask, routineWithTasks.tasks[2]] },
-        ]),
-      );
-    });
-  });
-
-  describe('addTask', () => {
-    it('appends a new task with the given values to the matching routine and persists it', async () => {
-      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
       let newTask: Task | undefined;
       await act(async () => {
-        newTask = result.current.addTask('multi', { name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
+        newTask = result.current.addDraftTask({ name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
       });
 
       expect(newTask).toMatchObject({ name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
       expect(newTask?.id).toBeTruthy();
-      expect(result.current.routines[0].tasks).toEqual([...routineWithTasks.tasks, newTask]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([
-          { ...routineWithTasks, tasks: [...routineWithTasks.tasks, newTask] },
-        ]),
-      );
-    });
-
-    it('does not affect other routines', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA, routineWithTasks]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.addTask('multi', { name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
-      });
-
-      expect(result.current.routines[0]).toEqual(routineA);
+      expect(result.current.draftRoutine?.tasks).toEqual([...routineWithTasks.tasks, newTask]);
+      expect(result.current.routines[0].tasks).toEqual(routineWithTasks.tasks);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
 
     it('assigns each new task a unique id', async () => {
@@ -461,19 +449,22 @@ describe('useRoutines', () => {
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
+      await act(async () => {
+        result.current.beginRoutineDraft('multi');
+      });
       let first: Task | undefined;
       let second: Task | undefined;
       await act(async () => {
-        first = result.current.addTask('multi', { name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
-        second = result.current.addTask('multi', { name: 'Floss', durationSeconds: 60, icon: 'floss' });
+        first = result.current.addDraftTask({ name: 'Brush teeth', durationSeconds: 120, icon: 'toothbrush' });
+        second = result.current.addDraftTask({ name: 'Floss', durationSeconds: 60, icon: 'floss' });
       });
 
       expect(first?.id).not.toEqual(second?.id);
     });
   });
 
-  describe('deleteTask', () => {
-    it('removes the matching task from the routine and persists it', async () => {
+  describe('updateDraftTask', () => {
+    it('updates the name and duration of the matching draft task without persisting', async () => {
       mockLoadRoutines.mockResolvedValue([routineWithTasks]);
 
       const { result } = await renderHook(() => useRoutines());
@@ -481,32 +472,67 @@ describe('useRoutines', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.deleteTask('multi', 'task-2');
+        result.current.beginRoutineDraft('multi');
+      });
+      await act(async () => {
+        result.current.updateDraftTask('task-2', { name: 'Renamed task', durationSeconds: 750 });
       });
 
-      expect(result.current.routines[0].tasks).toEqual([
+      const updatedTask: Task = { ...routineWithTasks.tasks[1], name: 'Renamed task', durationSeconds: 750 };
+      expect(result.current.draftRoutine?.tasks).toEqual([
         routineWithTasks.tasks[0],
+        updatedTask,
         routineWithTasks.tasks[2],
       ]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([
-          { ...routineWithTasks, tasks: [routineWithTasks.tasks[0], routineWithTasks.tasks[2]] },
-        ]),
-      );
+      expect(result.current.routines[0].tasks).toEqual(routineWithTasks.tasks);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
 
-    it('does not affect other routines', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA, routineWithTasks]);
+    it('updates the icon of the matching draft task without persisting', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
 
       const { result } = await renderHook(() => useRoutines());
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       await act(async () => {
-        result.current.deleteTask('multi', 'task-1');
+        result.current.beginRoutineDraft('multi');
+      });
+      await act(async () => {
+        result.current.updateDraftTask('task-2', { icon: 'bed' });
       });
 
-      expect(result.current.routines[0]).toEqual(routineA);
+      const updatedTask: Task = { ...routineWithTasks.tasks[1], icon: 'bed' };
+      expect(result.current.draftRoutine?.tasks).toEqual([
+        routineWithTasks.tasks[0],
+        updatedTask,
+        routineWithTasks.tasks[2],
+      ]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteDraftTask', () => {
+    it('removes the matching task from the draft without persisting', async () => {
+      mockLoadRoutines.mockResolvedValue([routineWithTasks]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        result.current.beginRoutineDraft('multi');
+      });
+      await act(async () => {
+        result.current.deleteDraftTask('task-2');
+      });
+
+      expect(result.current.draftRoutine?.tasks).toEqual([
+        routineWithTasks.tasks[0],
+        routineWithTasks.tasks[2],
+      ]);
+      expect(result.current.routines[0].tasks).toEqual(routineWithTasks.tasks);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
   });
 

@@ -57,21 +57,29 @@ const emptyRoutine: Routine = {
   tasks: [],
 };
 
+function cloneRoutine(routine: Routine): Routine {
+  return { ...routine, tasks: routine.tasks.map((task) => ({ ...task })) };
+}
+
 function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> = {}) {
   mockUseRoutines.mockReturnValue({
     routines: [morningRoutine, emptyRoutine],
     isLoading: false,
     moveRoutine: jest.fn(),
-    moveTask: jest.fn(),
-    renameRoutine: jest.fn(),
-    updateRoutineSchedule: jest.fn(),
     addRoutine: jest.fn(),
-    updateTask: jest.fn(),
-    addTask: jest.fn(),
-    deleteTask: jest.fn(),
     deleteRoutine: jest.fn(),
     resetNotificationModesToManual: jest.fn(),
     loadSampleData: jest.fn(),
+    draftRoutine: cloneRoutine(morningRoutine),
+    beginRoutineDraft: jest.fn(),
+    discardRoutineDraft: jest.fn(),
+    saveRoutineDraft: jest.fn(),
+    renameDraftRoutine: jest.fn(),
+    updateDraftRoutineSchedule: jest.fn(),
+    moveDraftTask: jest.fn(),
+    addDraftTask: jest.fn(),
+    updateDraftTask: jest.fn(),
+    deleteDraftTask: jest.fn(),
     ...overrides,
   });
 }
@@ -276,6 +284,16 @@ describe('RoutineDetail', () => {
   });
 
   describe('entering edit mode', () => {
+    it('begins a routine draft', async () => {
+      const beginRoutineDraft = jest.fn();
+      mockRoutines({ beginRoutineDraft });
+      await renderScreen();
+
+      await enterEditMode();
+
+      expect(beginRoutineDraft).toHaveBeenCalledWith('morning');
+    });
+
     it('reveals the name edit control', async () => {
       await renderScreen();
 
@@ -387,6 +405,150 @@ describe('RoutineDetail', () => {
     });
   });
 
+  describe('saving and discarding the routine draft', () => {
+    it('discards the (unchanged) draft without showing a dialog when back is pressed with no changes', async () => {
+      const discardRoutineDraft = jest.fn();
+      mockRoutines({ discardRoutineDraft });
+      await renderScreen();
+      await enterEditMode();
+
+      await fireEvent.press(screen.getByLabelText('Back'));
+
+      expect(discardRoutineDraft).toHaveBeenCalled();
+      expect(screen.queryByText('Discard changes?')).toBeNull();
+      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
+    });
+
+    it('discards the (unchanged) draft without showing a dialog when the hardware back button is pressed with no changes', async () => {
+      const discardRoutineDraft = jest.fn();
+      mockRoutines({ discardRoutineDraft });
+      await renderScreen();
+      await enterEditMode();
+
+      const handled = await pressHardwareBack();
+
+      expect(discardRoutineDraft).toHaveBeenCalled();
+      expect(handled).toBe(true);
+      expect(screen.queryByText('Discard changes?')).toBeNull();
+      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
+    });
+
+    it('shows a discard confirmation dialog when back is pressed after a change', async () => {
+      mockRoutines({ draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' } });
+      await renderScreen();
+      await enterEditMode();
+
+      await fireEvent.press(screen.getByLabelText('Back'));
+
+      expect(await screen.findByText('Discard changes?')).toBeOnTheScreen();
+      expect(screen.getByText("Your changes haven't been saved.")).toBeOnTheScreen();
+    });
+
+    it('shows a discard confirmation dialog when the hardware back button is pressed after a change', async () => {
+      mockRoutines({ draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' } });
+      await renderScreen();
+      await enterEditMode();
+
+      const handled = await pressHardwareBack();
+
+      expect(await screen.findByText('Discard changes?')).toBeOnTheScreen();
+      expect(handled).toBe(true);
+    });
+
+    it('keeps editing and preserves the draft when Cancel is pressed in the dialog', async () => {
+      const discardRoutineDraft = jest.fn();
+      const saveRoutineDraft = jest.fn();
+      mockRoutines({
+        draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' },
+        discardRoutineDraft,
+        saveRoutineDraft,
+      });
+      await renderScreen();
+      await enterEditMode();
+
+      await fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      await fireEvent.press(screen.getByText('Cancel'));
+
+      expect(discardRoutineDraft).not.toHaveBeenCalled();
+      expect(saveRoutineDraft).not.toHaveBeenCalled();
+      expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
+    });
+
+    it('discards the draft and returns to view mode when Discard is pressed in the dialog', async () => {
+      const discardRoutineDraft = jest.fn();
+      mockRoutines({
+        draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' },
+        discardRoutineDraft,
+      });
+      await renderScreen();
+      await enterEditMode();
+
+      await fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      await fireEvent.press(screen.getByText('Discard'));
+
+      expect(discardRoutineDraft).toHaveBeenCalled();
+      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
+    });
+
+    it('saves the draft and returns to view mode when Save is pressed in the dialog', async () => {
+      const saveRoutineDraft = jest.fn();
+      mockRoutines({
+        draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' },
+        saveRoutineDraft,
+      });
+      await renderScreen();
+      await enterEditMode();
+
+      await fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+      await fireEvent.press(screen.getByText('Save'));
+
+      expect(saveRoutineDraft).toHaveBeenCalled();
+      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
+    });
+
+    it('disables Save in the dialog when the name is empty', async () => {
+      mockRoutines({ draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' } });
+      await renderScreen();
+      await enterEditMode();
+
+      const input = screen.getByLabelText('Routine name');
+      fireEvent.changeText(input, '   ');
+      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
+      await fireEvent.press(screen.getByLabelText('Back'));
+      await screen.findByText('Discard changes?');
+
+      expect(screen.getByText('Save')).toBeDisabled();
+    });
+
+    it('saves the draft and returns to view mode when the appbar Save action is pressed', async () => {
+      const saveRoutineDraft = jest.fn();
+      mockRoutines({
+        draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' },
+        saveRoutineDraft,
+      });
+      await renderScreen();
+      await enterEditMode();
+
+      await fireEvent.press(screen.getByLabelText('Save routine'));
+
+      expect(saveRoutineDraft).toHaveBeenCalled();
+      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
+    });
+
+    it('disables the appbar Save action when the name is empty', async () => {
+      await renderScreen();
+      await enterEditMode();
+
+      const input = screen.getByLabelText('Routine name');
+      fireEvent.changeText(input, '   ');
+
+      await waitFor(() => expect(screen.getByLabelText('Save routine')).toBeDisabled());
+    });
+  });
+
   describe('editing the routine name', () => {
     it('shows an editable field pre-filled with the current name', async () => {
       await renderScreen();
@@ -402,111 +564,27 @@ describe('RoutineDetail', () => {
       expect(screen.getByPlaceholderText('e.g. Morning routine')).toBeOnTheScreen();
     });
 
-    it('saves the new name when editing is submitted', async () => {
-      const renameRoutine = jest.fn();
-      mockRoutines({ renameRoutine });
+    it('calls renameDraftRoutine as the user types, without navigating or persisting', async () => {
+      const renameDraftRoutine = jest.fn();
+      mockRoutines({ renameDraftRoutine });
       await renderScreen();
       await enterEditMode();
 
       const input = screen.getByLabelText('Routine name');
       fireEvent.changeText(input, 'Evening Routine');
-      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
-      fireEvent(input, 'submitEditing');
 
-      await waitFor(() => expect(renameRoutine).toHaveBeenCalledWith('morning', 'Evening Routine'));
-      expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
+      expect(renameDraftRoutine).toHaveBeenCalledWith('Evening Routine');
+      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
     });
 
-    it('saves the new name when the field loses focus', async () => {
-      const renameRoutine = jest.fn();
-      mockRoutines({ renameRoutine });
-      await renderScreen();
-      await enterEditMode();
-
-      const input = screen.getByLabelText('Routine name');
-      fireEvent.changeText(input, 'Evening Routine');
-      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
-      fireEvent(input, 'blur');
-
-      await waitFor(() => expect(renameRoutine).toHaveBeenCalledWith('morning', 'Evening Routine'));
-    });
-
-    it('shows a validation error and does not save when the name is cleared', async () => {
-      const renameRoutine = jest.fn();
-      mockRoutines({ renameRoutine });
+    it('shows a validation error when the name is cleared', async () => {
       await renderScreen();
       await enterEditMode();
 
       const input = screen.getByLabelText('Routine name');
       fireEvent.changeText(input, '   ');
-      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
-      fireEvent(input, 'submitEditing');
 
       await waitFor(() => expect(screen.getByText("Routine name can't be empty")).toBeOnTheScreen());
-      expect(renameRoutine).not.toHaveBeenCalled();
-      expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
-    });
-
-    it('saves an in-progress edit when navigating back out of edit mode', async () => {
-      const renameRoutine = jest.fn();
-      mockRoutines({ renameRoutine });
-      await renderScreen();
-      await enterEditMode();
-
-      const input = screen.getByLabelText('Routine name');
-      fireEvent.changeText(input, 'Evening Routine');
-      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
-      await fireEvent.press(screen.getByLabelText('Back'));
-
-      expect(renameRoutine).toHaveBeenCalledWith('morning', 'Evening Routine');
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
-    });
-
-    it('discards an empty edit when navigating back, without saving or warning', async () => {
-      const renameRoutine = jest.fn();
-      mockRoutines({ renameRoutine });
-      await renderScreen();
-      await enterEditMode();
-
-      const input = screen.getByLabelText('Routine name');
-      fireEvent.changeText(input, '   ');
-      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
-      await fireEvent.press(screen.getByLabelText('Back'));
-
-      expect(renameRoutine).not.toHaveBeenCalled();
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
-    });
-
-    it('saves an in-progress edit when the hardware back button is pressed', async () => {
-      const renameRoutine = jest.fn();
-      mockRoutines({ renameRoutine });
-      await renderScreen();
-      await enterEditMode();
-
-      const input = screen.getByLabelText('Routine name');
-      fireEvent.changeText(input, 'Evening Routine');
-      await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
-      const handled = await pressHardwareBack();
-
-      expect(renameRoutine).toHaveBeenCalledWith('morning', 'Evening Routine');
-      expect(handled).toBe(true);
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
-    });
-
-    it('discards an empty edit when the hardware back button is pressed, without saving or warning', async () => {
-      const renameRoutine = jest.fn();
-      mockRoutines({ renameRoutine });
-      await renderScreen();
-      await enterEditMode();
-
-      const input = screen.getByLabelText('Routine name');
-      fireEvent.changeText(input, '   ');
-      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
-      const handled = await pressHardwareBack();
-
-      expect(renameRoutine).not.toHaveBeenCalled();
-      expect(handled).toBe(true);
-      expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
     });
   });
 
@@ -537,15 +615,15 @@ describe('RoutineDetail', () => {
       expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
     });
 
-    it('calls updateRoutineSchedule with manual when the notification toggle is pressed while on', async () => {
-      const updateRoutineSchedule = jest.fn();
-      mockRoutines({ updateRoutineSchedule });
+    it('calls updateDraftRoutineSchedule with manual when the notification toggle is pressed while on', async () => {
+      const updateDraftRoutineSchedule = jest.fn();
+      mockRoutines({ updateDraftRoutineSchedule });
       await renderScreen();
       await enterEditMode();
 
       fireEvent.press(screen.getByLabelText('Enable notification'));
 
-      expect(updateRoutineSchedule).toHaveBeenCalledWith('morning', { notificationMode: 'manual' });
+      expect(updateDraftRoutineSchedule).toHaveBeenCalledWith({ notificationMode: 'manual' });
     });
   });
 
@@ -565,9 +643,9 @@ describe('RoutineDetail', () => {
       );
     });
 
-    it('calls moveTask when a task is moved down via the accessibility action', async () => {
-      const moveTask = jest.fn();
-      mockRoutines({ moveTask });
+    it('calls moveDraftTask when a task is moved down via the accessibility action', async () => {
+      const moveDraftTask = jest.fn();
+      mockRoutines({ moveDraftTask });
       await renderScreen();
       await enterEditMode();
 
@@ -575,12 +653,12 @@ describe('RoutineDetail', () => {
         nativeEvent: { actionName: 'moveDown' },
       });
 
-      expect(moveTask).toHaveBeenCalledWith('morning', 0, 1);
+      expect(moveDraftTask).toHaveBeenCalledWith(0, 1);
     });
 
-    it('calls moveTask when a task is moved up via the accessibility action', async () => {
-      const moveTask = jest.fn();
-      mockRoutines({ moveTask });
+    it('calls moveDraftTask when a task is moved up via the accessibility action', async () => {
+      const moveDraftTask = jest.fn();
+      mockRoutines({ moveDraftTask });
       await renderScreen();
       await enterEditMode();
 
@@ -588,27 +666,28 @@ describe('RoutineDetail', () => {
         nativeEvent: { actionName: 'moveUp' },
       });
 
-      expect(moveTask).toHaveBeenCalledWith('morning', 1, 0);
+      expect(moveDraftTask).toHaveBeenCalledWith(1, 0);
     });
   });
 
   describe('adding a task', () => {
     it('navigates to the add task screen', async () => {
       const push = jest.fn();
-      const addTask = jest.fn();
+      const addDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back: jest.fn(), push } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ addTask });
+      mockRoutines({ addDraftTask });
       await renderScreen();
       await enterEditMode();
 
       fireEvent.press(screen.getByLabelText('Add task'));
 
-      expect(addTask).not.toHaveBeenCalled();
+      expect(addDraftTask).not.toHaveBeenCalled();
       expect(push).toHaveBeenCalledWith('/routine/morning/task/new');
     });
 
     it('shows an empty state with a hint to use the add button for a routine with no tasks', async () => {
       mockUseLocalSearchParams.mockReturnValue({ id: 'empty' });
+      mockRoutines({ draftRoutine: cloneRoutine(emptyRoutine) });
       await renderScreen();
       await enterEditMode();
 

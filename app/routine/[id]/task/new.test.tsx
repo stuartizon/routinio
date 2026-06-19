@@ -41,21 +41,29 @@ const morningRoutine: Routine = {
   ],
 };
 
+function cloneRoutine(routine: Routine): Routine {
+  return { ...routine, tasks: routine.tasks.map((task) => ({ ...task })) };
+}
+
 function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> = {}) {
   mockUseRoutines.mockReturnValue({
     routines: [morningRoutine],
     isLoading: false,
     moveRoutine: jest.fn(),
-    moveTask: jest.fn(),
-    renameRoutine: jest.fn(),
-    updateRoutineSchedule: jest.fn(),
     addRoutine: jest.fn(),
-    updateTask: jest.fn(),
-    addTask: jest.fn(),
-    deleteTask: jest.fn(),
     deleteRoutine: jest.fn(),
     resetNotificationModesToManual: jest.fn(),
     loadSampleData: jest.fn(),
+    draftRoutine: cloneRoutine(morningRoutine),
+    beginRoutineDraft: jest.fn(),
+    discardRoutineDraft: jest.fn(),
+    saveRoutineDraft: jest.fn(),
+    renameDraftRoutine: jest.fn(),
+    updateDraftRoutineSchedule: jest.fn(),
+    moveDraftTask: jest.fn(),
+    addDraftTask: jest.fn(),
+    updateDraftTask: jest.fn(),
+    deleteDraftTask: jest.fn(),
     ...overrides,
   });
 }
@@ -81,7 +89,7 @@ describe('AddTask', () => {
   });
 
   it('does not crash if the routine is not found', async () => {
-    mockRoutines({ routines: [] });
+    mockRoutines({ draftRoutine: null });
 
     await renderScreen();
 
@@ -190,15 +198,15 @@ describe('AddTask', () => {
 
   describe('icon', () => {
     it('updates the icon preview when an icon is selected, without persisting', async () => {
-      const addTask = jest.fn();
-      mockRoutines({ addTask });
+      const addDraftTask = jest.fn();
+      mockRoutines({ addDraftTask });
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Choose task icon'));
       await fireEvent.press(screen.getByLabelText('Bed icon'));
 
       expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('bed')?.source);
-      expect(addTask).not.toHaveBeenCalled();
+      expect(addDraftTask).not.toHaveBeenCalled();
     });
 
     it('keeps the name field editable and shows a validation error when the icon preview is pressed before typing a name', async () => {
@@ -250,15 +258,15 @@ describe('AddTask', () => {
     });
 
     it('increases the displayed duration without persisting', async () => {
-      const addTask = jest.fn();
-      mockRoutines({ addTask });
+      const addDraftTask = jest.fn();
+      mockRoutines({ addDraftTask });
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Edit task duration'));
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 2 });
-      expect(addTask).not.toHaveBeenCalled();
+      expect(addDraftTask).not.toHaveBeenCalled();
     });
 
     it('shows a validation error when the duration chip is pressed before typing a name', async () => {
@@ -282,24 +290,24 @@ describe('AddTask', () => {
     });
 
     it('decreases the displayed duration without persisting', async () => {
-      const addTask = jest.fn();
-      mockRoutines({ addTask });
+      const addDraftTask = jest.fn();
+      mockRoutines({ addDraftTask });
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Edit task duration'));
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 0 });
-      expect(addTask).not.toHaveBeenCalled();
+      expect(addDraftTask).not.toHaveBeenCalled();
     });
   });
 
   describe('saving', () => {
     it('creates the task with the entered values and navigates back when Save is pressed', async () => {
       const back = jest.fn();
-      const addTask = jest.fn();
+      const addDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ addTask });
+      mockRoutines({ addDraftTask });
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
@@ -312,7 +320,7 @@ describe('AddTask', () => {
 
       fireEvent.press(screen.getByRole('button', { name: 'Save task' }));
 
-      expect(addTask).toHaveBeenCalledWith('morning', {
+      expect(addDraftTask).toHaveBeenCalledWith({
         name: 'Brush teeth',
         icon: 'bed',
         durationSeconds: 120,
@@ -324,9 +332,9 @@ describe('AddTask', () => {
   describe('discard action', () => {
     it('renders an accessible discard action that navigates back without persisting', async () => {
       const back = jest.fn();
-      const addTask = jest.fn();
+      const addDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ addTask });
+      mockRoutines({ addDraftTask });
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
@@ -334,7 +342,7 @@ describe('AddTask', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Brush teeth')).toBeOnTheScreen());
       fireEvent.press(screen.getByRole('button', { name: 'Discard' }));
 
-      expect(addTask).not.toHaveBeenCalled();
+      expect(addDraftTask).not.toHaveBeenCalled();
       expect(back).toHaveBeenCalled();
     });
 
@@ -387,9 +395,9 @@ describe('AddTask', () => {
 
     it('discards without persisting and navigates back when Discard is pressed', async () => {
       const back = jest.fn();
-      const addTask = jest.fn();
+      const addDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ addTask });
+      mockRoutines({ addDraftTask });
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
@@ -400,7 +408,7 @@ describe('AddTask', () => {
       const dialogDiscardButtons = screen.getAllByText('Discard');
       fireEvent.press(dialogDiscardButtons[dialogDiscardButtons.length - 1]);
 
-      expect(addTask).not.toHaveBeenCalled();
+      expect(addDraftTask).not.toHaveBeenCalled();
       expect(back).toHaveBeenCalled();
     });
 
@@ -418,9 +426,9 @@ describe('AddTask', () => {
 
     it('creates the task and navigates back when Save is pressed in the dialog', async () => {
       const back = jest.fn();
-      const addTask = jest.fn();
+      const addDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ addTask });
+      mockRoutines({ addDraftTask });
       await renderScreen();
 
       const input = screen.getByLabelText('Task name');
@@ -430,7 +438,7 @@ describe('AddTask', () => {
       await screen.findByText('Discard changes?');
       fireEvent.press(screen.getByText('Save'));
 
-      expect(addTask).toHaveBeenCalledWith('morning', {
+      expect(addDraftTask).toHaveBeenCalledWith({
         name: 'Brush teeth',
         icon: 'check-mark',
         durationSeconds: 60,

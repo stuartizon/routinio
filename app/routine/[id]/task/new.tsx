@@ -12,17 +12,21 @@ const DEFAULT_TASK_DURATION_SECONDS = 60;
 
 /**
  * Add-task screen: name, icon, and duration via shared `TaskFields`, with
- * unsaved-changes protection on back/discard. Like the create-routine
- * screen, all fields are local draft state until "Save task" calls
- * `addTask` — nothing is persisted while editing here (contrast with the
- * edit-task screen, which saves icon/duration immediately on change).
+ * unsaved-changes protection on back/discard. Only reachable from the
+ * routine detail screen's edit mode, so it reads/writes the in-progress
+ * `draftRoutine` (see docs/adr/0012-routine-edit-mode-draft-session.md)
+ * rather than the persisted routine. Like the create-routine screen, all
+ * fields are local draft state until "Save task" calls `addDraftTask` —
+ * nothing is persisted here; the new task only reaches storage when the
+ * routine draft itself is saved (contrast with the edit-task screen, which
+ * applies icon/duration changes to the draft immediately on change).
  */
 export default function AddTask() {
   const paperTheme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { routines, addTask } = useRoutinesContext();
-  const routine = routines.find((candidate) => candidate.id === id);
+  const { draftRoutine, addDraftTask } = useRoutinesContext();
+  const routine = draftRoutine?.id === id ? draftRoutine : undefined;
 
   const [isEditingName, setIsEditingName] = useState(true);
   const [nameDraft, setNameDraft] = useState('');
@@ -65,7 +69,7 @@ export default function AddTask() {
     if (!routine || isSaveDisabled) {
       return;
     }
-    addTask(routine.id, { name: effectiveName, icon: draftIcon, durationSeconds: draftDurationSeconds });
+    addDraftTask({ name: effectiveName, icon: draftIcon, durationSeconds: draftDurationSeconds });
     router.back();
   }
 

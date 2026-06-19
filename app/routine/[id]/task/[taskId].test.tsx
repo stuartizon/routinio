@@ -42,21 +42,29 @@ const morningRoutine: Routine = {
   ],
 };
 
+function cloneRoutine(routine: Routine): Routine {
+  return { ...routine, tasks: routine.tasks.map((task) => ({ ...task })) };
+}
+
 function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> = {}) {
   mockUseRoutines.mockReturnValue({
     routines: [morningRoutine],
     isLoading: false,
     moveRoutine: jest.fn(),
-    moveTask: jest.fn(),
-    renameRoutine: jest.fn(),
-    updateRoutineSchedule: jest.fn(),
     addRoutine: jest.fn(),
-    updateTask: jest.fn(),
-    addTask: jest.fn(),
-    deleteTask: jest.fn(),
     deleteRoutine: jest.fn(),
     resetNotificationModesToManual: jest.fn(),
     loadSampleData: jest.fn(),
+    draftRoutine: cloneRoutine(morningRoutine),
+    beginRoutineDraft: jest.fn(),
+    discardRoutineDraft: jest.fn(),
+    saveRoutineDraft: jest.fn(),
+    renameDraftRoutine: jest.fn(),
+    updateDraftRoutineSchedule: jest.fn(),
+    moveDraftTask: jest.fn(),
+    addDraftTask: jest.fn(),
+    updateDraftTask: jest.fn(),
+    deleteDraftTask: jest.fn(),
     ...overrides,
   });
 }
@@ -111,9 +119,9 @@ describe('TaskDetail', () => {
 
   it('navigates back directly after a change has already been persisted', async () => {
     const back = jest.fn();
-    const updateTask = jest.fn();
+    const updateDraftTask = jest.fn();
     mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-    mockRoutines({ updateTask });
+    mockRoutines({ updateDraftTask });
     await renderScreen();
 
     await fireEvent.press(screen.getByLabelText('Edit task duration'));
@@ -157,8 +165,8 @@ describe('TaskDetail', () => {
     });
 
     it('updates the displayed name and persists it when editing is submitted', async () => {
-      const updateTask = jest.fn();
-      mockRoutines({ updateTask });
+      const updateDraftTask = jest.fn();
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit task name'));
@@ -168,12 +176,12 @@ describe('TaskDetail', () => {
       fireEvent(input, 'submitEditing');
 
       await waitFor(() => expect(screen.getByText('Wake up slowly')).toBeOnTheScreen());
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Wake up slowly' });
     });
 
     it('updates the displayed name and persists it when the field loses focus', async () => {
-      const updateTask = jest.fn();
-      mockRoutines({ updateTask });
+      const updateDraftTask = jest.fn();
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit task name'));
@@ -183,12 +191,12 @@ describe('TaskDetail', () => {
       fireEvent(input, 'blur');
 
       await waitFor(() => expect(screen.getByText('Wake up slowly')).toBeOnTheScreen());
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Wake up slowly' });
     });
 
     it('shows a validation error and does not update the name when cleared', async () => {
-      const updateTask = jest.fn();
-      mockRoutines({ updateTask });
+      const updateDraftTask = jest.fn();
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit task name'));
@@ -198,13 +206,13 @@ describe('TaskDetail', () => {
       fireEvent(input, 'submitEditing');
 
       await waitFor(() => expect(screen.getByText("Task name can't be empty")).toBeOnTheScreen());
-      expect(updateTask).not.toHaveBeenCalled();
+      expect(updateDraftTask).not.toHaveBeenCalled();
       expect(screen.getByLabelText('Task name')).toBeOnTheScreen();
     });
 
     it('commits and persists the edited name when the icon preview is pressed', async () => {
-      const updateTask = jest.fn();
-      mockRoutines({ updateTask });
+      const updateDraftTask = jest.fn();
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit task name'));
@@ -215,12 +223,12 @@ describe('TaskDetail', () => {
 
       expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Task name')).toBeNull();
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Wake up slowly' });
     });
 
     it('commits and persists the edited name when the duration chip is pressed', async () => {
-      const updateTask = jest.fn();
-      mockRoutines({ updateTask });
+      const updateDraftTask = jest.fn();
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit task name'));
@@ -231,7 +239,7 @@ describe('TaskDetail', () => {
 
       expect(screen.getByText('Wake up slowly')).toBeOnTheScreen();
       expect(screen.queryByLabelText('Task name')).toBeNull();
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { name: 'Wake up slowly' });
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Wake up slowly' });
     });
 
     it('keeps the editable field with a validation error when the icon preview is pressed while the name is cleared', async () => {
@@ -249,9 +257,9 @@ describe('TaskDetail', () => {
 
     it('does not persist and navigates back when navigating back after clearing the name field', async () => {
       const back = jest.fn();
-      const updateTask = jest.fn();
+      const updateDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ updateTask });
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       fireEvent.press(screen.getByLabelText('Edit task name'));
@@ -260,7 +268,7 @@ describe('TaskDetail', () => {
       await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
       fireEvent.press(screen.getByLabelText('Back'));
 
-      expect(updateTask).not.toHaveBeenCalled();
+      expect(updateDraftTask).not.toHaveBeenCalled();
       expect(screen.queryByText('Discard changes?')).toBeNull();
       expect(back).toHaveBeenCalled();
     });
@@ -276,8 +284,8 @@ describe('TaskDetail', () => {
     });
 
     it('updates the icon preview and persists it when an icon is selected', async () => {
-      const updateTask = jest.fn();
-      mockRoutines({ updateTask });
+      const updateDraftTask = jest.fn();
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Choose task icon'));
@@ -285,7 +293,7 @@ describe('TaskDetail', () => {
 
       expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('bed')?.source);
       expect(screen.queryByPlaceholderText('Search icons')).toBeNull();
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { icon: 'bed' });
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { icon: 'bed' });
     });
 
     it('closes the icon picker instead of navigating back when the hardware back button is pressed while it is open', async () => {
@@ -303,16 +311,16 @@ describe('TaskDetail', () => {
 
     it('closes the icon picker when the scrim is pressed without persisting', async () => {
       const back = jest.fn();
-      const updateTask = jest.fn();
+      const updateDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ updateTask });
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Choose task icon'));
       await fireEvent.press(screen.getByLabelText('Close icon picker'));
 
       expect(screen.queryByPlaceholderText('Search icons')).toBeNull();
-      expect(updateTask).not.toHaveBeenCalled();
+      expect(updateDraftTask).not.toHaveBeenCalled();
       expect(back).not.toHaveBeenCalled();
     });
   });
@@ -340,27 +348,27 @@ describe('TaskDetail', () => {
     });
 
     it('decreases the minutes and persists the new duration', async () => {
-      const updateTask = jest.fn();
-      mockRoutines({ updateTask });
+      const updateDraftTask = jest.fn();
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Edit task duration'));
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 4 });
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationSeconds: 240 });
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { durationSeconds: 240 });
     });
 
     it('increases the minutes and persists the new duration', async () => {
-      const updateTask = jest.fn();
-      mockRoutines({ updateTask });
+      const updateDraftTask = jest.fn();
+      mockRoutines({ updateDraftTask });
       await renderScreen();
 
       await fireEvent.press(screen.getByLabelText('Edit task duration'));
       await fireEvent(screen.getByLabelText('Minutes'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 6 });
-      expect(updateTask).toHaveBeenCalledWith('morning', 'wake', { durationSeconds: 360 });
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { durationSeconds: 360 });
     });
   });
 
@@ -381,32 +389,32 @@ describe('TaskDetail', () => {
 
     it('keeps the task and stays on the screen when the dialog is cancelled', async () => {
       const back = jest.fn();
-      const deleteTask = jest.fn();
+      const deleteDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ deleteTask });
+      mockRoutines({ deleteDraftTask });
       await renderScreen();
 
       fireEvent.press(screen.getByText('Delete task'));
       await screen.findByText('Delete this task?');
       fireEvent.press(screen.getByText('Cancel'));
 
-      expect(deleteTask).not.toHaveBeenCalled();
+      expect(deleteDraftTask).not.toHaveBeenCalled();
       expect(back).not.toHaveBeenCalled();
       expect(screen.getByText('Wake up')).toBeOnTheScreen();
     });
 
     it('deletes the task and navigates back when confirmed', async () => {
       const back = jest.fn();
-      const deleteTask = jest.fn();
+      const deleteDraftTask = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
-      mockRoutines({ deleteTask });
+      mockRoutines({ deleteDraftTask });
       await renderScreen();
 
       fireEvent.press(screen.getByText('Delete task'));
       await screen.findByText('Delete this task?');
       fireEvent.press(screen.getByText('Delete'));
 
-      expect(deleteTask).toHaveBeenCalledWith('morning', 'wake');
+      expect(deleteDraftTask).toHaveBeenCalledWith('wake');
       expect(back).toHaveBeenCalled();
     });
 

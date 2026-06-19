@@ -10,21 +10,26 @@ import { useNavigationBarColor } from '../../../../hooks/useNavigationBarColor';
 
 /**
  * Edit-task screen: name, icon, and duration via shared `TaskFields`, plus
- * delete. Unlike the add-task screen, icon and duration changes save
- * immediately via `updateTask` (no separate save step) — only the name
- * goes through draft state, committed on blur/submit/back, so a name edit
- * can still be cancelled by navigating away mid-edit without saving an
- * empty/partial value. `hasInitializedDraft` guards against re-seeding the
- * drafts from `task` after the first load, since `task` is re-derived from
- * the routines list on every render and would otherwise stomp in-progress
- * edits whenever an unrelated routines update causes a re-render.
+ * delete. Only reachable from the routine detail screen's edit mode, so it
+ * reads/writes the in-progress `draftRoutine` (see
+ * docs/adr/0012-routine-edit-mode-draft-session.md) rather than the
+ * persisted routine — nothing here reaches storage until the outer routine
+ * draft is saved. Unlike the add-task screen, icon and duration changes
+ * apply to the draft immediately via `updateDraftTask` (no separate save
+ * step) — only the name goes through local draft state, committed on
+ * blur/submit/back, so a name edit can still be cancelled by navigating
+ * away mid-edit without applying an empty/partial value. `hasInitializedDraft`
+ * guards against re-seeding the drafts from `task` after the first load,
+ * since `task` is re-derived from `draftRoutine` on every render and would
+ * otherwise stomp in-progress edits whenever an unrelated update causes a
+ * re-render.
  */
 export default function TaskDetail() {
   const paperTheme = useTheme();
   const router = useRouter();
   const { id, taskId } = useLocalSearchParams<{ id: string; taskId: string }>();
-  const { routines, updateTask, deleteTask } = useRoutinesContext();
-  const routine = routines.find((candidate) => candidate.id === id);
+  const { draftRoutine, updateDraftTask, deleteDraftTask } = useRoutinesContext();
+  const routine = draftRoutine?.id === id ? draftRoutine : undefined;
   const task = routine?.tasks.find((candidate) => candidate.id === taskId);
 
   const [isEditingName, setIsEditingName] = useState(false);
@@ -67,17 +72,17 @@ export default function TaskDetail() {
     const newName = nameDraft.trim();
     setDraftName(newName);
     setIsEditingName(false);
-    if (routine && task && newName !== task.name) {
-      updateTask(routine.id, task.id, { name: newName });
+    if (task && newName !== task.name) {
+      updateDraftTask(task.id, { name: newName });
     }
   }
 
   function handleDelete() {
-    if (!routine || !task) {
+    if (!task) {
       return;
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    deleteTask(routine.id, task.id);
+    deleteDraftTask(task.id);
     setIsDeleteDialogVisible(false);
     router.back();
   }
@@ -115,16 +120,16 @@ export default function TaskDetail() {
 
   function changeDuration(next: number) {
     setDraftDurationSeconds(next);
-    if (routine && task) {
-      updateTask(routine.id, task.id, { durationSeconds: next });
+    if (task) {
+      updateDraftTask(task.id, { durationSeconds: next });
     }
   }
 
   function handleSelectIcon(iconId: string) {
     setDraftIcon(iconId);
     setIsPickerExpanded(false);
-    if (routine && task) {
-      updateTask(routine.id, task.id, { icon: iconId });
+    if (task) {
+      updateDraftTask(task.id, { icon: iconId });
     }
   }
 

@@ -42,3 +42,4 @@ Superseded.
 | [0009](0009-run-screen-single-route-in-place-phases.md) | Run screen: single route, in-place phase switching | Accepted |
 | [0010](0010-routine-view-edit-split.md) | Routine view/edit: single route, in-place mode toggle | Accepted |
 | [0011](0011-unified-task-list-for-view-and-edit-modes.md) | Unified task list for view and edit modes | Accepted |
+| [0012](0012-routine-edit-mode-draft-session.md) | Routine edit mode: in-memory draft, explicit save | Accepted |

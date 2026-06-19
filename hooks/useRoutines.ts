@@ -6,12 +6,23 @@ import type { Routine, Task } from '../types/routine';
 
 /**
  * Owns all routine/task state for the app and keeps it persisted. Loads
- * routines from AsyncStorage once on mount; every mutation below updates
- * state and fires a `saveRoutines()` write as a side effect inside the
+ * routines from AsyncStorage once on mount; most mutations below update
+ * state and fire a `saveRoutines()` write as a side effect inside the
  * `setRoutines` updater (not awaited — persistence is best-effort and not
  * surfaced to the caller). Consumed via `RoutinesContext`
  * (`contexts/RoutinesContext.tsx`) rather than called directly in more than
  * one place in the tree.
+ *
+ * Routine *editing* is the exception: `draftRoutine` holds a single,
+ * unkeyed in-memory copy of whichever routine is currently being edited
+ * (only one can be edited at a time app-wide — see
+ * docs/adr/0012-routine-edit-mode-draft-session.md). `beginRoutineDraft`
+ * clones a routine into it; `renameDraftRoutine`,
+ * `updateDraftRoutineSchedule`, `moveDraftTask`, `addDraftTask`,
+ * `updateDraftTask`, and `deleteDraftTask` mutate only the draft and never
+ * call `saveRoutines`; `saveRoutineDraft` commits it into `routines` with a
+ * single persisted write and clears the draft; `discardRoutineDraft` just
+ * clears it.
  */
 
 function createTaskId(): string {
@@ -26,25 +37,26 @@ export interface UseRoutinesResult {
   routines: Routine[];
   isLoading: boolean;
   moveRoutine: (fromIndex: number, toIndex: number) => void;
-  moveTask: (routineId: string, fromIndex: number, toIndex: number) => void;
-  renameRoutine: (id: string, name: string) => void;
-  updateRoutineSchedule: (id: string, updates: Partial<Pick<Routine, 'time' | 'frequency' | 'notificationMode'>>) => void;
   addRoutine: (input: Omit<Routine, 'id' | 'tasks'>) => Routine;
-  updateTask: (
-    routineId: string,
-    taskId: string,
-    updates: Partial<Pick<Task, 'name' | 'durationSeconds' | 'icon'>>,
-  ) => void;
-  addTask: (routineId: string, input: Omit<Task, 'id'>) => Task;
-  deleteTask: (routineId: string, taskId: string) => void;
   deleteRoutine: (id: string) => void;
   resetNotificationModesToManual: () => void;
   loadSampleData: () => void;
+  draftRoutine: Routine | null;
+  beginRoutineDraft: (id: string) => void;
+  discardRoutineDraft: () => void;
+  saveRoutineDraft: () => void;
+  renameDraftRoutine: (name: string) => void;
+  updateDraftRoutineSchedule: (updates: Partial<Pick<Routine, 'time' | 'frequency' | 'notificationMode'>>) => void;
+  moveDraftTask: (fromIndex: number, toIndex: number) => void;
+  addDraftTask: (input: Omit<Task, 'id'>) => Task;
+  updateDraftTask: (taskId: string, updates: Partial<Pick<Task, 'name' | 'durationSeconds' | 'icon'>>) => void;
+  deleteDraftTask: (taskId: string) => void;
 }
 
 export function useRoutines(): UseRoutinesResult {
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [draftRoutine, setDraftRoutine] = useState<Routine | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -77,99 +89,87 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
-  function moveTask(routineId: string, fromIndex: number, toIndex: number) {
+  function beginRoutineDraft(id: string) {
+    const routine = routines.find((candidate) => candidate.id === id);
+    if (!routine) {
+      return;
+    }
+    setDraftRoutine({ ...routine, tasks: routine.tasks.map((task) => ({ ...task })) });
+  }
+
+  function discardRoutineDraft() {
+    setDraftRoutine(null);
+  }
+
+  function saveRoutineDraft() {
+    if (!draftRoutine) {
+      return;
+    }
+    const trimmedName = draftRoutine.name.trim();
+    if (!trimmedName) {
+      return;
+    }
+    const trimmedDraft = { ...draftRoutine, name: trimmedName };
+
+    setRoutines((current) => {
+      const next = current.map((routine) => (routine.id === trimmedDraft.id ? trimmedDraft : routine));
+      saveRoutines(next);
+      return next;
+    });
+    setDraftRoutine(null);
+  }
+
+  function renameDraftRoutine(name: string) {
+    setDraftRoutine((current) => (current ? { ...current, name } : current));
+  }
+
+  function updateDraftRoutineSchedule(updates: Partial<Pick<Routine, 'time' | 'frequency' | 'notificationMode'>>) {
+    setDraftRoutine((current) => (current ? { ...current, ...updates } : current));
+  }
+
+  function moveDraftTask(fromIndex: number, toIndex: number) {
     if (fromIndex === toIndex) {
       return;
     }
 
-    setRoutines((current) => {
-      const next = current.map((routine) => {
-        if (routine.id !== routineId) {
-          return routine;
-        }
-
-        const tasks = [...routine.tasks];
-        const [moved] = tasks.splice(fromIndex, 1);
-        tasks.splice(toIndex, 0, moved);
-        return { ...routine, tasks };
-      });
-      saveRoutines(next);
-      return next;
+    setDraftRoutine((current) => {
+      if (!current) {
+        return current;
+      }
+      const tasks = [...current.tasks];
+      const [moved] = tasks.splice(fromIndex, 1);
+      tasks.splice(toIndex, 0, moved);
+      return { ...current, tasks };
     });
   }
 
-  function renameRoutine(id: string, name: string) {
-    const trimmed = name.trim();
-    if (!trimmed) {
-      return;
-    }
-
-    setRoutines((current) => {
-      const next = current.map((routine) =>
-        routine.id === id ? { ...routine, name: trimmed } : routine,
-      );
-      saveRoutines(next);
-      return next;
-    });
-  }
-
-  function updateRoutineSchedule(id: string, updates: Partial<Pick<Routine, 'time' | 'frequency' | 'notificationMode'>>) {
-    setRoutines((current) => {
-      const next = current.map((routine) => (routine.id === id ? { ...routine, ...updates } : routine));
-      saveRoutines(next);
-      return next;
-    });
-  }
-
-  function updateTask(
-    routineId: string,
-    taskId: string,
-    updates: Partial<Pick<Task, 'name' | 'durationSeconds' | 'icon'>>,
-  ) {
-    setRoutines((current) => {
-      const next = current.map((routine) => {
-        if (routine.id !== routineId) {
-          return routine;
-        }
-
-        const tasks = routine.tasks.map((task) =>
-          task.id === taskId ? { ...task, ...updates } : task,
-        );
-        return { ...routine, tasks };
-      });
-      saveRoutines(next);
-      return next;
-    });
-  }
-
-  function addTask(routineId: string, input: Omit<Task, 'id'>): Task {
+  function addDraftTask(input: Omit<Task, 'id'>): Task {
     const newTask: Task = {
       id: createTaskId(),
       ...input,
     };
 
-    setRoutines((current) => {
-      const next = current.map((routine) =>
-        routine.id === routineId ? { ...routine, tasks: [...routine.tasks, newTask] } : routine,
-      );
-      saveRoutines(next);
-      return next;
-    });
+    setDraftRoutine((current) => (current ? { ...current, tasks: [...current.tasks, newTask] } : current));
 
     return newTask;
   }
 
-  function deleteTask(routineId: string, taskId: string) {
-    setRoutines((current) => {
-      const next = current.map((routine) => {
-        if (routine.id !== routineId) {
-          return routine;
-        }
+  function updateDraftTask(taskId: string, updates: Partial<Pick<Task, 'name' | 'durationSeconds' | 'icon'>>) {
+    setDraftRoutine((current) => {
+      if (!current) {
+        return current;
+      }
+      const tasks = current.tasks.map((task) => (task.id === taskId ? { ...task, ...updates } : task));
+      return { ...current, tasks };
+    });
+  }
 
-        return { ...routine, tasks: routine.tasks.filter((task) => task.id !== taskId) };
-      });
-      saveRoutines(next);
-      return next;
+  function deleteDraftTask(taskId: string) {
+    setDraftRoutine((current) => {
+      if (!current) {
+        return current;
+      }
+      return { ...current, tasks: current.tasks.filter((task) => task.id !== taskId) };
     });
   }
 
@@ -225,15 +225,19 @@ export function useRoutines(): UseRoutinesResult {
     routines,
     isLoading,
     moveRoutine,
-    moveTask,
-    renameRoutine,
-    updateRoutineSchedule,
     addRoutine,
-    updateTask,
-    addTask,
-    deleteTask,
     deleteRoutine,
     resetNotificationModesToManual,
     loadSampleData,
+    draftRoutine,
+    beginRoutineDraft,
+    discardRoutineDraft,
+    saveRoutineDraft,
+    renameDraftRoutine,
+    updateDraftRoutineSchedule,
+    moveDraftTask,
+    addDraftTask,
+    updateDraftTask,
+    deleteDraftTask,
   };
 }
