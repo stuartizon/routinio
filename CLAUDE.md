@@ -3,9 +3,13 @@
 ## Decision Records
 
 Significant decisions (and the reasoning behind them) are recorded in
-[docs/adr/](docs/adr/README.md) — check there before re-litigating something
-like "why no Redux" or "why no true alarms" that isn't obvious from the code
-alone. Add a new ADR there for any future decision of similar weight.
+[docs/adr/](docs/adr/README.md). Before starting a task, check there for any
+decision relevant to the area you're touching, rather than re-deriving "why
+is it built this way" from scratch or re-litigating something like "why no
+Redux" or "why no true alarms." When a task involves a decision of similar
+weight (a new architectural choice, ruling out an approach, reversing a
+prior ADR), add a new ADR for it as part of the task — see [Definition of
+Done](#definition-of-done).
 
 ## Project Overview
 
@@ -221,3 +225,7 @@ management.
   peer-dependency conflicts that `npm ci` treats as errors).
 - Considered whether README.md needs updating (stack, commands, status, or
   product description) and updated it if so.
+- Considered whether the task involved a significant or non-obvious
+  decision (new architecture, ruling out an approach/dependency, reversing
+  a prior decision) and added an ADR under `docs/adr/` if so — see
+  [Decision Records](#decision-records).
