@@ -76,7 +76,7 @@ describe('areRoutinesEqual', () => {
   it('returns false when a task is added', () => {
     const withExtraTask: Routine = {
       ...baseRoutine,
-      tasks: [...baseRoutine.tasks, { id: 'new', name: 'New task', durationSeconds: 60, icon: 'check-mark' }],
+      tasks: [...baseRoutine.tasks, { id: 'new', name: 'New task', durationSeconds: 60, icon: 'star' }],
     };
 
     expect(areRoutinesEqual(baseRoutine, withExtraTask)).toBe(false);

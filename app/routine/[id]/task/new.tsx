@@ -6,7 +6,7 @@ import { Appbar, useTheme } from 'react-native-paper';
 import { TaskEditorScreen } from '../../../../components/TaskEditorScreen';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 
-const DEFAULT_TASK_ICON = 'check-mark';
+const DEFAULT_TASK_ICON = 'star';
 const DEFAULT_TASK_DURATION_SECONDS = 60;
 
 /**

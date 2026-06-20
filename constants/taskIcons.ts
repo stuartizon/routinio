@@ -19,24 +19,10 @@ export interface TaskIconOption {
 export const TASK_ICONS: TaskIconOption[] = [
   // General
   {
-    id: 'check-mark',
-    label: 'Check mark',
-    category: 'General',
-    keywords: ['done', 'complete', 'task', 'default', 'tick'],
-    source: require('../assets/task-icons/check-mark.png'),
-  },
-  {
-    id: 'thumbs-up',
-    label: 'Thumbs up',
-    category: 'General',
-    keywords: ['approve', 'like', 'good', 'positive'],
-    source: require('../assets/task-icons/thumbs-up.png'),
-  },
-  {
     id: 'star',
     label: 'Star',
     category: 'General',
-    keywords: ['goal', 'reward', 'wish', 'favourite'],
+    keywords: ['goal', 'reward', 'wish', 'favourite', 'default'],
     source: require('../assets/task-icons/star.png'),
   },
   {
@@ -74,7 +60,14 @@ export const TASK_ICONS: TaskIconOption[] = [
     keywords: ['cause', 'charity', 'support', 'reminder'],
     source: require('../assets/task-icons/ribbon.png'),
   },
-
+  {
+    id: 'thumbs-up',
+    label: 'Thumbs up',
+    category: 'General',
+    keywords: ['approve', 'like', 'good', 'positive'],
+    source: require('../assets/task-icons/thumbs-up.png'),
+  },
+  
   // Morning & sleep
   {
     id: 'alarm-clock',

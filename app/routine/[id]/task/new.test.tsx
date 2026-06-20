@@ -121,7 +121,7 @@ describe('AddTask', () => {
     it('renders the default icon', async () => {
       await renderScreen();
 
-      expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('check-mark')?.source);
+      expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('star')?.source);
     });
 
     it('renders the default duration on the chip', async () => {
@@ -263,7 +263,7 @@ describe('AddTask', () => {
 
       fireEvent.press(screen.getByLabelText('Back'));
 
-      expect(addDraftTask).toHaveBeenCalledWith({ name: '', icon: 'check-mark', durationSeconds: 60 });
+      expect(addDraftTask).toHaveBeenCalledWith({ name: '', icon: 'star', durationSeconds: 60 });
       expect(back).toHaveBeenCalled();
     });
 
@@ -306,7 +306,7 @@ describe('AddTask', () => {
 
       const handled = await pressHardwareBack();
 
-      expect(addDraftTask).toHaveBeenCalledWith({ name: 'Brush teeth', icon: 'check-mark', durationSeconds: 60 });
+      expect(addDraftTask).toHaveBeenCalledWith({ name: 'Brush teeth', icon: 'star', durationSeconds: 60 });
       expect(back).toHaveBeenCalled();
       expect(handled).toBe(true);
     });
