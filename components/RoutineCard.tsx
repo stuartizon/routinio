@@ -23,8 +23,11 @@ interface RoutineCardProps {
  * summary, and task count + total duration. Also hosts the drag handle and
  * the accessible move-up/move-down alternative for reordering (screen
  * readers can't perform a drag gesture) — `isFirst`/`isLast` control which
- * of those two actions are offered. Running a routine is only available
- * from the routine detail screen, not from this card.
+ * of those two actions are offered. The trailing chevron is purely a visual
+ * hint that tapping the card opens routine details (the whole row is
+ * already the tap target, so it carries no behavior of its own). Running a
+ * routine is only available from the routine detail screen, not from this
+ * card.
  */
 export function RoutineCard({
   routine,
@@ -112,6 +115,9 @@ export function RoutineCard({
                 : `${routine.tasks.length} ${taskLabel} · ${formatDuration(totalSeconds)}`}
             </Text>
           </View>
+          <View testID="routine-card-chevron" style={styles.chevron}>
+            <Icon source="chevron-right" size={24} color={colors.outline} />
+          </View>
         </View>
       </TouchableRipple>
     </Surface>
@@ -149,5 +155,8 @@ const styles = StyleSheet.create({
   },
   timeText: {
     marginLeft: 4,
+  },
+  chevron: {
+    marginLeft: 8,
   },
 });

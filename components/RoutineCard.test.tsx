@@ -120,6 +120,12 @@ describe('RoutineCard', () => {
     expect(screen.queryByLabelText('Start Morning Routine')).not.toBeOnTheScreen();
   });
 
+  it('renders a chevron hinting that the card navigates to routine details', async () => {
+    await renderWithPaper(morningRoutine);
+
+    expect(screen.getByTestId('routine-card-chevron')).toBeOnTheScreen();
+  });
+
   it('has an accessible edit control', async () => {
     await renderWithPaper(morningRoutine);
 
