@@ -313,6 +313,30 @@ describe('useRoutines', () => {
       expect(result.current.routines).toEqual([routineA]);
       expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
+
+    it('appends the draft as a new routine when its id is not already in routines', async () => {
+      mockLoadRoutines.mockResolvedValue([routineA]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      let newDraft: Routine | undefined;
+      await act(async () => {
+        newDraft = result.current.beginNewRoutineDraft();
+      });
+      await act(async () => {
+        result.current.renameDraftRoutine('Evening Routine');
+      });
+      await act(async () => {
+        result.current.saveRoutineDraft();
+      });
+
+      const expected = { ...newDraft, name: 'Evening Routine' };
+      expect(result.current.routines).toEqual([routineA, expected]);
+      expect(result.current.draftRoutine).toBeNull();
+      await waitFor(() => expect(mockSaveRoutines).toHaveBeenCalledWith([routineA, expected]));
+    });
   });
 
   describe('renameDraftRoutine', () => {
@@ -537,28 +561,30 @@ describe('useRoutines', () => {
     });
   });
 
-  describe('addRoutine', () => {
-    it('appends a new routine with the given values and persists it', async () => {
+  describe('beginNewRoutineDraft', () => {
+    it('starts a blank draft with default schedule and no tasks, without persisting', async () => {
       mockLoadRoutines.mockResolvedValue([routineA]);
 
       const { result } = await renderHook(() => useRoutines());
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-      let newRoutine: Routine | undefined;
       await act(async () => {
-        newRoutine = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6], notificationMode: 'manual' });
+        result.current.beginNewRoutineDraft();
       });
 
-      expect(newRoutine).toMatchObject({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6], tasks: [] });
-      expect(newRoutine?.id).toBeTruthy();
-      expect(result.current.routines).toEqual([routineA, newRoutine]);
-      await waitFor(() =>
-        expect(mockSaveRoutines).toHaveBeenCalledWith([routineA, newRoutine]),
-      );
+      expect(result.current.draftRoutine).toMatchObject({
+        name: '',
+        time: '08:00',
+        frequency: [0, 1, 2, 3, 4, 5, 6],
+        notificationMode: 'notification',
+        tasks: [],
+      });
+      expect(result.current.routines).toEqual([routineA]);
+      expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
 
-    it('assigns each new routine a unique id', async () => {
+    it('assigns the draft a unique id', async () => {
       mockLoadRoutines.mockResolvedValue([]);
 
       const { result } = await renderHook(() => useRoutines());
@@ -568,11 +594,29 @@ describe('useRoutines', () => {
       let first: Routine | undefined;
       let second: Routine | undefined;
       await act(async () => {
-        first = result.current.addRoutine({ name: 'Morning Routine', time: '07:00', frequency: [0, 1, 2, 3, 4, 5, 6], notificationMode: 'manual' });
-        second = result.current.addRoutine({ name: 'Evening Routine', time: '20:00', frequency: [0, 1, 2, 3, 4, 5, 6], notificationMode: 'manual' });
+        first = result.current.beginNewRoutineDraft();
+      });
+      await act(async () => {
+        second = result.current.beginNewRoutineDraft();
       });
 
+      expect(first?.id).toBeTruthy();
       expect(first?.id).not.toEqual(second?.id);
+    });
+
+    it('returns the new draft routine', async () => {
+      mockLoadRoutines.mockResolvedValue([]);
+
+      const { result } = await renderHook(() => useRoutines());
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      let newRoutine: Routine | undefined;
+      await act(async () => {
+        newRoutine = result.current.beginNewRoutineDraft();
+      });
+
+      expect(newRoutine).toEqual(result.current.draftRoutine);
     });
   });
 

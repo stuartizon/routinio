@@ -2,34 +2,19 @@ import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
-import { NestableDraggableFlatList, NestableScrollContainer } from 'react-native-draggable-flatlist';
-import { Appbar, Button, Dialog, Divider, FAB, Portal, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
+import { NestableScrollContainer } from 'react-native-draggable-flatlist';
+import { Appbar, Button, Dialog, FAB, Portal, Snackbar, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyTaskList } from '../../components/EmptyTaskList';
+import { RoutineTaskList } from '../../components/RoutineTaskList';
 import { ScheduleSummary } from '../../components/ScheduleSummary';
-import { TaskRow } from '../../components/TaskRow';
 import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
-import { getDisplayIndex } from '../../utils/dragReorder';
+import { FAB_BOTTOM_MARGIN, FAB_CLEARANCE, LIST_BOTTOM_BREATHING_ROOM } from '../../constants/routineLayout';
 import { getRoutineDisplayName } from '../../utils/routineDisplayName';
 import { areRoutinesEqual } from '../../utils/routineEquality';
-import { formatDuration } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
 import { useNotificationPermission } from '../../hooks/useNotificationPermission';
-
-// Vertical breathing room left below the page's scrollable content, before
-// the further reserve for the run/add-task FAB.
-const LIST_BOTTOM_BREATHING_ROOM = 24;
-// Extra space reserved below the page's content, on top of
-// `LIST_BOTTOM_BREATHING_ROOM`, so the FAB doesn't sit flush against the
-// last task row once scrolled to the end. Deliberately less than the FAB's
-// own footprint (size + margin) — a partial overlap reads fine, and a full
-// clearance reserve was visibly more empty space than this needed. Reserved
-// in both modes now that a FAB (run or add-task) is always present.
-const FAB_CLEARANCE = 36;
-// The FAB's own margin from the screen edge (see `fab` style below).
-const FAB_BOTTOM_MARGIN = 16;
 
 /**
  * Routine detail screen: a single route with a `mode` of `'view'`
@@ -70,40 +55,33 @@ const FAB_BOTTOM_MARGIN = 16;
  * already in an explicit edit mode by the time it's shown) rather than
  * `draftRoutine.name` directly, purely so it stays a normal controlled
  * input while typing; every keystroke also calls `renameDraftRoutine` to
- * keep the context draft in sync for the dirty-check and save. `dragIndices`
- * tracks where a task currently being dragged would land, purely to
- * preview rounded-corner placement
- * (`getDisplayIndex`) on the first/last row during the gesture. Both modes
- * render the same `NestableDraggableFlatList` (see
- * docs/adr/0011-unified-task-list-for-view-and-edit-modes.md) — `renderItem`
- * derives an `editable` flag from `mode` and only wires up
- * `onEdit`/`onDrag`/`onMoveUp`/`onMoveDown`/`onDelete` when it's true, so
- * navigating to a task's edit screen, dragging, and deleting can only ever
- * be initiated from edit mode even though the list type doesn't change.
- * Sharing one list also means the same `TaskRow` instances persist across
- * the mode switch, which is what lets `TaskRow`'s internal animations (drag
- * handle fade, edit/delete control fade, content reflow) play smoothly
- * instead of popping. The whole screen (title, schedule row, summary, and
- * the task list) is one `NestableScrollContainer`, with the task list
- * itself a `NestableDraggableFlatList` rather than a self-scrolling
- * `DraggableFlatList` — see docs/adr/0014-single-page-scroll-for-routine-detail.md
- * for why: a `DraggableFlatList` bounded to its own bounded-height card
- * needed manual height measurement to shrink-wrap a short task list, and
- * even then a long list's card got clipped at an arbitrary, often mid-row,
- * point with no rounded edge to show for it. Letting the whole page scroll
- * means the task list (in either mode) just renders at its natural height —
- * wrapped in a `Surface` purely for its elevation/shadow, matching
- * `RoutineCard`'s treatment, with `backgroundColor` set to match the screen
- * background rather than relying on overflow clipping, since the rounded
- * card look already comes from each `TaskRow`'s own first/last corner
- * rounding — and there is no longer a viewport boundary for it to be
- * clipped against. `contentBottomPadding` is added below the whole page's
- * content (breathing room plus `FAB_CLEARANCE`, in both modes) so the FAB
- * doesn't sit flush against the last task row once scrolled all the way
- * down. A single `FAB` (rendered once, unconditionally, whenever `routine`
- * is loaded) serves both modes rather than two separately-mounted FABs —
- * in view mode it shows a play icon and calls `handlePlayPress` (replacing
- * the inline play chip the schedule row used to carry — see
+ * keep the context draft in sync for the dirty-check and save. The summary
+ * line and task list themselves (including drag/accessible reorder) are
+ * the shared `RoutineTaskList` component — rendered once, unconditionally,
+ * across the view/edit mode toggle (with a varying `editable` prop derived
+ * from `mode`), so the same `TaskRow` instances persist across the mode
+ * switch rather than remounting, which is what lets `TaskRow`'s internal
+ * animations (drag handle fade, edit/delete control fade, content reflow)
+ * play smoothly instead of popping — see
+ * docs/adr/0011-unified-task-list-for-view-and-edit-modes.md. `RoutineTaskList`
+ * is also reused, as its own separate instance, by the create-routine
+ * screen (`app/routine/new.tsx`) — see
+ * docs/adr/0016-create-routine-uses-the-edit-draft-session.md. The whole
+ * screen (title, schedule row, and `RoutineTaskList`) is one
+ * `NestableScrollContainer` — see
+ * docs/adr/0014-single-page-scroll-for-routine-detail.md for why: a
+ * `DraggableFlatList` bounded to its own bounded-height card needed manual
+ * height measurement to shrink-wrap a short task list, and even then a
+ * long list's card got clipped at an arbitrary, often mid-row, point with
+ * no rounded edge to show for it. Letting the whole page scroll means the
+ * task list (in either mode) just renders at its natural height.
+ * `contentBottomPadding` is added below the whole page's content (breathing
+ * room plus `FAB_CLEARANCE`, in both modes) so the FAB doesn't sit flush
+ * against the last task row once scrolled all the way down. A single `FAB`
+ * (rendered once, unconditionally, whenever `routine` is loaded) serves
+ * both modes rather than two separately-mounted FABs — in view mode it
+ * shows a play icon and calls `handlePlayPress` (replacing the inline play
+ * chip the schedule row used to carry — see
  * docs/adr/0015-unified-run-add-fab.md, which also reverses ADR 0010's "no
  * FAB in view mode" call); in edit mode it shows a plus icon and calls
  * `handleAddTask`. Keeping it one element that's never unmounted, rather
@@ -113,13 +91,15 @@ const FAB_BOTTOM_MARGIN = 16;
  * disabled-looking grey treatment (view mode, no tasks), `mode="flat"` also
  * drops the FAB's elevation shadow — left at the default `elevated`, the
  * shadow showed through as a stray grey square behind the muted icon/fill,
- * since Material's drop shadow assumes a raised, non-muted surface. Deleting a
- * task (the per-row delete control,
- * edit mode only) shows its own confirmation dialog keyed by
- * `taskPendingDeleteId` — the id of the task pending confirmation, or
- * `null` when no dialog is open — and on confirm calls `deleteDraftTask`,
- * mutating only the draft like every other edit-mode change; it's separate
- * from `isDeleteDialogVisible`, which confirms deleting the whole routine.
+ * since Material's drop shadow assumes a raised, non-muted surface.
+ * Deleting a task (the per-row delete control, edit mode only) shows its
+ * own confirmation dialog keyed by `taskPendingDeleteId` — the id of the
+ * task pending confirmation, or `null` when no dialog is open — and on
+ * confirm calls `deleteDraftTask`, mutating only the draft like every other
+ * edit-mode change; it's separate from `isDeleteDialogVisible`, which
+ * confirms deleting the whole routine. This dialog (and the state it's
+ * keyed by) stays here rather than inside `RoutineTaskList` because
+ * `handleBack` needs to dismiss it before any other back-handling step.
  */
 export default function RoutineDetail() {
   const paperTheme = useTheme();
@@ -143,7 +123,6 @@ export default function RoutineDetail() {
 
   const [mode, setMode] = useState<'view' | 'edit'>('view');
   const [nameDraft, setNameDraft] = useState('');
-  const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const [taskPendingDeleteId, setTaskPendingDeleteId] = useState<string | null>(null);
@@ -157,8 +136,6 @@ export default function RoutineDetail() {
   useNavigationBarColor((isTimeSheetOpen || isFrequencySheetOpen) ? paperTheme.colors.surface : paperTheme.colors.background);
 
   const displayTasks = mode === 'edit' ? (draftRoutine?.tasks ?? routine?.tasks ?? []) : (routine?.tasks ?? []);
-  const totalSeconds = displayTasks.reduce((total, task) => total + task.durationSeconds, 0);
-  const taskLabel = displayTasks.length === 1 ? 'task' : 'tasks';
   const hasTasks = displayTasks.length > 0;
 
   function handlePlayPress() {
@@ -342,74 +319,14 @@ export default function RoutineDetail() {
               />
             </View>
           )}
-          <View style={styles.summaryRow}>
-            <Divider style={styles.summaryDivider} />
-            {displayTasks.length > 0 && (
-              <>
-                <Text
-                  variant="bodyMedium"
-                  style={[styles.summaryText, { color: paperTheme.colors.onSurfaceVariant }]}
-                >
-                  {`${displayTasks.length} ${taskLabel} · ${formatDuration(totalSeconds)} total`}
-                </Text>
-                <Divider style={styles.summaryDivider} />
-              </>
-            )}
-          </View>
-          {displayTasks.length === 0 ? (
-            <EmptyTaskList
-              hint={mode === 'edit' ? 'Tap the + button to add a task.' : 'Edit this routine to add tasks.'}
-            />
-          ) : (
-            <Surface
-              elevation={1}
-              style={[styles.taskListSurface, { backgroundColor: paperTheme.colors.background }]}
-            >
-              <NestableDraggableFlatList
-                data={displayTasks}
-                keyExtractor={(task) => task.id}
-                renderItem={({ item, getIndex, drag, isActive }) => {
-                  const index = getIndex();
-                  const lastIndex = displayTasks.length - 1;
-                  const editable = mode === 'edit';
-
-                  let isFirst = index === 0;
-                  let isLast = index === lastIndex;
-
-                  if (isActive) {
-                    isFirst = false;
-                    isLast = false;
-                  } else if (dragIndices && index !== undefined) {
-                    const displayIndex = getDisplayIndex(index, dragIndices.from, dragIndices.to);
-                    isFirst = displayIndex === 0;
-                    isLast = displayIndex === lastIndex;
-                  }
-
-                  return (
-                    <TaskRow
-                      task={item}
-                      editable={editable}
-                      onEdit={editable ? () => router.push(`/routine/${routine.id}/task/${item.id}`) : undefined}
-                      onDrag={editable ? drag : undefined}
-                      isActive={isActive}
-                      isFirst={isFirst}
-                      isLast={isLast}
-                      onMoveUp={editable ? () => index !== undefined && moveDraftTask(index, index - 1) : undefined}
-                      onMoveDown={editable ? () => index !== undefined && moveDraftTask(index, index + 1) : undefined}
-                      onDelete={editable ? () => setTaskPendingDeleteId(item.id) : undefined}
-                    />
-                  );
-                }}
-                onDragBegin={(index) => setDragIndices({ from: index, to: index })}
-                onPlaceholderIndexChange={(to) => setDragIndices((current) => (current ? { ...current, to } : current))}
-                onDragEnd={({ from, to }) => {
-                  moveDraftTask(from, to);
-                  setDragIndices(null);
-                }}
-                animationConfig={{ stiffness: 400 }}
-              />
-            </Surface>
-          )}
+          <RoutineTaskList
+            tasks={displayTasks}
+            editable={mode === 'edit'}
+            emptyHint={mode === 'edit' ? 'Tap the + button to add a task.' : 'Edit this routine to add tasks.'}
+            onEditTask={(taskId) => router.push(`/routine/${routine.id}/task/${taskId}`)}
+            onMoveTask={moveDraftTask}
+            onRequestDeleteTask={(taskId) => setTaskPendingDeleteId(taskId)}
+          />
         </NestableScrollContainer>
       )}
       {routine && (
@@ -506,21 +423,6 @@ const styles = StyleSheet.create({
     // that, and without this the content below it shifted up/down by the
     // difference when toggling between view and edit mode.
     minHeight: 32,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  summaryDivider: {
-    flex: 1,
-  },
-  summaryText: {
-    marginHorizontal: 12,
-  },
-  taskListSurface: {
-    marginTop: 16,
-    borderRadius: 28,
   },
   fab: {
     position: 'absolute',

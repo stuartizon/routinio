@@ -3,6 +3,10 @@ import { useEffect, useState } from 'react';
 import { loadRoutines, saveRoutines } from '../storage/routines';
 import { sampleRoutines } from '../storage/sampleRoutines';
 import type { Routine, Task } from '../types/routine';
+import { ALL_DAYS } from '../utils/frequency';
+
+const DEFAULT_ROUTINE_TIME = '08:00';
+const DEFAULT_ROUTINE_FREQUENCY = ALL_DAYS;
 
 /**
  * Owns all routine/task state for the app and keeps it persisted. Loads
@@ -13,16 +17,20 @@ import type { Routine, Task } from '../types/routine';
  * (`contexts/RoutinesContext.tsx`) rather than called directly in more than
  * one place in the tree.
  *
- * Routine *editing* is the exception: `draftRoutine` holds a single,
- * unkeyed in-memory copy of whichever routine is currently being edited
- * (only one can be edited at a time app-wide — see
- * docs/adr/0012-routine-edit-mode-draft-session.md). `beginRoutineDraft`
- * clones a routine into it; `renameDraftRoutine`,
- * `updateDraftRoutineSchedule`, `moveDraftTask`, `addDraftTask`,
- * `updateDraftTask`, and `deleteDraftTask` mutate only the draft and never
- * call `saveRoutines`; `saveRoutineDraft` commits it into `routines` with a
- * single persisted write and clears the draft; `discardRoutineDraft` just
- * clears it.
+ * Routine *creation and editing* are both the exception: `draftRoutine`
+ * holds a single, unkeyed in-memory routine — either a clone of an existing
+ * one being edited, or a brand new one being created (only one draft can be
+ * in progress at a time app-wide — see
+ * docs/adr/0012-routine-edit-mode-draft-session.md and
+ * docs/adr/0016-create-routine-uses-the-edit-draft-session.md).
+ * `beginRoutineDraft` clones an existing routine into it; `beginNewRoutineDraft`
+ * seeds it with a blank routine (default schedule, no tasks) instead.
+ * `renameDraftRoutine`, `updateDraftRoutineSchedule`, `moveDraftTask`,
+ * `addDraftTask`, `updateDraftTask`, and `deleteDraftTask` mutate only the
+ * draft and never call `saveRoutines`; `saveRoutineDraft` commits it into
+ * `routines` — replacing the matching routine if its id is already there,
+ * appending it otherwise — with a single persisted write, then clears the
+ * draft; `discardRoutineDraft` just clears it.
  */
 
 function createTaskId(): string {
@@ -37,12 +45,12 @@ export interface UseRoutinesResult {
   routines: Routine[];
   isLoading: boolean;
   moveRoutine: (fromIndex: number, toIndex: number) => void;
-  addRoutine: (input: Omit<Routine, 'id' | 'tasks'>) => Routine;
   deleteRoutine: (id: string) => void;
   resetNotificationModesToManual: () => void;
   loadSampleData: () => void;
   draftRoutine: Routine | null;
   beginRoutineDraft: (id: string) => void;
+  beginNewRoutineDraft: () => Routine;
   discardRoutineDraft: () => void;
   saveRoutineDraft: () => void;
   renameDraftRoutine: (name: string) => void;
@@ -97,6 +105,19 @@ export function useRoutines(): UseRoutinesResult {
     setDraftRoutine({ ...routine, tasks: routine.tasks.map((task) => ({ ...task })) });
   }
 
+  function beginNewRoutineDraft(): Routine {
+    const newRoutine: Routine = {
+      id: createRoutineId(),
+      name: '',
+      time: DEFAULT_ROUTINE_TIME,
+      frequency: DEFAULT_ROUTINE_FREQUENCY,
+      notificationMode: 'notification',
+      tasks: [],
+    };
+    setDraftRoutine(newRoutine);
+    return newRoutine;
+  }
+
   function discardRoutineDraft() {
     setDraftRoutine(null);
   }
@@ -107,7 +128,10 @@ export function useRoutines(): UseRoutinesResult {
     }
 
     setRoutines((current) => {
-      const next = current.map((routine) => (routine.id === draftRoutine.id ? draftRoutine : routine));
+      const isExistingRoutine = current.some((routine) => routine.id === draftRoutine.id);
+      const next = isExistingRoutine
+        ? current.map((routine) => (routine.id === draftRoutine.id ? draftRoutine : routine))
+        : [...current, draftRoutine];
       saveRoutines(next);
       return next;
     });
@@ -168,22 +192,6 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
-  function addRoutine(input: Omit<Routine, 'id' | 'tasks'>): Routine {
-    const newRoutine: Routine = {
-      id: createRoutineId(),
-      ...input,
-      tasks: [],
-    };
-
-    setRoutines((current) => {
-      const next = [...current, newRoutine];
-      saveRoutines(next);
-      return next;
-    });
-
-    return newRoutine;
-  }
-
   function deleteRoutine(id: string) {
     setRoutines((current) => {
       const next = current.filter((routine) => routine.id !== id);
@@ -220,12 +228,12 @@ export function useRoutines(): UseRoutinesResult {
     routines,
     isLoading,
     moveRoutine,
-    addRoutine,
     deleteRoutine,
     resetNotificationModesToManual,
     loadSampleData,
     draftRoutine,
     beginRoutineDraft,
+    beginNewRoutineDraft,
     discardRoutineDraft,
     saveRoutineDraft,
     renameDraftRoutine,
