@@ -4,7 +4,7 @@ import { Icon, Text, useTheme } from 'react-native-paper';
 
 interface EmptyTaskListProps {
   title?: string;
-  hint?: string;
+  hint: string;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }
@@ -12,12 +12,12 @@ interface EmptyTaskListProps {
 /**
  * Empty-state placeholder (icon, title, hint) shown on the routine detail
  * screen when a routine has no tasks yet. `children` is for slotting in an
- * action below the hint text (e.g. an "Add task" button); title/hint have
- * defaults but can be overridden for other empty-task contexts.
+ * action below the hint text (e.g. an "Add task" button); `hint` is always
+ * caller-specified since its wording depends on context (view vs edit mode).
  */
 export function EmptyTaskList({
   title = 'No tasks yet',
-  hint = 'Tap the + button to add a task to this routine.',
+  hint,
   style,
   children,
 }: EmptyTaskListProps) {

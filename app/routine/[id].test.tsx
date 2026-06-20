@@ -662,7 +662,7 @@ describe('RoutineDetail', () => {
       await enterEditMode();
 
       expect(screen.getByText('No tasks yet')).toBeOnTheScreen();
-      expect(screen.getByText('Tap the + button to add a task to this routine.')).toBeOnTheScreen();
+      expect(screen.getByText('Tap the + button to add a task.')).toBeOnTheScreen();
     });
   });
 

@@ -371,7 +371,7 @@ export default function RoutineDetail() {
           </View>
           {displayTasks.length === 0 ? (
             <EmptyTaskList
-              hint={mode === 'edit' ? undefined : 'Edit this routine to add tasks.'}
+              hint={mode === 'edit' ? 'Tap the + button to add a task.' : 'Edit this routine to add tasks.'}
             />
           ) : (
             <Surface
