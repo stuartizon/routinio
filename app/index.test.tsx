@@ -66,7 +66,6 @@ function mockRoutines(overrides: Partial<ReturnType<typeof useRoutinesContext>> 
     addDraftTask: jest.fn(),
     updateDraftTask: jest.fn(),
     deleteDraftTask: jest.fn(),
-    loadSampleData: jest.fn(),
     ...overrides,
   });
 }
@@ -120,17 +119,6 @@ describe('Home', () => {
     await render(<PaperProvider><Home /></PaperProvider>);
 
     expect(screen.getByLabelText('Add routine')).toBeOnTheScreen();
-  });
-
-  it('loads sample data when the dev-only button is pressed', async () => {
-    const loadSampleData = jest.fn();
-    mockRoutines({ loadSampleData });
-
-    await render(<PaperProvider><Home /></PaperProvider>);
-
-    fireEvent.press(screen.getByLabelText('Load sample data'));
-
-    expect(loadSampleData).toHaveBeenCalled();
   });
 
   it('calls moveRoutine when a routine is moved down via the accessibility action', async () => {

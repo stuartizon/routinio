@@ -13,25 +13,20 @@ import { useNotificationPermission } from '../hooks/useNotificationPermission';
 /**
  * Home screen: "My Routines" list. Shows an empty state when there are no
  * routines, otherwise a drag-to-reorder list of `RoutineCard`s with a
- * banner if notification permission is denied. The dev-only "Load sample
- * data" action (`__DEV__` only) overwrites real persisted data with
- * `sampleRoutines` — never shown in production builds.
+ * banner if notification permission is denied.
  */
 export default function Home() {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
   useNavigationBarColor(paperTheme.colors.background);
   const router = useRouter();
-  const { routines, isLoading, moveRoutine, loadSampleData } = useRoutinesContext();
+  const { routines, isLoading, moveRoutine } = useRoutinesContext();
   const notificationPermission = useNotificationPermission();
 
   return (
     <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
       <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
         <Appbar.Content title="My Routines" />
-        {__DEV__ && (
-          <Appbar.Action icon="database-import" accessibilityLabel="Load sample data" onPress={loadSampleData} />
-        )}
         <Appbar.Action
           icon="cog-outline"
           accessibilityLabel="Settings"

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 
 import { loadRoutines, saveRoutines } from '../storage/routines';
-import { sampleRoutines } from '../storage/sampleRoutines';
 import type { Routine, Task } from '../types/routine';
 import { ALL_DAYS } from '../utils/frequency';
 
@@ -47,7 +46,6 @@ export interface UseRoutinesResult {
   moveRoutine: (fromIndex: number, toIndex: number) => void;
   deleteRoutine: (id: string) => void;
   resetNotificationModesToManual: () => void;
-  loadSampleData: () => void;
   draftRoutine: Routine | null;
   beginRoutineDraft: (id: string) => void;
   beginNewRoutineDraft: () => Routine;
@@ -218,19 +216,12 @@ export function useRoutines(): UseRoutinesResult {
     });
   }
 
-  /** Dev-only helper: overwrites all persisted routines with `sampleRoutines`. */
-  function loadSampleData() {
-    setRoutines(sampleRoutines);
-    saveRoutines(sampleRoutines);
-  }
-
   return {
     routines,
     isLoading,
     moveRoutine,
     deleteRoutine,
     resetNotificationModesToManual,
-    loadSampleData,
     draftRoutine,
     beginRoutineDraft,
     beginNewRoutineDraft,

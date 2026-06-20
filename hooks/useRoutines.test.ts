@@ -2,7 +2,6 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useRoutines } from './useRoutines';
 import { loadRoutines, saveRoutines } from '../storage/routines';
-import { sampleRoutines } from '../storage/sampleRoutines';
 import type { Routine, Task } from '../types/routine';
 
 jest.mock('../storage/routines');
@@ -93,23 +92,6 @@ describe('useRoutines', () => {
 
     expect(result.current.routines).toEqual([]);
     expect(mockSaveRoutines).not.toHaveBeenCalled();
-  });
-
-  describe('loadSampleData', () => {
-    it('replaces the routines with the sample data and persists it', async () => {
-      mockLoadRoutines.mockResolvedValue([routineA]);
-
-      const { result } = await renderHook(() => useRoutines());
-
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => {
-        result.current.loadSampleData();
-      });
-
-      expect(result.current.routines).toEqual(sampleRoutines);
-      expect(mockSaveRoutines).toHaveBeenCalledWith(sampleRoutines);
-    });
   });
 
   describe('moveRoutine', () => {
