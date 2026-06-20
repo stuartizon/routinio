@@ -233,7 +233,7 @@ describe('useRoutines', () => {
   });
 
   describe('saveRoutineDraft', () => {
-    it('writes the trimmed draft into routines, persists it, and clears the draft', async () => {
+    it('writes the draft into routines as-is, persists it, and clears the draft', async () => {
       mockLoadRoutines.mockResolvedValue([routineA, routineB]);
 
       const { result } = await renderHook(() => useRoutines());
@@ -250,7 +250,7 @@ describe('useRoutines', () => {
         result.current.saveRoutineDraft();
       });
 
-      const expected = { ...routineA, name: 'Renamed' };
+      const expected = { ...routineA, name: '  Renamed  ' };
       expect(result.current.routines).toEqual([expected, routineB]);
       expect(result.current.draftRoutine).toBeNull();
       await waitFor(() => expect(mockSaveRoutines).toHaveBeenCalledWith([expected, routineB]));
@@ -276,7 +276,7 @@ describe('useRoutines', () => {
       expect(result.current.routines[0]).toEqual(routineA);
     });
 
-    it('does not persist and keeps the draft when the trimmed name is empty', async () => {
+    it('persists a blank name as-is', async () => {
       mockLoadRoutines.mockResolvedValue([routineA]);
 
       const { result } = await renderHook(() => useRoutines());
@@ -293,9 +293,10 @@ describe('useRoutines', () => {
         result.current.saveRoutineDraft();
       });
 
-      expect(result.current.routines).toEqual([routineA]);
-      expect(result.current.draftRoutine).not.toBeNull();
-      expect(mockSaveRoutines).not.toHaveBeenCalled();
+      const expected = { ...routineA, name: '   ' };
+      expect(result.current.routines).toEqual([expected]);
+      expect(result.current.draftRoutine).toBeNull();
+      await waitFor(() => expect(mockSaveRoutines).toHaveBeenCalledWith([expected]));
     });
 
     it('does nothing when there is no active draft', async () => {
@@ -334,7 +335,7 @@ describe('useRoutines', () => {
       expect(mockSaveRoutines).not.toHaveBeenCalled();
     });
 
-    it('allows an empty name in the draft, deferring validation to save time', async () => {
+    it('allows an empty name in the draft', async () => {
       mockLoadRoutines.mockResolvedValue([routineA]);
 
       const { result } = await renderHook(() => useRoutines());

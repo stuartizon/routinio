@@ -17,6 +17,7 @@ import { getTaskIcon } from '../../../constants/taskIcons';
 import { useRoutinesContext } from '../../../contexts/RoutinesContext';
 import { useNavigationBarColor } from '../../../hooks/useNavigationBarColor';
 import { useRoutineRunner } from '../../../hooks/useRoutineRunner';
+import { getRoutineDisplayName } from '../../../utils/routineDisplayName';
 import { getTaskDisplayName } from '../../../utils/taskDisplayName';
 import { formatCountdown } from '../../../utils/time';
 
@@ -76,7 +77,7 @@ export default function RunRoutine() {
     return (
       <View style={[styles.container, { backgroundColor: paperTheme.colors.background }]}>
         <Appbar.Header style={{ backgroundColor: paperTheme.colors.background }}>
-          <Appbar.Content title={routine.name} />
+          <Appbar.Content title={getRoutineDisplayName(routine)} />
         </Appbar.Header>
         <ScrollView
           contentContainerStyle={styles.completeContent}

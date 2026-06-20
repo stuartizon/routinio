@@ -118,6 +118,14 @@ describe('RoutineDetail', () => {
       expect(screen.getByText('Morning Routine').props.numberOfLines).toBe(1);
     });
 
+    it('shows "(Untitled routine)" when the routine name is blank', async () => {
+      mockUseLocalSearchParams.mockReturnValue({ id: 'blank' });
+      mockRoutines({ routines: [morningRoutine, { ...emptyRoutine, id: 'blank', name: '   ' }] });
+      await renderScreen();
+
+      expect(screen.getByText('(Untitled routine)')).toBeOnTheScreen();
+    });
+
     it('renders the formatted time as part of the schedule summary', async () => {
       await renderScreen();
 
@@ -279,6 +287,14 @@ describe('RoutineDetail', () => {
         fireEvent.press(screen.getByLabelText('Start Empty Routine'));
 
         expect(push).not.toHaveBeenCalledWith('/routine/empty/run');
+      });
+
+      it('uses "(Untitled routine)" in the play control label when the routine name is blank', async () => {
+        mockUseLocalSearchParams.mockReturnValue({ id: 'blank' });
+        mockRoutines({ routines: [morningRoutine, { ...emptyRoutine, id: 'blank', name: '   ' }] });
+        await renderScreen();
+
+        expect(screen.getByLabelText('Start (Untitled routine)')).toBeOnTheScreen();
       });
     });
   });
@@ -478,7 +494,7 @@ describe('RoutineDetail', () => {
       expect(back).toHaveBeenCalled();
     });
 
-    it('disables Save in the dialog when the name is empty', async () => {
+    it('keeps Save enabled in the dialog when the name is blank', async () => {
       mockRoutines({ draftRoutine: { ...cloneRoutine(morningRoutine), name: 'Evening Routine' } });
       await renderScreen();
       await enterEditMode();
@@ -489,7 +505,7 @@ describe('RoutineDetail', () => {
       await fireEvent.press(screen.getByLabelText('Back'));
       await screen.findByText('Discard changes?');
 
-      expect(screen.getByText('Save')).toBeDisabled();
+      expect(screen.getByText('Save')).toBeEnabled();
     });
 
     it('saves the draft and returns to view mode when the appbar Save action is pressed', async () => {
@@ -508,14 +524,14 @@ describe('RoutineDetail', () => {
       expect(screen.getByLabelText('Start Morning Routine')).toBeOnTheScreen();
     });
 
-    it('disables the appbar Save action when the name is empty', async () => {
+    it('keeps the appbar Save action enabled when the name is blank', async () => {
       await renderScreen();
       await enterEditMode();
 
       const input = screen.getByLabelText('Routine name');
       fireEvent.changeText(input, '   ');
 
-      await waitFor(() => expect(screen.getByLabelText('Save routine')).toBeDisabled());
+      await waitFor(() => expect(screen.getByLabelText('Save routine')).toBeEnabled());
     });
   });
 
@@ -547,14 +563,15 @@ describe('RoutineDetail', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
     });
 
-    it('shows a validation error when the name is cleared', async () => {
+    it('allows the name to be cleared without showing a validation error', async () => {
       await renderScreen();
       await enterEditMode();
 
       const input = screen.getByLabelText('Routine name');
       fireEvent.changeText(input, '   ');
 
-      await waitFor(() => expect(screen.getByText("Routine name can't be empty")).toBeOnTheScreen());
+      await waitFor(() => expect(screen.getByDisplayValue('   ')).toBeOnTheScreen());
+      expect(screen.queryByText("Routine name can't be empty")).toBeNull();
     });
   });
 

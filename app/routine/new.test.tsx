@@ -77,12 +77,6 @@ describe('NewRoutine', () => {
       expect(screen.getByLabelText('Routine name')).toHaveDisplayValue('');
     });
 
-    it('does not show a validation error for the empty name', async () => {
-      await renderScreen();
-
-      expect(screen.queryByText("Routine name can't be empty")).toBeNull();
-    });
-
     it('shows placeholder text in the empty name field', async () => {
       await renderScreen();
 
@@ -125,15 +119,15 @@ describe('NewRoutine', () => {
     });
 
 
-    it('disables the save action while the name is empty', async () => {
+    it('keeps the save action enabled while the name is empty', async () => {
       await renderScreen();
 
-      expect(screen.getByRole('button', { name: 'Save routine' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Save routine' })).toBeEnabled();
     });
   });
 
   describe('entering a name', () => {
-    it('enables the save action once a name is typed, without requiring the field to be committed', async () => {
+    it('keeps the save action enabled once a name is typed', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Routine name');
@@ -143,7 +137,7 @@ describe('NewRoutine', () => {
       expect(screen.getByRole('button', { name: 'Save routine' })).toBeEnabled();
     });
 
-    it('shows a validation error once the name field is cleared after being typed in', async () => {
+    it('allows the name field to be cleared after being typed in, without a validation error', async () => {
       await renderScreen();
 
       const input = screen.getByLabelText('Routine name');
@@ -151,8 +145,9 @@ describe('NewRoutine', () => {
       await waitFor(() => expect(screen.getByDisplayValue('Evening Routine')).toBeOnTheScreen());
       fireEvent.changeText(input, '');
 
-      await waitFor(() => expect(screen.getByText("Routine name can't be empty")).toBeOnTheScreen());
-      expect(screen.getByRole('button', { name: 'Save routine' })).toBeDisabled();
+      await waitFor(() => expect(screen.getByDisplayValue('')).toBeOnTheScreen());
+      expect(screen.queryByText("Routine name can't be empty")).toBeNull();
+      expect(screen.getByRole('button', { name: 'Save routine' })).toBeEnabled();
     });
 
     it('switches to display mode with an edit control once a name is committed', async () => {
@@ -305,7 +300,7 @@ describe('NewRoutine', () => {
       expect(back).toHaveBeenCalled();
     });
 
-    it('disables Save in the dialog while the name is empty', async () => {
+    it('keeps Save enabled in the dialog while the name is empty', async () => {
       const back = jest.fn();
       mockUseRouter.mockReturnValue({ back, push: jest.fn(), replace: jest.fn() } as unknown as ReturnType<typeof useRouter>);
       await renderScreen();
@@ -314,7 +309,7 @@ describe('NewRoutine', () => {
       await screen.findByText('Discard changes?');
 
       const dialogSaveButtons = screen.getAllByText('Save');
-      expect(dialogSaveButtons[dialogSaveButtons.length - 1]).toBeDisabled();
+      expect(dialogSaveButtons[dialogSaveButtons.length - 1]).toBeEnabled();
     });
 
     it('closes the time sheet instead of showing the dialog when the hardware back button is pressed while it is open', async () => {

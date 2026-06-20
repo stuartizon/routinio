@@ -70,6 +70,19 @@ describe('RoutineCard', () => {
     expect(screen.getByText('Morning Routine')).toBeOnTheScreen();
   });
 
+  it('shows "(Untitled routine)" when the routine name is blank', async () => {
+    await renderWithPaper({ ...morningRoutine, name: '   ' });
+
+    expect(screen.getByText('(Untitled routine)')).toBeOnTheScreen();
+  });
+
+  it('shows "(Untitled routine)" in the edit and reorder accessibility labels when the routine name is blank', async () => {
+    await renderWithPaper({ ...morningRoutine, name: '   ' });
+
+    expect(screen.getByLabelText('Edit (Untitled routine)')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Reorder (Untitled routine)')).toBeOnTheScreen();
+  });
+
   it('renders the formatted time and recurrence label', async () => {
     await renderWithPaper(morningRoutine);
 

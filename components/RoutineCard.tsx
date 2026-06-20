@@ -3,6 +3,7 @@ import type { AccessibilityActionEvent } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import { Icon, IconButton, Surface, Text, TouchableRipple, useTheme } from 'react-native-paper';
 
+import { getRoutineDisplayName } from '../utils/routineDisplayName';
 import { formatDuration, formatTime } from '../utils/time';
 import type { Routine } from '../types/routine';
 import { FrequencyLabel } from './FrequencyLabel';
@@ -40,6 +41,7 @@ export function RoutineCard({
   onMoveDown,
 }: RoutineCardProps) {
   const { colors } = useTheme();
+  const displayName = getRoutineDisplayName(routine);
   const totalSeconds = routine.tasks.reduce((total, task) => total + task.durationSeconds, 0);
   const taskLabel = routine.tasks.length === 1 ? 'task' : 'tasks';
 
@@ -75,7 +77,7 @@ export function RoutineCard({
       <TouchableRipple
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`Edit ${routine.name}`}
+        accessibilityLabel={`Edit ${displayName}`}
         style={styles.touchable}
       >
         <View style={styles.row}>
@@ -83,13 +85,13 @@ export function RoutineCard({
             icon="drag-horizontal-variant"
             iconColor={colors.outline}
             rippleColor="transparent"
-            accessibilityLabel={`Reorder ${routine.name}`}
+            accessibilityLabel={`Reorder ${displayName}`}
             accessibilityActions={accessibilityActions}
             onAccessibilityAction={handleAccessibilityAction}
             onPressIn={handleDragStart}
           />
           <View style={styles.info}>
-            <Text variant="titleMedium">{routine.name}</Text>
+            <Text variant="titleMedium">{displayName}</Text>
             <View style={[styles.detail, styles.timeRow]}>
               {routine.notificationMode === 'notification' ? (
                 <>

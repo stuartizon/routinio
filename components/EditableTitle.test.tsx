@@ -10,8 +10,6 @@ const defaultProps = {
   onChangeDraft: jest.fn(),
   onStartEditing: jest.fn(),
   onCommit: jest.fn(),
-  showError: false,
-  errorMessage: "Routine name can't be empty",
   accessibilityLabel: 'Routine name',
   editAccessibilityLabel: 'Edit routine name',
 };
@@ -71,11 +69,5 @@ describe('EditableTitle', () => {
     fireEvent(screen.getByLabelText('Routine name'), 'blur');
 
     expect(defaultProps.onCommit).toHaveBeenCalledTimes(2);
-  });
-
-  it('does not show the error message when showError is false', async () => {
-    await renderTitle({ isEditing: true, showError: false });
-
-    expect(screen.queryByText("Routine name can't be empty")).toBeNull();
   });
 });

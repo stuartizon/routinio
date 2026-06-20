@@ -98,6 +98,16 @@ describe('scheduleRoutineNotificationsAsync', () => {
     });
   });
 
+  it('uses "(Untitled routine)" as the title when the routine name is blank', async () => {
+    await scheduleRoutineNotificationsAsync({ ...routine, name: '   ' });
+
+    expect(mockSchedule).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({ title: '(Untitled routine)' }),
+      }),
+    );
+  });
+
   it('does not schedule anything when frequency is empty', async () => {
     await scheduleRoutineNotificationsAsync({ ...routine, frequency: [] });
 

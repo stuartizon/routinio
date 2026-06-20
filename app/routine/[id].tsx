@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { NestableDraggableFlatList, NestableScrollContainer } from 'react-native-draggable-flatlist';
-import { Appbar, Button, Dialog, Divider, FAB, HelperText, Portal, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, Divider, FAB, Portal, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyTaskList } from '../../components/EmptyTaskList';
@@ -11,6 +11,7 @@ import { ScheduleSummary } from '../../components/ScheduleSummary';
 import { TaskRow } from '../../components/TaskRow';
 import { TimeFrequencyRow } from '../../components/TimeFrequencyRow';
 import { getDisplayIndex } from '../../utils/dragReorder';
+import { getRoutineDisplayName } from '../../utils/routineDisplayName';
 import { areRoutinesEqual } from '../../utils/routineEquality';
 import { formatDuration } from '../../utils/time';
 import { useRoutinesContext } from '../../contexts/RoutinesContext';
@@ -142,7 +143,6 @@ export default function RoutineDetail() {
 
   const [mode, setMode] = useState<'view' | 'edit'>('view');
   const [nameDraft, setNameDraft] = useState('');
-  const isNameDraftEmpty = nameDraft.trim().length === 0;
   const [dragIndices, setDragIndices] = useState<{ from: number; to: number } | null>(null);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
@@ -190,18 +190,12 @@ export default function RoutineDetail() {
   }
 
   function handleSaveAndExit() {
-    if (isNameDraftEmpty) {
-      return;
-    }
     saveRoutineDraft();
     setIsDiscardDialogVisible(false);
     router.back();
   }
 
   function handleSavePress() {
-    if (isNameDraftEmpty) {
-      return;
-    }
     saveRoutineDraft();
     setMode('view');
   }
@@ -289,7 +283,6 @@ export default function RoutineDetail() {
             icon="check"
             accessibilityLabel="Save routine"
             rippleColor="transparent"
-            disabled={isNameDraftEmpty}
             onPress={handleSavePress}
           />
         )}
@@ -306,7 +299,6 @@ export default function RoutineDetail() {
                 dense
                 value={nameDraft}
                 onChangeText={handleChangeName}
-                error={isNameDraftEmpty}
                 placeholder="e.g. Morning routine"
                 placeholderTextColor={paperTheme.colors.outline}
                 accessibilityLabel="Routine name"
@@ -315,15 +307,10 @@ export default function RoutineDetail() {
               />
             ) : (
               <Text variant="headlineMedium" numberOfLines={1}>
-                {routine.name}
+                {getRoutineDisplayName(routine)}
               </Text>
             )}
           </View>
-          {mode === 'edit' && isNameDraftEmpty && (
-            <HelperText type="error" visible>
-              {"Routine name can't be empty"}
-            </HelperText>
-          )}
           {mode === 'edit' ? (
             <View style={styles.scheduleRow}>
               <TimeFrequencyRow
@@ -428,7 +415,7 @@ export default function RoutineDetail() {
       {routine && (
         <FAB
           icon={mode === 'edit' ? 'plus' : 'play'}
-          accessibilityLabel={mode === 'edit' ? 'Add task' : `Start ${routine.name}`}
+          accessibilityLabel={mode === 'edit' ? 'Add task' : `Start ${getRoutineDisplayName(routine)}`}
           mode={mode === 'view' && !hasTasks ? 'flat' : 'elevated'}
           color={mode === 'view' && !hasTasks ? paperTheme.colors.onSurfaceDisabled : undefined}
           style={[
@@ -472,7 +459,7 @@ export default function RoutineDetail() {
           <Dialog.Actions>
             <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
             <Button onPress={handleDiscardAndExit}>Discard</Button>
-            <Button onPress={handleSaveAndExit} disabled={isNameDraftEmpty}>Save</Button>
+            <Button onPress={handleSaveAndExit}>Save</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>

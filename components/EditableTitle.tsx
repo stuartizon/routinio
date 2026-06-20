@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { HelperText, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import { IconButton, Text, TextInput, useTheme } from 'react-native-paper';
 
 export interface EditableTitleProps {
   value: string;
@@ -8,8 +8,6 @@ export interface EditableTitleProps {
   onChangeDraft: (text: string) => void;
   onStartEditing: () => void;
   onCommit: () => void;
-  showError: boolean;
-  errorMessage: string;
   placeholder?: string;
   accessibilityLabel: string;
   editAccessibilityLabel: string;
@@ -18,10 +16,9 @@ export interface EditableTitleProps {
 /**
  * Tap-to-edit heading: renders `value` as a headline with a pencil button
  * until `isEditing` is true, then swaps to a `TextInput` bound to `draft`.
- * Used for the routine name on the routine detail screen. This component
- * is purely presentational — it doesn't own edit state or validation
- * itself; the caller drives `isEditing`/`draft` and decides what counts as
- * an error (passed in via `showError`/`errorMessage`).
+ * Used for the routine name on the create-routine screen. This component is
+ * purely presentational and has no validation of its own — the caller
+ * drives `isEditing`/`draft` and decides what to do with whatever's typed.
  */
 export function EditableTitle({
   value,
@@ -30,8 +27,6 @@ export function EditableTitle({
   onChangeDraft,
   onStartEditing,
   onCommit,
-  showError,
-  errorMessage,
   placeholder,
   accessibilityLabel,
   editAccessibilityLabel,
@@ -39,44 +34,36 @@ export function EditableTitle({
   const paperTheme = useTheme();
 
   return (
-    <>
-      <View style={styles.nameRow}>
-        {isEditing ? (
-          <TextInput
-            mode="flat"
-            dense
-            value={draft}
-            onChangeText={onChangeDraft}
-            onSubmitEditing={onCommit}
-            onBlur={onCommit}
-            error={showError}
-            placeholder={placeholder}
-            placeholderTextColor={paperTheme.colors.outline}
-            autoFocus
-            accessibilityLabel={accessibilityLabel}
-            style={styles.nameInput}
-            contentStyle={paperTheme.fonts.headlineMedium}
+    <View style={styles.nameRow}>
+      {isEditing ? (
+        <TextInput
+          mode="flat"
+          dense
+          value={draft}
+          onChangeText={onChangeDraft}
+          onSubmitEditing={onCommit}
+          onBlur={onCommit}
+          placeholder={placeholder}
+          placeholderTextColor={paperTheme.colors.outline}
+          autoFocus
+          accessibilityLabel={accessibilityLabel}
+          style={styles.nameInput}
+          contentStyle={paperTheme.fonts.headlineMedium}
+        />
+      ) : (
+        <>
+          <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
+            {value}
+          </Text>
+          <IconButton
+            icon="pencil"
+            iconColor={paperTheme.colors.outline}
+            accessibilityLabel={editAccessibilityLabel}
+            onPress={onStartEditing}
           />
-        ) : (
-          <>
-            <Text variant="headlineMedium" style={styles.nameText} numberOfLines={1}>
-              {value}
-            </Text>
-            <IconButton
-              icon="pencil"
-              iconColor={paperTheme.colors.outline}
-              accessibilityLabel={editAccessibilityLabel}
-              onPress={onStartEditing}
-            />
-          </>
-        )}
-      </View>
-      {showError && (
-        <HelperText type="error" visible>
-          {errorMessage}
-        </HelperText>
+        </>
       )}
-    </>
+    </View>
   );
 }
 

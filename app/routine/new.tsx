@@ -32,7 +32,6 @@ export default function NewRoutine() {
 
   const [isEditingName, setIsEditingName] = useState(true);
   const [nameDraft, setNameDraft] = useState('');
-  const [hasTouchedName, setHasTouchedName] = useState(false);
   const [draftName, setDraftName] = useState('');
   const [isDiscardDialogVisible, setIsDiscardDialogVisible] = useState(false);
   const [timeDraft, setTimeDraft] = useState(DEFAULT_ROUTINE_TIME);
@@ -46,12 +45,9 @@ export default function NewRoutine() {
       setNotificationModeDraft('manual');
     }
   }, [notificationPermission]);
-  const isNameDraftEmpty = nameDraft.trim().length === 0;
   useNavigationBarColor((isTimeSheetOpen || isFrequencySheetOpen) ? paperTheme.colors.surface : paperTheme.colors.background);
 
-  const effectiveName = isEditingName && !isNameDraftEmpty ? nameDraft.trim() : draftName;
-  const isSaveDisabled = effectiveName.length === 0 || (isEditingName && isNameDraftEmpty);
-  const showNameError = isEditingName && isNameDraftEmpty && hasTouchedName;
+  const effectiveName = isEditingName ? nameDraft : draftName;
 
   function startEditingName() {
     setNameDraft(draftName);
@@ -59,23 +55,15 @@ export default function NewRoutine() {
   }
 
   function commitNameEdit() {
-    if (isNameDraftEmpty) {
-      setHasTouchedName(true);
-      return;
-    }
-    setDraftName(nameDraft.trim());
+    setDraftName(nameDraft);
     setIsEditingName(false);
   }
 
   function handleChangeNameDraft(text: string) {
     setNameDraft(text);
-    setHasTouchedName(true);
   }
 
   function handleSave(destination: 'routine' | 'home' = 'routine') {
-    if (isSaveDisabled) {
-      return;
-    }
     const routine = addRoutine({
       name: effectiveName,
       time: timeDraft,
@@ -98,7 +86,7 @@ export default function NewRoutine() {
       setIsFrequencySheetOpen(false);
       return;
     }
-    if (isEditingName && !isNameDraftEmpty) {
+    if (isEditingName) {
       commitNameEdit();
     }
     setIsDiscardDialogVisible(true);
@@ -125,8 +113,6 @@ export default function NewRoutine() {
           onChangeDraft={handleChangeNameDraft}
           onStartEditing={startEditingName}
           onCommit={commitNameEdit}
-          showError={showNameError}
-          errorMessage="Routine name can't be empty"
           placeholder="e.g. Morning routine"
           accessibilityLabel="Routine name"
           editAccessibilityLabel="Edit routine name"
@@ -166,7 +152,6 @@ export default function NewRoutine() {
             mode="contained"
             style={styles.actionButton}
             onPress={() => handleSave()}
-            disabled={isSaveDisabled}
           >
             Save routine
           </Button>
@@ -181,7 +166,7 @@ export default function NewRoutine() {
           <Dialog.Actions>
             <Button onPress={() => setIsDiscardDialogVisible(false)}>Cancel</Button>
             <Button onPress={() => router.back()}>Discard</Button>
-            <Button onPress={() => handleSave('home')} disabled={isSaveDisabled}>Save</Button>
+            <Button onPress={() => handleSave('home')}>Save</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>

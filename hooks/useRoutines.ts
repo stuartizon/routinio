@@ -105,14 +105,9 @@ export function useRoutines(): UseRoutinesResult {
     if (!draftRoutine) {
       return;
     }
-    const trimmedName = draftRoutine.name.trim();
-    if (!trimmedName) {
-      return;
-    }
-    const trimmedDraft = { ...draftRoutine, name: trimmedName };
 
     setRoutines((current) => {
-      const next = current.map((routine) => (routine.id === trimmedDraft.id ? trimmedDraft : routine));
+      const next = current.map((routine) => (routine.id === draftRoutine.id ? draftRoutine : routine));
       saveRoutines(next);
       return next;
     });

@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 
+import { getRoutineDisplayName } from '../utils/routineDisplayName';
 import type { Routine } from '../types/routine';
 
 export const NOTIFICATION_CHANNEL_ID = 'routine-reminders';
@@ -30,7 +31,7 @@ export async function scheduleRoutineNotificationsAsync(routine: Routine): Promi
       Notifications.scheduleNotificationAsync({
         identifier: notificationIdFor(routine.id, day),
         content: {
-          title: routine.name,
+          title: getRoutineDisplayName(routine),
           body: 'Start your routine now',
           data: { routineId: routine.id },
         },
