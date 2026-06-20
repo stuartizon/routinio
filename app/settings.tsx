@@ -44,7 +44,7 @@ export default function Settings() {
         <Text variant="titleMedium" style={styles.sectionHeading}>
           About
         </Text>
-        <Text variant="headlineMedium">Routinio</Text>
+        <Text variant="titleLarge">Routinio</Text>
         <Text variant="bodyMedium" style={styles.version}>
           Version 1.0.0
         </Text>
