@@ -98,9 +98,11 @@ export function TaskEditorScreen({
       </Appbar.Header>
       <View style={styles.content}>
         <View style={styles.nameRow}>
-          <Pressable
+          <TouchableRipple
+            borderless
             accessibilityRole="button"
             accessibilityLabel="Choose task icon"
+            rippleColor={paperTheme.colors.primaryContainer}
             hitSlop={CONTROL_HIT_SLOP}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -110,7 +112,7 @@ export function TaskEditorScreen({
             style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
           >
             {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
-          </Pressable>
+          </TouchableRipple>
           <TextInput
             mode="flat"
             dense
