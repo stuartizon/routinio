@@ -97,18 +97,33 @@ export function TaskEditorScreen({
         <Appbar.BackAction onPress={handleBack} rippleColor="transparent" />
       </Appbar.Header>
       <View style={styles.content}>
-        <TextInput
-          mode="flat"
-          dense
-          value={name}
-          onChangeText={onChangeName}
-          placeholder="e.g. Brush teeth"
-          placeholderTextColor={paperTheme.colors.outline}
-          autoFocus
-          accessibilityLabel="Task name"
-          style={styles.nameInput}
-          contentStyle={paperTheme.fonts.headlineMedium}
-        />
+        <View style={styles.nameRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Choose task icon"
+            hitSlop={CONTROL_HIT_SLOP}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              Keyboard.dismiss();
+              setIsPickerExpanded(true);
+            }}
+            style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
+          >
+            {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
+          </Pressable>
+          <TextInput
+            mode="flat"
+            dense
+            value={name}
+            onChangeText={onChangeName}
+            placeholder="e.g. Brush teeth"
+            placeholderTextColor={paperTheme.colors.outline}
+            autoFocus
+            accessibilityLabel="Task name"
+            style={styles.nameInput}
+            contentStyle={paperTheme.fonts.headlineMedium}
+          />
+        </View>
 
         <TouchableRipple
           borderless
@@ -129,19 +144,6 @@ export function TaskEditorScreen({
             </Text>
           </View>
         </TouchableRipple>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Choose task icon"
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            Keyboard.dismiss();
-            setIsPickerExpanded(true);
-          }}
-          style={[styles.iconPreview, { backgroundColor: paperTheme.colors.surface }]}
-        >
-          {icon && <Image testID="task-icon-preview" source={icon.source} style={styles.iconPreviewImage} />}
-        </Pressable>
 
         {isPickerExpanded && (
           <Portal>
@@ -205,7 +207,13 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
   },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   nameInput: {
+    flex: 1,
     height: 40,
     backgroundColor: 'transparent',
     paddingHorizontal: 0,
@@ -223,17 +231,15 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   iconPreview: {
-    width: 112,
-    height: 112,
-    borderRadius: 56,
+    width: 40,
+    height: 40,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
-    marginTop: 16,
   },
   iconPreviewImage: {
-    width: 64,
-    height: 64,
+    width: 24,
+    height: 24,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
