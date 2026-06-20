@@ -278,6 +278,7 @@ export default function RoutineDetail() {
                 onChangeText={handleChangeName}
                 placeholder="e.g. Morning routine"
                 placeholderTextColor={paperTheme.colors.outline}
+                autoFocus
                 accessibilityLabel="Routine name"
                 style={styles.nameInput}
                 contentStyle={paperTheme.fonts.headlineMedium}

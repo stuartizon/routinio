@@ -318,6 +318,14 @@ describe('RoutineDetail', () => {
       expect(screen.getByLabelText('Routine name')).toBeOnTheScreen();
     });
 
+    it('autofocuses the name edit control', async () => {
+      await renderScreen();
+
+      await enterEditMode();
+
+      expect(screen.getByLabelText('Routine name').props.autoFocus).toBe(true);
+    });
+
     it('reveals the schedule editing controls', async () => {
       await renderScreen();
 
