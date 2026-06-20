@@ -190,7 +190,10 @@ const styles = StyleSheet.create({
   control: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 44,
+    // Visual height only — `CONTROL_HIT_SLOP` (10 per side) tops the actual
+    // tap target up to 52, above Material's 48dp minimum, so this can stay
+    // closer to the icon/text's own size without shrinking the tap target.
+    minHeight: 32,
     borderRadius: 8,
   },
   overlay: {

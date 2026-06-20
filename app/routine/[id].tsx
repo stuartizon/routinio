@@ -514,6 +514,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     marginTop: 8,
+    // Matches `TimeFrequencyRow`'s control `minHeight` so the row is the
+    // same height in both modes — `ScheduleSummary` alone is shorter than
+    // that, and without this the content below it shifted up/down by the
+    // difference when toggling between view and edit mode.
+    minHeight: 32,
   },
   summaryRow: {
     flexDirection: 'row',
