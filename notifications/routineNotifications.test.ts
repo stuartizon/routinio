@@ -68,7 +68,11 @@ describe('scheduleRoutineNotificationsAsync', () => {
     expect(mockSchedule).toHaveBeenCalledTimes(2);
     expect(mockSchedule).toHaveBeenCalledWith({
       identifier: 'routine-morning-1',
-      content: { title: 'Morning Routine', body: 'Start your routine now' },
+      content: {
+        title: 'Morning Routine',
+        body: 'Start your routine now',
+        data: { routineId: 'morning' },
+      },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
         weekday: 2,
@@ -79,7 +83,11 @@ describe('scheduleRoutineNotificationsAsync', () => {
     });
     expect(mockSchedule).toHaveBeenCalledWith({
       identifier: 'routine-morning-3',
-      content: { title: 'Morning Routine', body: 'Start your routine now' },
+      content: {
+        title: 'Morning Routine',
+        body: 'Start your routine now',
+        data: { routineId: 'morning' },
+      },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
         weekday: 4,

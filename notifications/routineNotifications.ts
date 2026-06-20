@@ -32,6 +32,7 @@ export async function scheduleRoutineNotificationsAsync(routine: Routine): Promi
         content: {
           title: routine.name,
           body: 'Start your routine now',
+          data: { routineId: routine.id },
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.WEEKLY,

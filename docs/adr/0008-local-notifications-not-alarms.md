@@ -21,9 +21,16 @@ anything — see
 [`scheduleRoutineNotificationsAsync`](../../notifications/routineNotifications.ts);
 `'alarm'` is a reserved mode for a future true-alarm capability and
 currently behaves like `'manual'` (no notification scheduled). Content is
-fixed: title is the routine name, body is "Start your routine now";
-tapping opens the home screen (deep-linking to the specific routine is a
-future enhancement).
+fixed: title is the routine name, body is "Start your routine now". The
+routine's id travels in the notification's `data` payload, and
+[`useNotificationTapRouting`](../../hooks/useNotificationTapRouting.ts)
+(mounted once in `app/_layout.tsx`) reads it — via
+`getLastNotificationResponseAsync` for a cold start and
+`addNotificationResponseReceivedListener` while running — to route straight
+to that routine's detail screen instead of the home screen. It clears any
+screens already on the stack first (`router.dismissAll()`), so the routine
+screen always lands directly on top of home — back navigation goes home
+rather than to whatever screen happened to be open before the tap.
 
 Permission is requested at app launch via `initNotificationsAsync()`
 (inside [`useNotificationSync`](../../hooks/useNotificationSync.ts)). If
