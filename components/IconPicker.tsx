@@ -99,8 +99,8 @@ export function IconPicker({ selectedIconId, onSelect }: IconPickerProps) {
               <Chip
                 accessibilityLabel={`Jump to ${category}`}
                 onPress={() => handleCategoryPress(category, index)}
-                style={{ backgroundColor: '#E3F2FD', height: 36 }}
-                textStyle={{ color: paperTheme.colors.primary, includeFontPadding: false }}
+                style={{ backgroundColor: paperTheme.colors.secondaryContainer, height: 36 }}
+                textStyle={{ color: paperTheme.colors.onSecondaryContainer, includeFontPadding: false }}
               >
                 {category}
               </Chip>
