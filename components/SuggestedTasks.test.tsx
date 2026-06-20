@@ -13,6 +13,12 @@ function renderList(onSelect = jest.fn()) {
 }
 
 describe('SuggestedTasks', () => {
+  it('labels the list as suggestions, not the routine\'s actual tasks', async () => {
+    await renderList();
+
+    expect(screen.getByText('Suggestions')).toBeOnTheScreen();
+  });
+
   it('shows category headers and suggested task names', async () => {
     await renderList();
 
