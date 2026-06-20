@@ -114,10 +114,10 @@ describe('RoutineCard', () => {
     expect(screen.getByLabelText('Reorder Morning Routine')).toBeOnTheScreen();
   });
 
-  it('has an accessible start control', async () => {
+  it('does not render a start control', async () => {
     await renderWithPaper(morningRoutine);
 
-    expect(screen.getByLabelText('Start Morning Routine')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Start Morning Routine')).not.toBeOnTheScreen();
   });
 
   it('has an accessible edit control', async () => {
@@ -133,39 +133,6 @@ describe('RoutineCard', () => {
     fireEvent.press(screen.getByLabelText('Edit Morning Routine'));
 
     expect(onPress).toHaveBeenCalled();
-  });
-
-  it('calls onPlay when the play button is pressed', async () => {
-    const onPlay = jest.fn();
-    await renderWithPaper(morningRoutine, { onPlay });
-
-    fireEvent.press(screen.getByLabelText('Start Morning Routine'));
-
-    expect(onPlay).toHaveBeenCalled();
-  });
-
-  it('renders the play button for a routine with no tasks', async () => {
-    await renderWithPaper(emptyRoutine);
-
-    expect(screen.getByLabelText('Start Empty Routine')).toBeOnTheScreen();
-  });
-
-  it('calls onPlayDisabled when the play button is tapped on a routine with no tasks', async () => {
-    const onPlayDisabled = jest.fn();
-    await renderWithPaper(emptyRoutine, { onPlayDisabled });
-
-    fireEvent.press(screen.getByLabelText('Start Empty Routine'));
-
-    expect(onPlayDisabled).toHaveBeenCalled();
-  });
-
-  it('does not call onPlay when the play button is tapped on a routine with no tasks', async () => {
-    const onPlay = jest.fn();
-    await renderWithPaper(emptyRoutine, { onPlay });
-
-    fireEvent.press(screen.getByLabelText('Start Empty Routine'));
-
-    expect(onPlay).not.toHaveBeenCalled();
   });
 
   describe('reordering', () => {

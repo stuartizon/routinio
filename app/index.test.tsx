@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useRouter } from 'expo-router';
 import { PaperProvider } from 'react-native-paper';
 
@@ -221,25 +221,11 @@ describe('Home', () => {
     expect(screen.queryByText(/notifications are disabled/i)).not.toBeOnTheScreen();
   });
 
-  it('shows a snackbar prompt when play is tapped on a routine with no tasks', async () => {
+  it('does not render a start control on a routine card', async () => {
     mockRoutines({ routines: [emptyRoutine] });
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
-    fireEvent.press(screen.getByLabelText('Start Empty Routine'));
-
-    await waitFor(() => expect(screen.getByText(/add tasks to this routine/i)).toBeOnTheScreen());
-  });
-
-  it('does not navigate to the run screen when play is tapped on a routine with no tasks', async () => {
-    const push = jest.fn();
-    mockUseRouter.mockReturnValue({ push } as unknown as ReturnType<typeof useRouter>);
-    mockRoutines({ routines: [emptyRoutine] });
-
-    await render(<PaperProvider><Home /></PaperProvider>);
-
-    fireEvent.press(screen.getByLabelText('Start Empty Routine'));
-
-    expect(push).not.toHaveBeenCalledWith('/routine/empty/run');
+    expect(screen.queryByLabelText('Start Empty Routine')).not.toBeOnTheScreen();
   });
 });
