@@ -45,3 +45,4 @@ Superseded.
 | [0012](0012-routine-edit-mode-draft-session.md) | Routine edit mode: in-memory draft, explicit save | Accepted |
 | [0013](0013-add-task-screen-kept-separate-commits-on-back.md) | Add-task screen kept separate from edit-task; commits to the draft only on back | Accepted |
 | [0014](0014-single-page-scroll-for-routine-detail.md) | Routine detail screen scrolls as a single page, not a bounded list-in-a-card | Accepted |
+| [0015](0015-unified-run-add-fab.md) | Routine detail screen: one FAB for both run and add-task | Accepted |

@@ -3,10 +3,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { NestableDraggableFlatList, NestableScrollContainer } from 'react-native-draggable-flatlist';
-import { Appbar, Button, Dialog, Divider, FAB, HelperText, Icon, Portal, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
+import { Appbar, Button, Dialog, Divider, FAB, HelperText, Portal, Snackbar, Surface, Text, TextInput, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AccentChip } from '../../components/AccentChip';
 import { EmptyTaskList } from '../../components/EmptyTaskList';
 import { ScheduleSummary } from '../../components/ScheduleSummary';
 import { TaskRow } from '../../components/TaskRow';
@@ -19,16 +18,16 @@ import { useNavigationBarColor } from '../../hooks/useNavigationBarColor';
 import { useNotificationPermission } from '../../hooks/useNotificationPermission';
 
 // Vertical breathing room left below the page's scrollable content, before
-// any further reserve for the add-task FAB in edit mode.
+// the further reserve for the run/add-task FAB.
 const LIST_BOTTOM_BREATHING_ROOM = 24;
-// Extra space reserved below the page's content in edit mode, on top of
+// Extra space reserved below the page's content, on top of
 // `LIST_BOTTOM_BREATHING_ROOM`, so the FAB doesn't sit flush against the
 // last task row once scrolled to the end. Deliberately less than the FAB's
 // own footprint (size + margin) — a partial overlap reads fine, and a full
-// clearance reserve was visibly more empty space than this needed.
+// clearance reserve was visibly more empty space than this needed. Reserved
+// in both modes now that a FAB (run or add-task) is always present.
 const FAB_CLEARANCE = 36;
-// The add-task FAB's own margin from the screen edge (see `fab` style
-// below).
+// The FAB's own margin from the screen edge (see `fab` style below).
 const FAB_BOTTOM_MARGIN = 16;
 
 /**
@@ -98,9 +97,22 @@ const FAB_BOTTOM_MARGIN = 16;
  * card look already comes from each `TaskRow`'s own first/last corner
  * rounding — and there is no longer a viewport boundary for it to be
  * clipped against. `contentBottomPadding` is added below the whole page's
- * content (breathing room in both modes, plus `FAB_CLEARANCE` in edit mode)
- * so the FAB doesn't sit flush against the last task row once scrolled all
- * the way down. Deleting a
+ * content (breathing room plus `FAB_CLEARANCE`, in both modes) so the FAB
+ * doesn't sit flush against the last task row once scrolled all the way
+ * down. A single `FAB` (rendered once, unconditionally, whenever `routine`
+ * is loaded) serves both modes rather than two separately-mounted FABs —
+ * in view mode it shows a play icon and calls `handlePlayPress` (replacing
+ * the inline play chip the schedule row used to carry — see
+ * docs/adr/0015-unified-run-add-fab.md, which also reverses ADR 0010's "no
+ * FAB in view mode" call); in edit mode it shows a plus icon and calls
+ * `handleAddTask`. Keeping it one element that's never unmounted, rather
+ * than conditionally rendering a different FAB per mode, is what lets
+ * Paper's `FAB` cross-fade the icon (its default `animated` behavior)
+ * instead of the icon popping when `mode` flips. When showing the
+ * disabled-looking grey treatment (view mode, no tasks), `mode="flat"` also
+ * drops the FAB's elevation shadow — left at the default `elevated`, the
+ * shadow showed through as a stray grey square behind the muted icon/fill,
+ * since Material's drop shadow assumes a raised, non-muted surface. Deleting a
  * task (the per-row delete control,
  * edit mode only) shows its own confirmation dialog keyed by
  * `taskPendingDeleteId` — the id of the task pending confirmation, or
@@ -138,11 +150,10 @@ export default function RoutineDetail() {
   const [isTimeSheetOpen, setIsTimeSheetOpen] = useState(false);
   const [isFrequencySheetOpen, setIsFrequencySheetOpen] = useState(false);
   const [snackbarVisible, setSnackbarVisible] = useState(false);
-  // Reserved below the page's whole scrollable content: breathing room in
-  // both modes, plus `FAB_CLEARANCE` in edit mode, so the FAB doesn't sit
-  // flush against the last task row even once scrolled to the end.
-  const contentBottomPadding =
-    (mode === 'edit' ? FAB_CLEARANCE : 0) + LIST_BOTTOM_BREATHING_ROOM + insets.bottom;
+  // Reserved below the page's whole scrollable content — breathing room
+  // plus `FAB_CLEARANCE`, in both modes, so the FAB doesn't sit flush
+  // against the last task row even once scrolled to the end.
+  const contentBottomPadding = FAB_CLEARANCE + LIST_BOTTOM_BREATHING_ROOM + insets.bottom;
   useNavigationBarColor((isTimeSheetOpen || isFrequencySheetOpen) ? paperTheme.colors.surface : paperTheme.colors.background);
 
   const displayTasks = mode === 'edit' ? (draftRoutine?.tasks ?? routine?.tasks ?? []) : (routine?.tasks ?? []);
@@ -337,30 +348,11 @@ export default function RoutineDetail() {
             </View>
           ) : (
             <View style={styles.scheduleRow}>
-              <View style={styles.scheduleRowSummary}>
-                <ScheduleSummary
-                  time={routine.time}
-                  frequency={routine.frequency}
-                  notificationMode={routine.notificationMode}
-                />
-              </View>
-              <AccentChip
-                square
-                accessibilityLabel={`Start ${routine.name}`}
-                onPress={handlePlayPress}
-                style={
-                  !hasTasks && {
-                    backgroundColor: paperTheme.colors.surfaceDisabled,
-                    borderColor: paperTheme.colors.surfaceDisabled,
-                  }
-                }
-              >
-                <Icon
-                  source="play"
-                  size={28}
-                  color={hasTasks ? paperTheme.colors.primary : paperTheme.colors.onSurfaceDisabled}
-                />
-              </AccentChip>
+              <ScheduleSummary
+                time={routine.time}
+                frequency={routine.frequency}
+                notificationMode={routine.notificationMode}
+              />
             </View>
           )}
           <View style={styles.summaryRow}>
@@ -433,12 +425,18 @@ export default function RoutineDetail() {
           )}
         </NestableScrollContainer>
       )}
-      {routine && mode === 'edit' && (
+      {routine && (
         <FAB
-          icon="plus"
-          accessibilityLabel="Add task"
-          style={[styles.fab, { bottom: FAB_BOTTOM_MARGIN + insets.bottom }]}
-          onPress={handleAddTask}
+          icon={mode === 'edit' ? 'plus' : 'play'}
+          accessibilityLabel={mode === 'edit' ? 'Add task' : `Start ${routine.name}`}
+          mode={mode === 'view' && !hasTasks ? 'flat' : 'elevated'}
+          color={mode === 'view' && !hasTasks ? paperTheme.colors.onSurfaceDisabled : undefined}
+          style={[
+            styles.fab,
+            { bottom: FAB_BOTTOM_MARGIN + insets.bottom },
+            mode === 'view' && !hasTasks && { backgroundColor: paperTheme.colors.surfaceDisabled },
+          ]}
+          onPress={mode === 'edit' ? handleAddTask : handlePlayPress}
         />
       )}
       <Portal>
@@ -516,9 +514,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     marginTop: 8,
-  },
-  scheduleRowSummary: {
-    flex: 1,
   },
   summaryRow: {
     flexDirection: 'row',

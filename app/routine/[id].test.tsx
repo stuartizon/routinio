@@ -505,6 +505,7 @@ describe('RoutineDetail', () => {
 
       expect(saveRoutineDraft).toHaveBeenCalled();
       expect(screen.getByLabelText('Edit routine')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Start Morning Routine')).toBeOnTheScreen();
     });
 
     it('disables the appbar Save action when the name is empty', async () => {

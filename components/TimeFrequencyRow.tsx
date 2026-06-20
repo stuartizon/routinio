@@ -36,9 +36,8 @@ interface TimeFrequencyRowProps {
  * sheet picker) that only render while notifications are enabled — in
  * `'manual'` mode there's nothing to schedule, so they're hidden rather
  * than just disabled. Rendered flat (blue icon/text on a `TouchableRipple`,
- * no chip background/border) rather than as `AccentChip`s, matching
- * `ScheduleSummary`'s read-only look on the view screen but in blue to
- * signal these are tappable — see
+ * no chip background/border), matching `ScheduleSummary`'s read-only look
+ * on the view screen but in blue to signal these are tappable — see
  * docs/adr/0010-routine-view-edit-split.md. Tapping the bell while
  * permission was previously denied re-requests permission instead of
  * toggling the mode directly; see

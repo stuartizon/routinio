@@ -7,6 +7,13 @@
 > unified into a single `DraggableFlatList` for both modes — see
 > [ADR 0011](0011-unified-task-list-for-view-and-edit-modes.md). The rest of
 > this decision (single route, in-place mode toggle) is unchanged.
+>
+> **Note (2026-06-20):** the "No FAB, no delete button" call for view mode
+> and "No play button" call for edit mode, below, were reversed — view mode
+> now has a FAB too (it replaced the inline play chip), and it's the same
+> `FAB` element edit mode's add-task FAB uses, just with a different
+> icon/label/handler. See
+> [ADR 0015](0015-unified-run-add-fab.md).
 
 ## Context
 
