@@ -1,6 +1,6 @@
 # 0017 — Dark mode follows the system setting, no in-app toggle
 
-**Status:** Accepted
+**Status:** Superseded by [0018](0018-theme-preference-override.md)
 
 ## Context
 

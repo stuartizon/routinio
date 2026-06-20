@@ -9,6 +9,7 @@ import type { Routine } from '../../../../types/routine';
 import TaskDetail from './[taskId]';
 
 jest.mock('../../../../contexts/RoutinesContext');
+jest.mock('../../../../hooks/useAppColorScheme', () => ({ useAppColorScheme: () => 'light' }));
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
   useLocalSearchParams: jest.fn(),

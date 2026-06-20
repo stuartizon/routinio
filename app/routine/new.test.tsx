@@ -11,6 +11,7 @@ import NewRoutine from './new';
 
 jest.mock('../../contexts/RoutinesContext');
 jest.mock('../../hooks/useNotificationPermission');
+jest.mock('../../hooks/useAppColorScheme', () => ({ useAppColorScheme: () => 'light' }));
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
 }));

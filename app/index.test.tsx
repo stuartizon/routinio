@@ -9,6 +9,7 @@ import Home from './index';
 
 jest.mock('../contexts/RoutinesContext');
 jest.mock('../hooks/useNotificationPermission');
+jest.mock('../hooks/useAppColorScheme', () => ({ useAppColorScheme: () => 'light' }));
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
 }));
@@ -169,16 +170,16 @@ describe('Home', () => {
     expect(push).toHaveBeenCalledWith('/routine/new');
   });
 
-  it('navigates to the about screen when the about action is pressed', async () => {
+  it('navigates to the settings screen when the settings action is pressed', async () => {
     const push = jest.fn();
     mockUseRouter.mockReturnValue({ push } as unknown as ReturnType<typeof useRouter>);
     mockRoutines();
 
     await render(<PaperProvider><Home /></PaperProvider>);
 
-    fireEvent.press(screen.getByLabelText('About'));
+    fireEvent.press(screen.getByLabelText('Settings'));
 
-    expect(push).toHaveBeenCalledWith('/about');
+    expect(push).toHaveBeenCalledWith('/settings');
   });
 
   it('calls moveRoutine when a routine is moved up via the accessibility action', async () => {

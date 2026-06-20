@@ -32,7 +32,12 @@ export default function Home() {
         {__DEV__ && (
           <Appbar.Action icon="database-import" accessibilityLabel="Load sample data" onPress={loadSampleData} />
         )}
-        <Appbar.Action icon="information-outline" accessibilityLabel="About" onPress={() => router.push('/about')} />
+        <Appbar.Action
+          icon="cog-outline"
+          accessibilityLabel="Settings"
+          rippleColor="transparent"
+          onPress={() => router.push('/settings')}
+        />
       </Appbar.Header>
       {!isLoading && routines.length === 0 ? (
         <View style={StyleSheet.absoluteFillObject}>

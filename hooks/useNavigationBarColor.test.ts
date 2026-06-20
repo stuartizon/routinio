@@ -1,14 +1,18 @@
 import { renderHook } from '@testing-library/react-native';
 import * as NavigationBar from 'expo-navigation-bar';
-import { useColorScheme } from 'react-native';
 
+import { useAppColorScheme } from './useAppColorScheme';
 import { useNavigationBarColor } from './useNavigationBarColor';
+
+jest.mock('./useAppColorScheme');
+
+const mockUseAppColorScheme = useAppColorScheme as jest.MockedFunction<typeof useAppColorScheme>;
 
 describe('useNavigationBarColor', () => {
   afterEach(() => jest.clearAllMocks());
 
   it('sets the background color and dark button style in light mode', async () => {
-    (useColorScheme as jest.Mock).mockReturnValue('light');
+    mockUseAppColorScheme.mockReturnValue('light');
 
     await renderHook(() => useNavigationBarColor('#ECECF0'));
 
@@ -17,7 +21,7 @@ describe('useNavigationBarColor', () => {
   });
 
   it('sets a light button style in dark mode', async () => {
-    (useColorScheme as jest.Mock).mockReturnValue('dark');
+    mockUseAppColorScheme.mockReturnValue('dark');
 
     await renderHook(() => useNavigationBarColor('#1C1B1F'));
 
@@ -26,6 +30,8 @@ describe('useNavigationBarColor', () => {
   });
 
   it('updates the background color when the color changes', async () => {
+    mockUseAppColorScheme.mockReturnValue('light');
+
     const { rerender } = await renderHook(
       ({ color }: { color: string }) => useNavigationBarColor(color),
       { initialProps: { color: '#ECECF0' } },
