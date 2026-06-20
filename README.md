@@ -48,7 +48,9 @@ screen readers) and a play button to start each routine. Routines can be
 created, renamed, and deleted, and their schedule (time of day, frequency,
 notification mode) edited. Tasks within a routine can be added, edited
 (name, duration, icon), reordered (drag or accessible move up/down), and
-removed.
+removed. The add/edit task screens also show a categorized list of
+suggested tasks (name, icon, duration); picking one fills in the task's
+fields with that preset, ready to save or tweak further.
 
 Running a routine is implemented: a dedicated run screen steps through each
 task with a countdown timer (switching to an overtime count-up if a task

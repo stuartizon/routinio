@@ -4,11 +4,13 @@ import { BackHandler, Image, Keyboard, Pressable, StyleSheet, View } from 'react
 import { Appbar, Icon, Portal, Text, TextInput, TouchableRipple, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { SuggestedTask } from '../constants/suggestedTasks';
 import { getTaskIcon } from '../constants/taskIcons';
 import { useNavigationBarColor } from '../hooks/useNavigationBarColor';
 import { formatDuration } from '../utils/time';
 import { DurationPicker } from './DurationPicker';
 import { IconPicker } from './IconPicker';
+import { SuggestedTasks } from './SuggestedTasks';
 
 // Expands the touch target of the duration control without affecting its
 // visual size, since hitSlop doesn't take up layout space — matches the
@@ -25,6 +27,8 @@ interface TaskEditorScreenProps {
   onChangeDuration: (durationSeconds: number) => void;
   /** Called on back (hardware or appbar) once no picker is open to close first. */
   onBack: () => void;
+  /** Called when a row in the suggested-tasks list (below the duration control) is tapped. */
+  onSelectSuggestion: (task: SuggestedTask) => void;
 }
 
 /**
@@ -40,7 +44,11 @@ interface TaskEditorScreenProps {
  * see docs/adr/0010-routine-view-edit-split.md. Purely
  * controlled/presentational beyond the picker-open state: field values
  * and what happens when they change or when the screen is left are
- * entirely up to the caller via props. Back (hardware or appbar) closes
+ * entirely up to the caller via props. Below the duration control, a
+ * `SuggestedTasks` list fills the remaining space; selecting a row only
+ * calls `onSelectSuggestion` with the chosen preset — applying its values
+ * and deciding what "back" means for that preset's fields is left to the
+ * caller, same as every other field here. Back (hardware or appbar) closes
  * an open picker first; only once both pickers are closed does it call
  * `onBack` — the two routes differ here (edit-task just navigates back,
  * add-task commits the new task to the draft first, see
@@ -56,6 +64,7 @@ export function TaskEditorScreen({
   durationSeconds,
   onChangeDuration,
   onBack,
+  onSelectSuggestion,
 }: TaskEditorScreenProps) {
   const paperTheme = useTheme();
   const insets = useSafeAreaInsets();
@@ -147,6 +156,10 @@ export function TaskEditorScreen({
           </View>
         </TouchableRipple>
 
+        <View style={styles.suggestions}>
+          <SuggestedTasks onSelect={onSelectSuggestion} />
+        </View>
+
         {isPickerExpanded && (
           <Portal>
             <View style={styles.overlay} accessibilityViewIsModal>
@@ -231,6 +244,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+  },
+  suggestions: {
+    flex: 1,
+    marginTop: 16,
   },
   iconPreview: {
     width: 40,

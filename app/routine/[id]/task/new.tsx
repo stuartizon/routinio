@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 
 import { TaskEditorScreen } from '../../../../components/TaskEditorScreen';
+import type { SuggestedTask } from '../../../../constants/suggestedTasks';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 
 const DEFAULT_TASK_ICON = 'star';
@@ -27,6 +28,10 @@ const DEFAULT_TASK_DURATION_SECONDS = 60;
  * instead means the routine detail screen is already hidden when the
  * mutation happens, and is only revealed already showing the finished
  * task — see docs/adr/0013-add-task-screen-kept-separate-commits-on-back.md.
+ * Picking a row from the suggested-tasks list just overwrites the local
+ * name/icon/duration state with that preset's values, the same as editing
+ * any field by hand — it doesn't commit or navigate, leaving the user free
+ * to keep adjusting before going back themselves.
  */
 export default function AddTask() {
   const paperTheme = useTheme();
@@ -42,6 +47,12 @@ export default function AddTask() {
   function handleBack() {
     addDraftTask({ name: draftName, icon: draftIcon, durationSeconds: draftDurationSeconds });
     router.back();
+  }
+
+  function handleSelectSuggestion(task: SuggestedTask) {
+    setDraftName(task.name);
+    setDraftIcon(task.icon);
+    setDraftDurationSeconds(task.durationSeconds);
   }
 
   if (!routine) {
@@ -63,6 +74,7 @@ export default function AddTask() {
       durationSeconds={draftDurationSeconds}
       onChangeDuration={setDraftDurationSeconds}
       onBack={handleBack}
+      onSelectSuggestion={handleSelectSuggestion}
     />
   );
 }

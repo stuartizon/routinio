@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BackHandler } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
@@ -96,7 +96,7 @@ describe('TaskDetail', () => {
   it('renders the duration on the chip', async () => {
     await renderScreen();
 
-    expect(screen.getByText('5 min')).toBeOnTheScreen();
+    expect(within(screen.getByLabelText('Edit task duration')).getByText('5 min')).toBeOnTheScreen();
   });
 
   it('renders the task icon', async () => {
@@ -289,6 +289,39 @@ describe('TaskDetail', () => {
 
       expect(screen.getByLabelText('Minutes').props.accessibilityValue).toMatchObject({ now: 6 });
       expect(updateDraftTask).toHaveBeenCalledWith('wake', { durationSeconds: 360 });
+    });
+  });
+
+  describe('selecting a suggested task', () => {
+    it('persists the suggestion values without navigating back', async () => {
+      const back = jest.fn();
+      const updateDraftTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ updateDraftTask });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Make bed suggestion, 2 min'));
+
+      expect(screen.getByLabelText('Task name')).toHaveDisplayValue('Make bed');
+      expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('bed')?.source);
+      expect(within(screen.getByLabelText('Edit task duration')).getByText('2 min')).toBeOnTheScreen();
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Make bed', icon: 'bed', durationSeconds: 120 });
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('replaces any name, icon, or duration entered before the suggestion was picked', async () => {
+      const updateDraftTask = jest.fn();
+      mockRoutines({ updateDraftTask });
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Something else');
+      await waitFor(() => expect(screen.getByDisplayValue('Something else')).toBeOnTheScreen());
+
+      await fireEvent.press(screen.getByLabelText('Make bed suggestion, 2 min'));
+
+      expect(screen.getByLabelText('Task name')).toHaveDisplayValue('Make bed');
+      expect(updateDraftTask).toHaveBeenCalledWith('wake', { name: 'Make bed', icon: 'bed', durationSeconds: 120 });
     });
   });
 

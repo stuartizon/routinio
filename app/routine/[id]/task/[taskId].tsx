@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 
 import { TaskEditorScreen } from '../../../../components/TaskEditorScreen';
+import type { SuggestedTask } from '../../../../constants/suggestedTasks';
 import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
 
 /**
@@ -19,7 +20,12 @@ import { useRoutinesContext } from '../../../../contexts/RoutinesContext';
  * `router.back()`. An empty or whitespace-only name is pushed to the
  * draft as-is; see `getTaskDisplayName` for how it's shown once saved.
  * Deleting a task is handled from the routine edit screen's per-row
- * delete control, not from here. `hasInitializedDraft` guards against
+ * delete control, not from here. Picking a row from the suggested-tasks
+ * list replaces the name/icon/duration fields with that preset's values
+ * (discarding whatever was there before) and persists it the same way as
+ * any other field change, but doesn't navigate back — same as every other
+ * field on this screen, the user leaves whenever they're ready.
+ * `hasInitializedDraft` guards against
  * re-seeding the drafts from `task` after the first load, since `task` is
  * re-derived from `draftRoutine` on every render and would otherwise
  * stomp in-progress edits whenever an unrelated update causes a
@@ -76,6 +82,16 @@ export default function TaskDetail() {
         updateDraftTask(task.id, { durationSeconds: next });
       }}
       onBack={() => router.back()}
+      onSelectSuggestion={(suggestion: SuggestedTask) => {
+        setDraftName(suggestion.name);
+        setDraftIcon(suggestion.icon);
+        setDraftDurationSeconds(suggestion.durationSeconds);
+        updateDraftTask(task.id, {
+          name: suggestion.name,
+          icon: suggestion.icon,
+          durationSeconds: suggestion.durationSeconds,
+        });
+      }}
     />
   );
 }

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { BackHandler } from 'react-native';
@@ -127,7 +127,7 @@ describe('AddTask', () => {
     it('renders the default duration on the chip', async () => {
       await renderScreen();
 
-      expect(screen.getByText('1 min')).toBeOnTheScreen();
+      expect(within(screen.getByLabelText('Edit task duration')).getByText('1 min')).toBeOnTheScreen();
     });
 
     it('does not render a save action', async () => {
@@ -219,6 +219,50 @@ describe('AddTask', () => {
       await renderScreen();
 
       expect(screen.queryByText('Delete task')).toBeNull();
+    });
+  });
+
+  describe('selecting a suggested task', () => {
+    it('fills in the fields with the suggestion values without committing or navigating', async () => {
+      const back = jest.fn();
+      const addDraftTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addDraftTask });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Make bed suggestion, 2 min'));
+
+      expect(screen.getByLabelText('Task name')).toHaveDisplayValue('Make bed');
+      expect(screen.getByTestId('task-icon-preview').props.source).toEqual(getTaskIcon('bed')?.source);
+      expect(within(screen.getByLabelText('Edit task duration')).getByText('2 min')).toBeOnTheScreen();
+      expect(addDraftTask).not.toHaveBeenCalled();
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('overwrites any name, icon, or duration entered before the suggestion was picked', async () => {
+      await renderScreen();
+
+      const input = screen.getByLabelText('Task name');
+      fireEvent.changeText(input, 'Something else');
+      await waitFor(() => expect(screen.getByDisplayValue('Something else')).toBeOnTheScreen());
+
+      await fireEvent.press(screen.getByLabelText('Make bed suggestion, 2 min'));
+
+      expect(screen.getByLabelText('Task name')).toHaveDisplayValue('Make bed');
+    });
+
+    it('commits the suggestion values when the user then navigates back themselves', async () => {
+      const back = jest.fn();
+      const addDraftTask = jest.fn();
+      mockUseRouter.mockReturnValue({ back, push: jest.fn() } as unknown as ReturnType<typeof useRouter>);
+      mockRoutines({ addDraftTask });
+      await renderScreen();
+
+      await fireEvent.press(screen.getByLabelText('Make bed suggestion, 2 min'));
+      fireEvent.press(screen.getByLabelText('Back'));
+
+      expect(addDraftTask).toHaveBeenCalledWith({ name: 'Make bed', icon: 'bed', durationSeconds: 120 });
+      expect(back).toHaveBeenCalled();
     });
   });
 
