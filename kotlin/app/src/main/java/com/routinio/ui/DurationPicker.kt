@@ -54,7 +54,8 @@ fun DurationPicker(initialSeconds: Int, onDurationChange: (Int) -> Unit, modifie
         snapshotFlow {
             hours.selectedOption * 3600 + minutes.selectedOption * 60 + seconds.selectedOption * SECONDS_STEP
         }.drop(1).collect { total ->
-            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            // SegmentTick is meant for this, but felt too weak on a real phone. This is one step stronger.
+            haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
             currentOnDurationChange(total.coerceAtLeast(SHORTEST_SECONDS))
         }
     }
