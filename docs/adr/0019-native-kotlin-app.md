@@ -8,7 +8,7 @@ Routinio was built with Expo and React Native. There are no plans for an
 iOS version, so sharing code across platforms has no value here. The
 features that matter most from now on are Android-specific: reminders that
 stay scheduled, alarms that ring over the lock screen, a run timer that
-stays correct while the phone is locked, and control over backup and system
+stays correct while the phone is locked, and control over system
 bars. In Expo, alarms need third-party native modules or our own Kotlin code
 behind a JavaScript bridge.
 
@@ -27,8 +27,8 @@ Rebuild the app in Kotlin, using Jetpack Compose and Material 3.
 - **Storage:** one serialized document in Jetpack DataStore. Routines are few,
   and are always loaded and saved whole, so a database isn't needed.
 - **Reminders and alarms:** scheduled directly with `AlarmManager`.
-- **Expo app:** gets no new features or fixes, including the reminder, timer
-  and backup problems found in December 2026. The Kotlin app is designed to
+- **Expo app:** gets no new features or fixes, including the reminder and
+  timer problems found in December 2026. The Kotlin app is designed to
   avoid them.
 - **Existing data:** routines saved by the Expo app are not imported.
 

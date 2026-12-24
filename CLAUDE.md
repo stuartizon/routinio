@@ -172,9 +172,11 @@ what naming can't convey:
 
 ## Non-Functional Requirements
 
-- **User data never leaves the device**: routines, tasks, and how the user
-  configures/uses them are never synced, backed up to, or transmitted to any
-  remote service. This is a permanent constraint. The app must also be fully
+- **The app never sends user data anywhere**: routines, tasks, and how the user
+  configures/uses them are never synced or transmitted to any remote service
+  by the app. This is a permanent constraint. The one exception is Android's
+  own backup and phone-to-phone transfer, which the user controls in system
+  settings (see [ADR 0020](docs/adr/0020-android-backup-allowed.md)). The app must also be fully
   usable with no network connection at any time — never gate core
   functionality on connectivity.
 - **Analytics/crash reporting may be added later, but must be anonymized**:
