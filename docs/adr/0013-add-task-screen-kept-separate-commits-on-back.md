@@ -1,6 +1,6 @@
 # 0013 — Add-task screen kept separate from edit-task; commits to the draft only on back
 
-**Status:** Accepted
+**Status:** Superseded by [0022](0022-new-task-saved-explicitly.md) in the Kotlin app
 
 ## Context
 
