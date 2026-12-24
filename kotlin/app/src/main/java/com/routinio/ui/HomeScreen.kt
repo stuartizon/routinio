@@ -14,14 +14,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,19 +34,11 @@ import com.routinio.data.Routine
 private val AddButtonClearance = 88.dp
 
 /** Home screen: the "My Routines" list. [routines] is `null` while they load. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(routines: List<Routine>?, onOpenRoutine: (Routine) -> Unit, onAddRoutine: () -> Unit) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.home_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
-        },
+        topBar = { ScreenTopBar(stringResource(R.string.home_title)) },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddRoutine) {
                 Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_routine))
@@ -95,7 +84,7 @@ private fun RoutineCard(routine: Routine, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Text(
-            text = routine.name.ifBlank { stringResource(R.string.untitled_routine) },
+            text = routine.displayName(),
             modifier = Modifier.padding(16.dp),
             style = MaterialTheme.typography.titleMedium,
         )
