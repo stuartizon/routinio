@@ -1,0 +1,126 @@
+package com.routinio.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performSemanticsAction
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import com.routinio.data.Routine
+import com.routinio.data.newTask
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Compares each main screen with its approved picture in `src/test/screenshots`. A plain test run
+ * only draws the screens. `verifyRoborazziDebug` compares them, and `recordRoborazziDebug` replaces
+ * the pictures.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w360dp-h720dp-xhdpi")
+class ScreenshotTest(private val look: Look) {
+    enum class Look(val qualifiers: String, val fontScale: Float) {
+        LIGHT("+notnight", 1f),
+        DARK("+night", 1f),
+        LARGE_TEXT("+notnight", 2f),
+    }
+
+    // Before the compose rule, which opens the window that these apply to.
+    @get:Rule(order = 0)
+    val lookRule = object : ExternalResource() {
+        override fun before() {
+            RuntimeEnvironment.setQualifiers(look.qualifiers)
+            RuntimeEnvironment.setFontScale(look.fontScale)
+        }
+    }
+
+    @get:Rule(order = 1)
+    val composeRule = createComposeRule()
+
+    private val morning = Routine(
+        id = "1",
+        name = "Morning",
+        tasks = listOf(
+            newTask(id = "a", name = "Shower", durationSeconds = 600),
+            newTask(id = "b", name = "Eat breakfast", durationSeconds = 930),
+            newTask(id = "c", name = "Pack a bag for work and check the weather", durationSeconds = 45),
+        ),
+    )
+
+    private fun show(screen: @Composable () -> Unit) {
+        composeRule.setContent { RoutinioTheme(content = screen) }
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun assertLooksLike(picture: String) {
+        composeRule.waitForIdle()
+        captureScreenRoboImage("$picture-${look.name.lowercase().replace('_', '-')}.png")
+    }
+
+    @Test
+    fun `home screen`() {
+        val evening = Routine(id = "2", name = "Evening")
+        show { HomeScreen(listOf(morning, evening), onOpenRoutine = {}, onAddRoutine = {}) }
+
+        assertLooksLike("home")
+    }
+
+    @Test
+    fun `home screen without routines`() {
+        show { HomeScreen(emptyList(), onOpenRoutine = {}, onAddRoutine = {}) }
+
+        assertLooksLike("home-empty")
+    }
+
+    @Test
+    fun `new routine`() {
+        show { NewRoutineScreen(onSave = {}, onBack = {}) }
+
+        assertLooksLike("new-routine")
+    }
+
+    @Test
+    fun `routine`() {
+        show { RoutineScreen(morning, onAddTask = {}, onBack = {}) }
+
+        assertLooksLike("routine")
+    }
+
+    @Test
+    fun `routine without tasks`() {
+        show { RoutineScreen(morning.copy(tasks = emptyList()), onAddTask = {}, onBack = {}) }
+
+        assertLooksLike("routine-empty")
+    }
+
+    @Test
+    fun `new task`() {
+        show { NewTaskScreen(onSave = {}, onBack = {}) }
+
+        assertLooksLike("new-task")
+    }
+
+    @Test
+    fun `picking a duration`() {
+        show { NewTaskScreen(onSave = {}, onBack = {}) }
+        // A touch would leave a ripple, which is caught at a different moment each time.
+        composeRule.onNodeWithContentDescription("Duration").performSemanticsAction(SemanticsActions.OnClick)
+
+        assertLooksLike("duration-picker")
+    }
+
+    companion object {
+        @JvmStatic
+        @Parameters(name = "{0}")
+        fun looks() = Look.entries
+    }
+}
