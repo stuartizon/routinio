@@ -52,7 +52,16 @@ jobs:
           cache: gradle
 
       - name: Test, lint and build
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+        run: ./gradlew verifyRoborazziDebug lintDebug assembleDebug
+
+      # Only has pictures of screens that don't match their approved ones.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screen-changes
+          path: kotlin/app/build/outputs/screenshot-changes/*_compare.png
+          if-no-files-found: ignore
+          overwrite: true
 
       - uses: actions/upload-artifact@v4
         with:
@@ -61,6 +70,35 @@ jobs:
           if-no-files-found: error
           # A re-run builds the APK again, so replace the earlier attempt's.
           overwrite: true
+
+  # Shows changed screens on the pull request, whether or not their new look is approved yet.
+  comment-screen-changes:
+    needs: kotlin
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      # The pattern finds nothing, without failing, when every screen matches.
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screen-changes
+          path: comparisons
+          merge-multiple: true
+
+      - run: .github/scripts/comment-screen-changes.sh comparisons
 
   # Builds of main replace the APK on the "latest" pre-release. Builds of a pull request put it on
   # a pre-release of their own and link it from the pull request. Forks can't write to the repo.
