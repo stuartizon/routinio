@@ -12,7 +12,9 @@ import com.routinio.MainActivity
 import com.routinio.RoutinioApplication
 import com.routinio.data.Routine
 import com.routinio.data.Task
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +32,9 @@ class OpenRoutineTest {
 
     private fun open(routine: Routine, shownAs: String = routine.name) {
         val app = composeRule.activity.application as RoutinioApplication
-        runBlocking { app.routineRepository.save(routine) }
+        // Storage may need the main thread, which this test runs on, so blocking here could deadlock.
+        // Waiting for the screen to change lets the main thread carry on.
+        CoroutineScope(Dispatchers.IO).launch { app.routineRepository.save(routine) }
         composeRule.waitUntilExactlyOneExists(hasText(shownAs))
         composeRule.onNodeWithText(shownAs).performClick()
         composeRule.waitUntilDoesNotExist(hasText("My Routines"))
