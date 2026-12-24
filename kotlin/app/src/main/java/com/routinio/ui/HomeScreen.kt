@@ -21,11 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.routinio.R
 import com.routinio.data.Routine
+import com.routinio.data.Task
 
 /** Home screen: the "My Routines" list. [routines] is `null` while they load. */
 @Composable
@@ -73,12 +76,22 @@ private fun RoutineCard(routine: Routine, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Text(
-            text = routine.displayName(),
-            modifier = Modifier.padding(16.dp),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(routine.displayName(), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = if (routine.tasks.isEmpty()) stringResource(R.string.no_tasks) else taskSummary(routine.tasks),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
+}
+
+@Composable
+private fun taskSummary(tasks: List<Task>): String {
+    val count = pluralStringResource(R.plurals.task_count, tasks.size, tasks.size)
+    val duration = LocalResources.current.formatDuration(tasks.sumOf { it.durationSeconds })
+    return stringResource(R.string.task_summary, count, duration)
 }
 
 @Composable
