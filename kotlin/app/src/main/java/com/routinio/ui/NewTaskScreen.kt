@@ -1,5 +1,7 @@
 package com.routinio.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,6 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.routinio.R
+import com.routinio.data.DEFAULT_DURATION_SECONDS
 import com.routinio.data.Task
 import com.routinio.data.newTask
 import java.util.UUID
@@ -25,6 +28,7 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
     // One id for as long as the screen is open, so tapping save twice can't add two tasks.
     val id = rememberSaveable { UUID.randomUUID().toString() }
     var name by rememberSaveable { mutableStateOf("") }
+    var durationSeconds by rememberSaveable { mutableStateOf(DEFAULT_DURATION_SECONDS) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -33,18 +37,23 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
                 title = stringResource(R.string.new_task_title),
                 onBack = onBack,
                 actions = {
-                    IconButton(onClick = { onSave(newTask(id = id, name = name)) }) {
+                    IconButton(onClick = { onSave(newTask(id, name, durationSeconds)) }) {
                         Icon(painterResource(R.drawable.ic_check), stringResource(R.string.save_task))
                     }
                 },
             )
         },
     ) { innerPadding ->
-        NameField(
-            name = name,
-            onNameChange = { name = it },
-            placeholder = stringResource(R.string.task_name_placeholder),
+        Column(
             modifier = Modifier.padding(innerPadding).padding(16.dp),
-        )
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            NameField(
+                name = name,
+                onNameChange = { name = it },
+                placeholder = stringResource(R.string.task_name_placeholder),
+            )
+            DurationField(durationSeconds = durationSeconds, onDurationChange = { durationSeconds = it })
+        }
     }
 }
