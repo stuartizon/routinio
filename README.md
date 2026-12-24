@@ -6,8 +6,8 @@ Material Design.
 
 This is not a general-purpose todo app: no one-off tasks, no tracking or
 completion history, and no internet connectivity — all data stays on the
-device. The app is free, with no subscriptions or feature gating, and may
-have a one-time download price in future.
+device. The app is free, with no subscriptions, in-app purchases or feature
+gating.
 
 ## Kotlin rebuild
 
@@ -21,7 +21,6 @@ To try a pull request on a phone, open it there and tap **Download the test
 APK** in the comment CI posts. Each push updates the APK, and it is deleted
 when the pull request closes. The newest build of `main` is on the
 [latest pre-release](https://github.com/stuartizon/routinio/releases/tag/latest).
-The repo is private, so the phone's browser must be signed in to GitHub.
 Every test build has the same signing key, so each one installs over the last.
 
 ## Stack
@@ -77,6 +76,12 @@ permission is denied.
 
 ## License
 
-This is proprietary, closed-source software — see [LICENSE](LICENSE) for
-details. The "Routinio" name and the contents of `assets/` (icons, logos,
-splash screens) are likewise proprietary.
+No license has been chosen yet, so for now the code is public to read but not
+licensed for reuse. The plan is a permissive license (see
+[ADR 0002](docs/adr/0002-public-source-code.md)).
+
+The task icons in `assets/task-icons/` are from
+[Twemoji](https://github.com/twitter/twemoji), copyright Twitter, Inc and other
+contributors, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and converted from
+SVG to PNG.

@@ -32,8 +32,8 @@ Superseded.
 | ADR | Title | Status |
 | :-- | :-- | :-- |
 | [0001](0001-on-device-only-storage.md) | On-device only storage, no network | Accepted, backup part changed by [0020](0020-android-backup-allowed.md) |
-| [0002](0002-proprietary-license.md) | Proprietary, closed-source license | Accepted |
-| [0003](0003-no-subscriptions-or-feature-gating.md) | No subscriptions or feature gating | Accepted |
+| [0002](0002-public-source-code.md) | Public source code, licence to be chosen | Accepted |
+| [0003](0003-no-subscriptions-or-feature-gating.md) | Free, with no subscriptions or feature gating | Accepted |
 | [0004](0004-no-tracking-or-analytics.md) | No tracking/analytics, anonymized diagnostics only | Accepted |
 | [0005](0005-react-builtin-state-management.md) | React built-ins for state, no external store library | Accepted |
 | [0006](0006-platform-native-ui-no-custom-animation.md) | Platform-native UI, no custom animation | Accepted |
