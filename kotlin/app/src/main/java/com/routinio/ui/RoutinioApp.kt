@@ -60,7 +60,11 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
             NewRoutineScreen(
                 onSave = { routine ->
                     viewModel.save(routine)
-                    returnHome()
+                    // Replaces this screen, so going back from the routine leads home.
+                    navController.navigate(RoutineRoute(routine.id)) {
+                        popUpTo(HomeRoute)
+                        launchSingleTop = true
+                    }
                 },
                 onBack = ::returnHome,
             )
