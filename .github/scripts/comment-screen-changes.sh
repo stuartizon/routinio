@@ -16,7 +16,7 @@ mapfile -t approved < <(git diff --name-only --no-renames HEAD^1 HEAD -- "$pictu
 
 if [ ${#unapproved[@]} -gt 0 ]; then
   # GitHub can't show pictures from a build, so they go on the pull request's pre-release, which
-  # is deleted when it closes. The commit is in the name because GitHub caches pictures by address.
+  # is deleted when it closes. The commit is in the name so that a browser never shows a cached older one.
   tag="pr-$PR"
   gh release view "$tag" > /dev/null 2>&1 ||
     gh release create "$tag" --prerelease --target "$SHA" --title "Test build of pull request #$PR" \
