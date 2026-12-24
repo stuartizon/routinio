@@ -11,4 +11,9 @@ class NewTaskTest {
             newTask(id = "a", name = "Shower"),
         )
     }
+
+    @Test
+    fun `a new task can be given another duration`() {
+        assertEquals(90, newTask(id = "a", name = "Shower", durationSeconds = 90).durationSeconds)
+    }
 }

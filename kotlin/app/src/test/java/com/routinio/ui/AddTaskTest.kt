@@ -1,14 +1,22 @@
 package com.routinio.ui
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import com.routinio.MainActivity
 import com.routinio.data.Routine
 import com.routinio.data.newTask
@@ -34,6 +42,13 @@ class AddTaskTest {
     private fun save() {
         composeRule.onNodeWithContentDescription("Save task").performClick()
     }
+
+    private fun openDurationPicker() {
+        composeRule.onNodeWithContentDescription("Duration").performClick()
+        composeRule.waitUntilExactlyOneExists(hasContentDescription("Minutes", substring = true))
+    }
+
+    private fun minutesWheel() = composeRule.onNodeWithContentDescription("Minutes", substring = true)
 
     @Test
     fun `an empty routine explains how to add a task`() {
@@ -82,5 +97,43 @@ class AddTaskTest {
         composeRule.waitUntilExactlyOneExists(hasText("No tasks yet"))
         composeRule.onNodeWithText("Morning").assertIsDisplayed()
         composeRule.onNodeWithText("Shower").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a new task lasts a minute until another duration is picked`() {
+        composeRule.openRoutine(Routine(id = "1", name = "Morning"))
+        openNewTask()
+
+        composeRule.onNodeWithContentDescription("Duration").assertTextEquals("1 min")
+    }
+
+    @Test
+    fun `a task is saved with the duration picked for it`() {
+        composeRule.openRoutine(Routine(id = "1", name = "Morning"))
+        openNewTask()
+        openDurationPicker()
+        minutesWheel().performSemanticsAction(SemanticsActions.SetProgress) { setProgress ->
+            val position = minutesWheel().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
+            setProgress(position.current + 4)
+        }
+        composeRule.waitForIdle()
+        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
+            .performSemanticsAction(SemanticsActions.Dismiss)
+        composeRule.waitUntilDoesNotExist(hasContentDescription("Minutes", substring = true))
+        composeRule.onNodeWithContentDescription("Duration").assertTextEquals("5 min")
+        save()
+
+        composeRule.waitUntilExactlyOneExists(hasText("1 task · 5 min"))
+    }
+
+    @Test
+    fun `flicking a wheel down does not close the picker`() {
+        composeRule.openRoutine(Routine(id = "1", name = "Morning"))
+        openNewTask()
+        openDurationPicker()
+        minutesWheel().performTouchInput { swipeDown(durationMillis = 50) }
+        composeRule.waitForIdle()
+
+        minutesWheel().assertIsDisplayed()
     }
 }
