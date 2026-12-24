@@ -43,14 +43,26 @@ class CreateRoutineTest {
     }
 
     @Test
-    fun `a saved routine appears in the list`() {
+    fun `saving opens the new routine, ready for its first task`() {
         openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         save()
 
+        composeRule.waitUntilExactlyOneExists(hasText("No tasks yet"))
+        composeRule.onNodeWithText("Morning").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Add task").assertIsDisplayed()
+    }
+
+    @Test
+    fun `going back from a routine just saved shows it in the list`() {
+        openNewRoutine()
+        composeRule.onNodeWithText("Name").performTextInput("Morning")
+        save()
+        composeRule.waitUntilExactlyOneExists(hasText("No tasks yet"))
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
         composeRule.waitUntilExactlyOneExists(hasText("My Routines"))
-        composeRule.waitUntilExactlyOneExists(hasText("Morning"))
-        composeRule.onNodeWithText("No routines yet").assertDoesNotExist()
+        composeRule.onNodeWithText("Morning").assertIsDisplayed()
     }
 
     @Test
@@ -72,7 +84,7 @@ class CreateRoutineTest {
     }
 
     @Test
-    fun `a typed name survives the screen being rotated`() {
+    fun `a typed name survives the screen being resized`() {
         openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         composeRule.activityRule.scenario.recreate()
