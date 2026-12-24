@@ -7,7 +7,7 @@
     <string name="untitled_routine">(Untitled routine)</string>
     <string name="add_routine">Add routine</string>
     <string name="new_routine_title">New routine</string>
-    <string name="routine_name_label">Name</string>
+    <string name="name_label">Name</string>
     <string name="routine_name_placeholder">e.g. Morning routine</string>
     <string name="save_routine">Save routine</string>
     <string name="back">Back</string>
@@ -15,7 +15,6 @@
     <string name="routine_empty_hint">Tap the + button to add your first task.</string>
     <string name="add_task">Add task</string>
     <string name="new_task_title">New task</string>
-    <string name="task_name_label">Name</string>
     <string name="task_name_placeholder">e.g. Brush teeth</string>
     <string name="save_task">Save task</string>
     <string name="untitled_task">(Untitled task)</string>
