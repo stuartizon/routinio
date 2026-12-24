@@ -4,6 +4,7 @@
     <string name="home_title">My Routines</string>
     <string name="home_empty_title">No routines yet</string>
     <string name="home_empty_hint">Tap the + button to add your first routine.</string>
+    <string name="no_tasks">No tasks</string>
     <string name="untitled_routine">(Untitled routine)</string>
     <string name="add_routine">Add routine</string>
     <string name="new_routine_title">New routine</string>

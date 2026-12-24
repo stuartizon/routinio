@@ -73,11 +73,14 @@ private fun RoutineCard(routine: Routine, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
-        Text(
-            text = routine.displayName(),
-            modifier = Modifier.padding(16.dp),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(routine.displayName(), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = if (routine.tasks.isEmpty()) stringResource(R.string.no_tasks) else taskSummary(routine.tasks),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 

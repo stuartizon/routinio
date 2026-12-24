@@ -108,7 +108,10 @@ class AddTaskTest {
         composeRule.waitUntilExactlyOneExists(hasText("My Routines"))
         composeRule.onNodeWithText("Morning").performClick()
 
-        composeRule.waitUntilExactlyOneExists(hasText("1 task · 1 min"))
+        // The home card shows the same summary, so wait for the routine screen itself.
+        composeRule.waitUntilExactlyOneExists(hasEditButton)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("1 task · 1 min").assertIsDisplayed()
         composeRule.onNodeWithText("Eat breakfast").assertDoesNotExist()
     }
 
