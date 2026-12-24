@@ -66,11 +66,41 @@ class RoutineRepositoryTest {
         val morning = Routine(
             id = "1",
             name = "Morning",
-            tasks = listOf(Task(id = "a", name = "Shower", durationSeconds = 600)),
+            tasks = listOf(Task(id = "a", name = "Shower", icon = "star", durationSeconds = 600)),
         )
 
         withRestartedApp { it.save(morning) }
 
         assertEquals(listOf(morning), withRestartedApp { it.routines.first() })
+    }
+
+    @Test
+    fun `a new task joins the end of its routine's list`() = runTest {
+        val shower = newTask(id = "a", name = "Shower")
+        val breakfast = newTask(id = "b", name = "Eat breakfast")
+        val evening = Routine(id = "2", name = "Evening")
+
+        val saved = withRestartedApp {
+            it.save(Routine(id = "1", name = "Morning", tasks = listOf(shower)))
+            it.save(evening)
+            it.addTask(routineId = "1", breakfast)
+            it.routines.first()
+        }
+
+        assertEquals(listOf(Routine("1", "Morning", listOf(shower, breakfast)), evening), saved)
+    }
+
+    @Test
+    fun `adding the same task twice keeps one`() = runTest {
+        val shower = newTask(id = "a", name = "Shower")
+
+        val saved = withRestartedApp {
+            it.save(Routine(id = "1", name = "Morning"))
+            it.addTask(routineId = "1", shower)
+            it.addTask(routineId = "1", shower)
+            it.routines.first()
+        }
+
+        assertEquals(listOf(Routine("1", "Morning", listOf(shower))), saved)
     }
 }

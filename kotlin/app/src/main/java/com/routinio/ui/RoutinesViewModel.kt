@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.routinio.RoutinioApplication
 import com.routinio.data.Routine
 import com.routinio.data.RoutineRepository
+import com.routinio.data.Task
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -21,6 +22,10 @@ class RoutinesViewModel(private val repository: RoutineRepository) : ViewModel()
 
     fun save(routine: Routine) {
         viewModelScope.launch { repository.save(routine) }
+    }
+
+    fun addTask(routineId: String, task: Task) {
+        viewModelScope.launch { repository.addTask(routineId, task) }
     }
 
     companion object {

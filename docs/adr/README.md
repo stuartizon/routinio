@@ -43,7 +43,7 @@ Superseded.
 | [0010](0010-routine-view-edit-split.md) | Routine view/edit: single route, in-place mode toggle | Accepted |
 | [0011](0011-unified-task-list-for-view-and-edit-modes.md) | Unified task list for view and edit modes | Accepted |
 | [0012](0012-routine-edit-mode-draft-session.md) | Routine edit mode: in-memory draft, explicit save | Accepted |
-| [0013](0013-add-task-screen-kept-separate-commits-on-back.md) | Add-task screen kept separate from edit-task; commits to the draft only on back | Accepted |
+| [0013](0013-add-task-screen-kept-separate-commits-on-back.md) | Add-task screen kept separate from edit-task; commits to the draft only on back | Superseded by [0022](0022-new-task-saved-explicitly.md) in the Kotlin app |
 | [0014](0014-single-page-scroll-for-routine-detail.md) | Routine detail screen scrolls as a single page, not a bounded list-in-a-card | Accepted |
 | [0015](0015-unified-run-add-fab.md) | Routine detail screen: one FAB for both run and add-task | Accepted |
 | [0016](0016-create-routine-uses-the-edit-draft-session.md) | Create-routine screen reuses the edit-mode draft session | Accepted |
@@ -52,3 +52,4 @@ Superseded.
 | [0019](0019-native-kotlin-app.md) | Rebuild as a native Kotlin app, replacing Expo | Accepted |
 | [0020](0020-android-backup-allowed.md) | Android backup and phone transfer are allowed | Accepted |
 | [0021](0021-shared-debug-signing-key.md) | Test builds share a committed debug signing key | Accepted |
+| [0022](0022-new-task-saved-explicitly.md) | A new task is added only when it's saved | Accepted |

@@ -1,10 +1,14 @@
 package com.routinio.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -14,8 +18,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -25,14 +31,17 @@ import com.routinio.data.Routine
 import com.routinio.data.Task
 
 /**
- * What's in one routine, opened by tapping it on the home screen. Read-only, so nothing can be
- * changed by accident. [routine] is `null` while it loads.
+ * What's in one routine, opened by tapping it on the home screen. What's shown is read-only, so
+ * nothing can be changed by accident. [routine] is `null` while it loads.
  */
 @Composable
-fun RoutineScreen(routine: Routine?, onBack: () -> Unit) {
+fun RoutineScreen(routine: Routine?, onAddTask: () -> Unit, onBack: () -> Unit) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { ScreenTopBar(title = routine?.displayName().orEmpty(), onBack = onBack) },
+        floatingActionButton = {
+            if (routine != null) AddButton(stringResource(R.string.add_task), onAddTask)
+        },
     ) { innerPadding ->
         if (routine != null) {
             Column(
@@ -40,21 +49,29 @@ fun RoutineScreen(routine: Routine?, onBack: () -> Unit) {
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(innerPadding)
-                    .padding(16.dp),
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = AddButtonClearance),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (routine.tasks.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.routine_empty_title),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    EmptyTasks()
                 } else {
                     TaskSummary(routine.tasks)
                     TaskList(routine.tasks)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyTasks() {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.routine_empty_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.routine_empty_hint),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -85,22 +102,29 @@ private fun TaskList(tasks: List<Task>) {
 
 @Composable
 private fun TaskRow(task: Task) {
-    Column(
+    Row(
         // Merged so that a screen reader reads the name and duration together.
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {}
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = task.name.ifBlank { stringResource(R.string.untitled_task) },
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = LocalResources.current.formatDuration(task.durationSeconds),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
+        // Keeps its space without a picture, so that the names stay lined up.
+        Box(Modifier.size(24.dp)) {
+            taskIcon(task.icon)?.let { Image(painterResource(it), contentDescription = null) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = task.name.ifBlank { stringResource(R.string.untitled_task) },
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = LocalResources.current.formatDuration(task.durationSeconds),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
