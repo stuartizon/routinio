@@ -39,7 +39,7 @@ private val AddButtonClearance = 88.dp
 /** Home screen: the "My Routines" list. [routines] is `null` while they load. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(routines: List<Routine>?, onAddRoutine: () -> Unit) {
+fun HomeScreen(routines: List<Routine>?, onOpenRoutine: (Routine) -> Unit, onAddRoutine: () -> Unit) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -59,13 +59,17 @@ fun HomeScreen(routines: List<Routine>?, onAddRoutine: () -> Unit) {
         when {
             routines == null -> Unit
             routines.isEmpty() -> EmptyRoutines(Modifier.padding(innerPadding))
-            else -> RoutineList(routines, innerPadding)
+            else -> RoutineList(routines, onOpenRoutine, innerPadding)
         }
     }
 }
 
 @Composable
-private fun RoutineList(routines: List<Routine>, innerPadding: PaddingValues) {
+private fun RoutineList(
+    routines: List<Routine>,
+    onOpenRoutine: (Routine) -> Unit,
+    innerPadding: PaddingValues,
+) {
     val direction = LocalLayoutDirection.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -77,13 +81,16 @@ private fun RoutineList(routines: List<Routine>, innerPadding: PaddingValues) {
         ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(routines, key = { it.id }) { RoutineCard(it) }
+        items(routines, key = { it.id }) { routine ->
+            RoutineCard(routine, onClick = { onOpenRoutine(routine) })
+        }
     }
 }
 
 @Composable
-private fun RoutineCard(routine: Routine) {
+private fun RoutineCard(routine: Routine, onClick: () -> Unit) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {

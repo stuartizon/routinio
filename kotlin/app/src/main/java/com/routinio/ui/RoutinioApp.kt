@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 
 // Not private: navigation looks these up by reflection.
@@ -18,6 +19,9 @@ internal object HomeRoute
 
 @Serializable
 internal object NewRoutineRoute
+
+@Serializable
+internal data class RoutineRoute(val id: String)
 
 /** Connects the screens to each other and to the saved routines. */
 @Composable
@@ -43,6 +47,9 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
         composable<HomeRoute> {
             HomeScreen(
                 routines = routines,
+                onOpenRoutine = { routine ->
+                    navController.navigate(RoutineRoute(routine.id)) { launchSingleTop = true }
+                },
                 onAddRoutine = { navController.navigate(NewRoutineRoute) { launchSingleTop = true } },
             )
         }
@@ -54,6 +61,10 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
                 },
                 onBack = ::returnHome,
             )
+        }
+        composable<RoutineRoute> { entry ->
+            val id = entry.toRoute<RoutineRoute>().id
+            RoutineScreen(routine = routines?.find { it.id == id }, onBack = ::returnHome)
         }
     }
 }
