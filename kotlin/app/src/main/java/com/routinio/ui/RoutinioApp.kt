@@ -23,6 +23,9 @@ internal object NewRoutineRoute
 @Serializable
 internal data class RoutineRoute(val id: String)
 
+@Serializable
+internal data class NewTaskRoute(val routineId: String)
+
 /** Connects the screens to each other and to the saved routines. */
 @Composable
 fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewModel.Factory)) {
@@ -64,7 +67,24 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
         }
         composable<RoutineRoute> { entry ->
             val id = entry.toRoute<RoutineRoute>().id
-            RoutineScreen(routine = routines?.find { it.id == id }, onBack = ::returnHome)
+            RoutineScreen(
+                routine = routines?.find { it.id == id },
+                onAddTask = { navController.navigate(NewTaskRoute(id)) { launchSingleTop = true } },
+                onBack = ::returnHome,
+            )
+        }
+        composable<NewTaskRoute> { entry ->
+            val routineId = entry.toRoute<NewTaskRoute>().routineId
+            fun returnToRoutine() {
+                navController.popBackStack(RoutineRoute(routineId), inclusive = false)
+            }
+            NewTaskScreen(
+                onSave = { task ->
+                    viewModel.addTask(routineId, task)
+                    returnToRoutine()
+                },
+                onBack = ::returnToRoutine,
+            )
         }
     }
 }

@@ -35,6 +35,21 @@ class RoutineRepository(private val dataStore: DataStore<SavedRoutines>) {
             )
         }
     }
+
+    /** Adds [task] to the end of a routine, unless the routine is gone or already has that task. */
+    suspend fun addTask(routineId: String, task: Task) {
+        dataStore.updateData { saved ->
+            saved.copy(
+                routines = saved.routines.map { routine ->
+                    if (routine.id == routineId && routine.tasks.none { it.id == task.id }) {
+                        routine.copy(tasks = routine.tasks + task)
+                    } else {
+                        routine
+                    }
+                },
+            )
+        }
+    }
 }
 
 /** Opens the store kept in the file [produceFile] returns. Only one may be open per file at a time. */
