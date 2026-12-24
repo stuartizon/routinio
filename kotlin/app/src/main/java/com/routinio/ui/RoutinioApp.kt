@@ -1,12 +1,16 @@
 package com.routinio.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 
 // Not private: navigation looks these up by reflection.
@@ -15,6 +19,9 @@ internal object HomeRoute
 
 @Serializable
 internal object NewRoutineRoute
+
+@Serializable
+internal data class RoutineRoute(val id: String)
 
 /** Connects the screens to each other and to the saved routines. */
 @Composable
@@ -27,10 +34,22 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
         navController.popBackStack(HomeRoute, inclusive = false)
     }
 
-    NavHost(navController, startDestination = HomeRoute) {
+    NavHost(
+        navController = navController,
+        startDestination = HomeRoute,
+        // Shows through while screens fade, so it has to match them.
+        modifier = Modifier.background(MaterialTheme.colorScheme.background),
+        enterTransition = { ScreenTransitions.enter },
+        exitTransition = { ScreenTransitions.exit },
+        predictivePopEnterTransition = { ScreenTransitions.enter },
+        predictivePopExitTransition = { swipeEdge -> ScreenTransitions.backExit(swipeEdge) },
+    ) {
         composable<HomeRoute> {
             HomeScreen(
                 routines = routines,
+                onOpenRoutine = { routine ->
+                    navController.navigate(RoutineRoute(routine.id)) { launchSingleTop = true }
+                },
                 onAddRoutine = { navController.navigate(NewRoutineRoute) { launchSingleTop = true } },
             )
         }
@@ -42,6 +61,10 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
                 },
                 onBack = ::returnHome,
             )
+        }
+        composable<RoutineRoute> { entry ->
+            val id = entry.toRoute<RoutineRoute>().id
+            RoutineScreen(routine = routines?.find { it.id == id }, onBack = ::returnHome)
         }
     }
 }

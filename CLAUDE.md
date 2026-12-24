@@ -22,6 +22,16 @@ commands below describe it, not the Kotlin app.
 From `kotlin/`, these must all pass:
 `./gradlew testDebugUnitTest lintDebug assembleDebug`
 
+Work test-first, and show it in the commits. Each piece of work goes in as:
+
+1. a commit with the failing tests, after running them and seeing them fail
+   for the expected reason
+2. a commit with the code that makes them pass
+3. a commit for any refactoring, with the tests still passing
+
+Keep these separate until the pull request is squash-merged, and don't put
+story ids such as "R1" in code or comments.
+
 ## Project Overview
 
 Routinio is a minimal Android app for managing **routines** — named groups of

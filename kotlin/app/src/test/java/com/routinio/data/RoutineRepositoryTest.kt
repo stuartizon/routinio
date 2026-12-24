@@ -60,4 +60,17 @@ class RoutineRepositoryTest {
 
         assertEquals(listOf(Routine(id = "1", name = "Morning")), withRestartedApp { it.routines.first() })
     }
+
+    @Test
+    fun `a routine's tasks survive a restart`() = runTest {
+        val morning = Routine(
+            id = "1",
+            name = "Morning",
+            tasks = listOf(Task(id = "a", name = "Shower", durationSeconds = 600)),
+        )
+
+        withRestartedApp { it.save(morning) }
+
+        assertEquals(listOf(morning), withRestartedApp { it.routines.first() })
+    }
 }
