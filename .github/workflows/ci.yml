@@ -6,6 +6,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A newer push replaces the run before it. Closing a pull request cancels its run too, from
+# pr-closed.yml, which uses the same group, so a late build can't bring back its pre-release.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || format('{0}-{1}', github.event_name, github.ref) }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -49,6 +58,79 @@ jobs:
         with:
           name: routinio-debug-apk
           path: kotlin/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          # A re-run builds the APK again, so replace the earlier attempt's.
+          overwrite: true
+
+  # Builds of main replace the APK on the "latest" pre-release. Builds of a pull request put it on
+  # a pre-release of their own and link it from the pull request. Forks can't write to the repo.
+  publish-apk:
+    needs: kotlin
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: routinio-debug-apk
+          path: apk
+
+      - name: Choose the release
+        run: |
+          if [ -n "$PR" ]; then
+            tag="pr-$PR"
+            title="Test build of pull request #$PR"
+            notes="Built from ${SHA::7} in #$PR. Replaced on every push, and deleted when the pull request closes."
+          else
+            tag="latest"
+            title="Latest test build"
+            notes="Built from ${SHA::7} on main. Replaced on every push to main."
+          fi
+          {
+            echo "TAG=$tag"
+            echo "TITLE=$title"
+            echo "NOTES=$notes"
+          } >> "$GITHUB_ENV"
+
+      - name: Point the tag at this commit
+        run: |
+          gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$SHA" -F force=true \
+            || gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA"
+
+      - name: Replace the APK on the pre-release
+        run: |
+          mv apk/app-debug.apk routinio-debug.apk
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --prerelease --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create "$TAG" --prerelease --title "$TITLE" --notes "$NOTES" --verify-tag
+          fi
+          gh release upload "$TAG" routinio-debug.apk --clobber
+
+      - name: Link the APK from the pull request
+        if: env.PR != ''
+        run: |
+          # One comment per pull request, found by this marker and edited on each build.
+          marker="<!-- debug-apk -->"
+          url="https://github.com/$GH_REPO/releases/download/$TAG/routinio-debug.apk"
+          body="$marker
+          📱 [Download the test APK]($url), built from ${SHA::7}. Open the link on your phone, signed in to GitHub, to install it over any earlier test build."
+          id=$(gh api "repos/$GH_REPO/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -f body="$body"
+          else
+            gh api "repos/$GH_REPO/issues/$PR/comments" -f body="$body"
+          fi
 
   build-preview:
     runs-on: ubuntu-latest

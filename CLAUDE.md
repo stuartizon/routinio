@@ -213,7 +213,9 @@ project's name.
 Never commit:
 
 - Android signing keystores (`*.jks`, `*.keystore`) or their passwords —
-  already covered by `.gitignore`.
+  already covered by `.gitignore`. The one exception is
+  `kotlin/debug.keystore`, which only signs test builds (see
+  [ADR 0021](docs/adr/0021-shared-debug-signing-key.md)).
 - Play Console / Google Play service-account JSON (used for automated
   publishing).
 - Firebase/Google config files (`google-services.json`,
