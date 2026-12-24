@@ -49,3 +49,4 @@ Superseded.
 | [0016](0016-create-routine-uses-the-edit-draft-session.md) | Create-routine screen reuses the edit-mode draft session | Accepted |
 | [0017](0017-system-driven-dark-mode.md) | Dark mode follows the system setting, no in-app toggle | Superseded by [0018](0018-theme-preference-override.md) |
 | [0018](0018-theme-preference-override.md) | Theme preference setting overrides the system default | Accepted |
+| [0019](0019-native-kotlin-app.md) | Rebuild as a native Kotlin app, replacing Expo | Accepted |
