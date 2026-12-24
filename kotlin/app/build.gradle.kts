@@ -18,6 +18,14 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        getByName("debug") {
+            // One key for every machine and CI, so each test build installs over the last.
+            // It keeps Android's standard debug alias and passwords.
+            storeFile = rootProject.file("debug.keystore")
+        }
+    }
+
     buildTypes {
         debug {
             // Lets a test build sit beside the Expo app on the same phone.

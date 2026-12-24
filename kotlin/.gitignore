@@ -5,3 +5,6 @@ build/
 local.properties
 *.jks
 *.keystore
+
+# The debug key signs test builds only, so it is shared (ADR 0021).
+!/debug.keystore

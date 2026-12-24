@@ -17,6 +17,13 @@ replace the Expo app described below (see
 Studio to run it, or run `./gradlew assembleDebug` there. Debug builds
 install beside the Expo app.
 
+To try a pull request on a phone, open it there and tap **Download the test
+APK** in the comment CI posts. Each push updates the APK, and it is deleted
+when the pull request closes. The newest build of `main` is on the
+[latest pre-release](https://github.com/stuartizon/routinio/releases/tag/latest).
+The repo is private, so the phone's browser must be signed in to GitHub.
+Every test build has the same signing key, so each one installs over the last.
+
 ## Stack
 
 - [Expo](https://expo.dev) — React Native toolchain
