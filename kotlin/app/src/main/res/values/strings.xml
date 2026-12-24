@@ -9,6 +9,7 @@
     <string name="new_routine_title">New routine</string>
     <string name="name_label">Name</string>
     <string name="routine_name_placeholder">e.g. Morning routine</string>
+    <string name="edit_routine">Edit routine</string>
     <string name="save_routine">Save routine</string>
     <string name="back">Back</string>
     <string name="routine_empty_title">No tasks yet</string>

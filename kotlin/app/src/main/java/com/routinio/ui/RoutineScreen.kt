@@ -14,6 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -31,19 +33,49 @@ import com.routinio.data.Routine
 import com.routinio.data.Task
 
 /**
- * What's in one routine, opened by tapping it on the home screen. What's shown is read-only, so
- * nothing can be changed by accident. [routine] is `null` while it loads.
+ * What's in one routine, opened by tapping it on the home screen. It's read-only until the pencil
+ * is tapped, so nothing can be changed by accident. [routine] is the saved one, or `null` while it
+ * loads. [draft] is the unsaved copy being changed in edit mode, or `null` outside it.
  */
 @Composable
-fun RoutineScreen(routine: Routine?, onAddTask: () -> Unit, onBack: () -> Unit) {
+fun RoutineScreen(
+    routine: Routine?,
+    draft: Routine?,
+    onEdit: (Routine) -> Unit,
+    onRename: (String) -> Unit,
+    onSave: (Routine) -> Unit,
+    onAddTask: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val shown = draft ?: routine
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { ScreenTopBar(title = routine?.displayName().orEmpty(), onBack = onBack) },
+        topBar = {
+            ScreenTopBar(
+                title = if (draft != null) {
+                    stringResource(R.string.edit_routine)
+                } else {
+                    routine?.displayName().orEmpty()
+                },
+                onBack = onBack,
+                actions = {
+                    if (draft != null) {
+                        IconButton(onClick = { onSave(draft) }) {
+                            Icon(painterResource(R.drawable.ic_check), stringResource(R.string.save_routine))
+                        }
+                    } else if (routine != null) {
+                        IconButton(onClick = { onEdit(routine) }) {
+                            Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_routine))
+                        }
+                    }
+                },
+            )
+        },
         floatingActionButton = {
-            if (routine != null) AddButton(stringResource(R.string.add_task), onAddTask)
+            if (shown != null) AddButton(stringResource(R.string.add_task), onAddTask)
         },
     ) { innerPadding ->
-        if (routine != null) {
+        if (shown != null) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -52,11 +84,18 @@ fun RoutineScreen(routine: Routine?, onAddTask: () -> Unit, onBack: () -> Unit) 
                     .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = AddButtonClearance),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (routine.tasks.isEmpty()) {
+                if (draft != null) {
+                    NameField(
+                        name = draft.name,
+                        onNameChange = onRename,
+                        placeholder = stringResource(R.string.routine_name_placeholder),
+                    )
+                }
+                if (shown.tasks.isEmpty()) {
                     EmptyTasks()
                 } else {
-                    TaskSummary(routine.tasks)
-                    TaskList(routine.tasks)
+                    TaskSummary(shown.tasks)
+                    TaskList(shown.tasks)
                 }
             }
         }

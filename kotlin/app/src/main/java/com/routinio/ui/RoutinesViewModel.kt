@@ -20,8 +20,12 @@ class RoutinesViewModel(private val repository: RoutineRepository) : ViewModel()
     val routines: StateFlow<List<Routine>?> =
         repository.routines.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    fun save(routine: Routine) {
-        viewModelScope.launch { repository.save(routine) }
+    /** [onSaved] is called once [routines] can be expected to have the change. */
+    fun save(routine: Routine, onSaved: () -> Unit = {}) {
+        viewModelScope.launch {
+            repository.save(routine)
+            onSaved()
+        }
     }
 
     fun addTask(routineId: String, task: Task) {

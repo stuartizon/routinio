@@ -14,7 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.routinio.R
 
-/** The name field on the screens for a new routine or task. Opens the keyboard as soon as it appears. */
+/** The name field for a routine or task. Opens the keyboard as soon as it appears. */
 @Composable
 fun NameField(name: String, onNameChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
     val focus = remember { FocusRequester() }

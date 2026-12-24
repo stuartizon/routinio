@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -71,8 +72,14 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
         }
         composable<RoutineRoute> { entry ->
             val id = entry.toRoute<RoutineRoute>().id
+            val editing = viewModel { RoutineDraftViewModel(createSavedStateHandle()) }
             RoutineScreen(
                 routine = routines?.find { it.id == id },
+                draft = editing.draft,
+                onEdit = editing::startEditing,
+                onRename = editing::rename,
+                // Edit mode ends only once the change is stored, so the old name can't flash up.
+                onSave = { draft -> viewModel.save(draft, onSaved = editing::stopEditing) },
                 onAddTask = { navController.navigate(NewTaskRoute(id)) { launchSingleTop = true } },
                 onBack = ::returnHome,
             )
