@@ -51,3 +51,4 @@ Superseded.
 | [0018](0018-theme-preference-override.md) | Theme preference setting overrides the system default | Accepted |
 | [0019](0019-native-kotlin-app.md) | Rebuild as a native Kotlin app, replacing Expo | Accepted |
 | [0020](0020-android-backup-allowed.md) | Android backup and phone transfer are allowed | Accepted |
+| [0021](0021-shared-debug-signing-key.md) | Test builds share a committed debug signing key | Accepted |
