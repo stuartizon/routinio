@@ -1,7 +1,10 @@
 package com.routinio.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -27,7 +30,16 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
         navController.popBackStack(HomeRoute, inclusive = false)
     }
 
-    NavHost(navController, startDestination = HomeRoute) {
+    NavHost(
+        navController = navController,
+        startDestination = HomeRoute,
+        // Shows through while screens fade, so it has to match them.
+        modifier = Modifier.background(MaterialTheme.colorScheme.background),
+        enterTransition = { ScreenTransitions.enter },
+        exitTransition = { ScreenTransitions.exit },
+        predictivePopEnterTransition = { ScreenTransitions.enter },
+        predictivePopExitTransition = { swipeEdge -> ScreenTransitions.backExit(swipeEdge) },
+    ) {
         composable<HomeRoute> {
             HomeScreen(
                 routines = routines,
