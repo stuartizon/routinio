@@ -1,5 +1,6 @@
 package com.routinio.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -49,6 +51,8 @@ fun RoutineScreen(
 ) {
     val shown = draft ?: routine
     Scaffold(
+        // Keeps the add button above the keyboard.
+        modifier = Modifier.imePadding(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             ScreenTopBar(
@@ -72,7 +76,7 @@ fun RoutineScreen(
             )
         },
         floatingActionButton = {
-            if (shown != null) AddButton(stringResource(R.string.add_task), onAddTask)
+            if (draft != null) AddButton(stringResource(R.string.add_task), onAddTask)
         },
     ) { innerPadding ->
         if (shown != null) {
@@ -92,7 +96,9 @@ fun RoutineScreen(
                     )
                 }
                 if (shown.tasks.isEmpty()) {
-                    EmptyTasks()
+                    EmptyTasks(
+                        hint = if (draft != null) R.string.routine_empty_edit_hint else R.string.routine_empty_hint,
+                    )
                 } else {
                     TaskSummary(shown.tasks)
                     TaskList(shown.tasks)
@@ -103,11 +109,11 @@ fun RoutineScreen(
 }
 
 @Composable
-private fun EmptyTasks() {
+private fun EmptyTasks(@StringRes hint: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.routine_empty_title), style = MaterialTheme.typography.titleMedium)
         Text(
-            text = stringResource(R.string.routine_empty_hint),
+            text = stringResource(hint),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )

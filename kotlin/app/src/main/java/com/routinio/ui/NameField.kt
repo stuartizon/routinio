@@ -6,7 +6,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -14,12 +18,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.routinio.R
 
-/** The name field for a routine or task. Opens the keyboard as soon as it appears. */
+/** The name field for a routine or task. Opens the keyboard when it first appears, but not on returning to its screen. */
 @Composable
 fun NameField(name: String, onNameChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
     val focus = remember { FocusRequester() }
+    var hasOpenedKeyboard by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(Unit) {
+        if (!hasOpenedKeyboard) {
+            focus.requestFocus()
+            hasOpenedKeyboard = true
+        }
+    }
 
     OutlinedTextField(
         value = name,

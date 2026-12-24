@@ -22,7 +22,7 @@ import com.routinio.data.Task
 import com.routinio.data.newTask
 import java.util.UUID
 
-/** Screen for adding a task, opened from a routine's add button. Nothing is kept unless it's saved. */
+/** Screen for adding a task, opened from a routine's add button in edit mode. Nothing is kept unless it's saved. */
 @Composable
 fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
     // One id for as long as the screen is open, so tapping save twice can't add two tasks.

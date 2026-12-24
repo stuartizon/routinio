@@ -13,7 +13,8 @@
     <string name="save_routine">Save routine</string>
     <string name="back">Back</string>
     <string name="routine_empty_title">No tasks yet</string>
-    <string name="routine_empty_hint">Tap the + button to add your first task.</string>
+    <string name="routine_empty_hint">Edit this routine to add tasks.</string>
+    <string name="routine_empty_edit_hint">Tap the + button to add your first task.</string>
     <string name="add_task">Add task</string>
     <string name="new_task_title">New task</string>
     <string name="task_name_placeholder">e.g. Brush teeth</string>
