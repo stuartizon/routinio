@@ -1,7 +1,6 @@
 package com.routinio.ui
 
 import androidx.activity.BackEventCompat
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -16,7 +15,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /** What the screen being left looks like while Android's back button or back swipe is in progress. */
-@OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class BackTransitionTest {
     @get:Rule
