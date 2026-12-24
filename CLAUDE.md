@@ -11,6 +11,17 @@ weight (a new architectural choice, ruling out an approach, reversing a
 prior ADR), add a new ADR for it as part of the task — see [Definition of
 Done](#definition-of-done).
 
+## Kotlin Rebuild
+
+The app is being rebuilt as a native Kotlin app in `kotlin/`, which will
+replace the Expo app at the repository root (see
+[ADR 0019](docs/adr/0019-native-kotlin-app.md)). New work goes in `kotlin/`.
+The Expo app gets no new features or fixes, and the stack, architecture and
+commands below describe it, not the Kotlin app.
+
+From `kotlin/`, these must all pass:
+`./gradlew testDebugUnitTest lintDebug assembleDebug`
+
 ## Project Overview
 
 Routinio is a minimal Android app for managing **routines** — named groups of

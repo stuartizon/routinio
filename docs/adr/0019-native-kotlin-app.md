@@ -19,9 +19,10 @@ switching now costs less than it will later.
 
 Rebuild the app in Kotlin, using Jetpack Compose and Material 3.
 
-- **Location:** the Kotlin project lives in `kotlin/` on a branch while it is
-  being built. The Expo app stays on `main` until the Kotlin app matches it,
-  then the Expo code is removed and the Kotlin project moves to the root.
+- **Location:** the Kotlin project lives in `kotlin/` in this repository and is
+  merged to `main` one user story at a time. The Expo app stays beside it,
+  unchanged, until the Kotlin app matches it. Then the Expo code is removed
+  and the Kotlin project moves to the root.
 - **State:** `ViewModel` and `StateFlow`. No dependency injection framework.
 - **Storage:** one serialized document in Jetpack DataStore. Routines are few,
   and are always loaded and saved whole, so a database isn't needed.

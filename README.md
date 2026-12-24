@@ -9,6 +9,14 @@ completion history, and no internet connectivity — all data stays on the
 device. The app is free, with no subscriptions or feature gating, and may
 have a one-time download price in future.
 
+## Kotlin rebuild
+
+A native Kotlin version is being built in [`kotlin/`](kotlin) and will
+replace the Expo app described below (see
+[ADR 0019](docs/adr/0019-native-kotlin-app.md)). Open that folder in Android
+Studio to run it, or run `./gradlew assembleDebug` there. Debug builds
+install beside the Expo app.
+
 ## Stack
 
 - [Expo](https://expo.dev) — React Native toolchain
