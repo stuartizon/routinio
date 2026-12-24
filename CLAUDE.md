@@ -47,18 +47,17 @@ This is deliberately *not* a general-purpose todo app:
   This is a permanent product constraint, not a v1 limitation — never add
   network calls, sync, or remote storage.
 - **No subscriptions, no feature gating.** All functionality is available to
-  every user (e.g. unlimited routines/tasks). The app may eventually have a
-  one-time download price, but never a subscription or "free tier" with
-  artificially limited features.
+  every user (e.g. unlimited routines/tasks). The app is free, with no
+  download price or in-app purchases (see
+  [ADR 0003](docs/adr/0003-no-subscriptions-or-feature-gating.md)).
 - **Visually simple, platform-native.** Follow Material Design and the
   platform's standard components/transitions. Avoid custom or "fancy"
   animations — the app should feel like a natural part of the OS, not a
   branded experience layered on top of it.
-- **License**: proprietary, closed-source ([LICENSE](LICENSE)); the repo is
-  private. Any new dependency must not impose copyleft/source-disclosure
-  obligations incompatible with closed-source distribution (avoid
-  GPL/AGPL-licensed dependencies; permissive licenses like MIT/BSD/Apache,
-  and unmodified LGPL/MPL libraries, are fine).
+- **License**: the source is public, and a permissive licence is still to be
+  chosen (see [ADR 0002](docs/adr/0002-public-source-code.md)). New
+  dependencies must not restrict that choice: avoid GPL/AGPL; permissive
+  licenses like MIT/BSD/Apache, and unmodified LGPL/MPL libraries, are fine.
 
 ## Tech Stack
 
