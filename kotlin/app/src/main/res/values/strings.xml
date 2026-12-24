@@ -17,6 +17,12 @@
     <string name="new_task_title">New task</string>
     <string name="task_name_placeholder">e.g. Brush teeth</string>
     <string name="save_task">Save task</string>
+    <string name="duration">Duration</string>
+    <string name="hours">Hours</string>
+    <string name="minutes">Minutes</string>
+    <string name="seconds">Seconds</string>
+    <!-- Tells a screen reader user what a wheel sets, and its limits: "Hours, 0 to 9" -->
+    <string name="wheel_description">%1$s, 0 to %2$d</string>
     <string name="untitled_task">(Untitled task)</string>
     <plurals name="task_count">
         <item quantity="one">%1$d task</item>
