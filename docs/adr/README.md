@@ -31,7 +31,7 @@ Superseded.
 
 | ADR | Title | Status |
 | :-- | :-- | :-- |
-| [0001](0001-on-device-only-storage.md) | On-device only storage, no network | Accepted |
+| [0001](0001-on-device-only-storage.md) | On-device only storage, no network | Accepted, backup part changed by [0020](0020-android-backup-allowed.md) |
 | [0002](0002-proprietary-license.md) | Proprietary, closed-source license | Accepted |
 | [0003](0003-no-subscriptions-or-feature-gating.md) | No subscriptions or feature gating | Accepted |
 | [0004](0004-no-tracking-or-analytics.md) | No tracking/analytics, anonymized diagnostics only | Accepted |
@@ -49,3 +49,5 @@ Superseded.
 | [0016](0016-create-routine-uses-the-edit-draft-session.md) | Create-routine screen reuses the edit-mode draft session | Accepted |
 | [0017](0017-system-driven-dark-mode.md) | Dark mode follows the system setting, no in-app toggle | Superseded by [0018](0018-theme-preference-override.md) |
 | [0018](0018-theme-preference-override.md) | Theme preference setting overrides the system default | Accepted |
+| [0019](0019-native-kotlin-app.md) | Rebuild as a native Kotlin app, replacing Expo | Accepted |
+| [0020](0020-android-backup-allowed.md) | Android backup and phone transfer are allowed | Accepted |

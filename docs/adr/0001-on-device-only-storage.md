@@ -1,6 +1,6 @@
 # 0001 — On-device only storage, no network
 
-**Status:** Accepted
+**Status:** Accepted, except that Android's own backup is now allowed (see [0020](0020-android-backup-allowed.md))
 
 ## Context
 
