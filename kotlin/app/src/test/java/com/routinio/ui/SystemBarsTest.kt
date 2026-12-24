@@ -3,6 +3,7 @@ package com.routinio.ui
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -87,14 +88,33 @@ class SystemBarsTest {
         showInsets()
 
         assertBelowStatusBar(composeRule.onNodeWithContentDescription("Back"))
+        assertBelowStatusBar(composeRule.onNodeWithContentDescription("Edit routine"))
+    }
+
+    @Test
+    fun `the add button is clear of the navigation bar`() {
+        composeRule.openRoutine(longRoutine)
+        composeRule.startEditing()
+        showInsets()
+
         assertEndsAbove(composeRule.onNodeWithContentDescription("Add task"), NAVIGATION_BAR)
+    }
+
+    @Test
+    fun `the add button is clear of the keyboard`() {
+        composeRule.openRoutine(longRoutine)
+        composeRule.startEditing()
+        showInsets(keyboard = Insets.of(0, 0, 0, KEYBOARD))
+
+        assertEndsAbove(composeRule.onNodeWithContentDescription("Add task"), KEYBOARD)
     }
 
     @Test
     fun `the last task can be scrolled clear of the navigation bar and add button`() {
         composeRule.openRoutine(longRoutine)
+        composeRule.startEditing()
         showInsets()
-        composeRule.onNode(hasScrollAction())
+        composeRule.onNode(hasScrollAction() and !hasSetTextAction())
             .performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }
         composeRule.waitForIdle()
 
@@ -107,6 +127,7 @@ class SystemBarsTest {
     @Config(qualifiers = "w800dp-h360dp-land")
     fun `a routine is clear of a cutout at the side`() {
         composeRule.openRoutine(longRoutine)
+        composeRule.startEditing()
         showInsets(cutout = Insets.of(CUTOUT, 0, CUTOUT, 0))
 
         assertTrue(composeRule.onNodeWithContentDescription("Back").bounds().left >= CUTOUT)
