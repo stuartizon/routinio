@@ -114,7 +114,7 @@ class AddTaskTest {
         openDurationPicker()
         minutesWheel().performSemanticsAction(SemanticsActions.SetProgress) { setProgress ->
             val position = minutesWheel().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
-            setProgress(position.current + 4)
+            assertTrue(setProgress(position.current + 4))
         }
         composeRule.waitForIdle()
         composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))

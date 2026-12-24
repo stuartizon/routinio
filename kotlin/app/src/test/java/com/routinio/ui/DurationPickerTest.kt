@@ -50,7 +50,9 @@ class DurationPickerTest {
     /** Moves a wheel the way a screen reader does, by a number of values up or down. */
     private fun turn(label: String, by: Int) {
         val position = wheel(label).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
-        wheel(label).performSemanticsAction(SemanticsActions.SetProgress) { it(position + by) }
+        wheel(label).performSemanticsAction(SemanticsActions.SetProgress) { setProgress ->
+            assertTrue(setProgress(position + by))
+        }
         composeRule.waitForIdle()
     }
 
