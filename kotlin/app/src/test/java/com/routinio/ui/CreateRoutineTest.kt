@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Story R1, driven through the real activity and storage. */
+/** Creating a routine, from the home screen to the saved list, using the real activity and storage. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class CreateRoutineTest {
