@@ -1,7 +1,6 @@
 package com.routinio.ui
 
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +14,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.routinio.R
 
 /** The bar at the top of every screen. Without [onBack] there's no back arrow, as on the home screen. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScreenTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
