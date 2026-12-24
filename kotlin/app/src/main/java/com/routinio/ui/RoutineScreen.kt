@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -55,7 +54,11 @@ fun RoutineScreen(routine: Routine?, onAddTask: () -> Unit, onBack: () -> Unit) 
                 if (routine.tasks.isEmpty()) {
                     EmptyTasks()
                 } else {
-                    TaskSummary(routine.tasks)
+                    Text(
+                        text = taskSummary(routine.tasks),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                     TaskList(routine.tasks)
                 }
             }
@@ -73,18 +76,6 @@ private fun EmptyTasks() {
             style = MaterialTheme.typography.bodyMedium,
         )
     }
-}
-
-/** How many tasks there are and how long they take together, such as "2 tasks · 25 min". */
-@Composable
-private fun TaskSummary(tasks: List<Task>) {
-    val count = pluralStringResource(R.plurals.task_count, tasks.size, tasks.size)
-    val duration = LocalResources.current.formatDuration(tasks.sumOf { it.durationSeconds })
-    Text(
-        text = stringResource(R.string.task_summary, count, duration),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyLarge,
-    )
 }
 
 @Composable
