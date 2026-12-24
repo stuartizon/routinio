@@ -124,14 +124,14 @@ class DurationPickerTest {
     }
 
     @Test
-    fun `the phone vibrates lightly each time a value changes`() {
+    fun `the phone vibrates each time a value changes`() {
         showPicker(60)
         composeRule.waitForIdle()
         assertEquals(emptyList<HapticFeedbackType>(), vibrations)
 
         turn("Hours", by = 1)
-        assertEquals(listOf(HapticFeedbackType.SegmentTick), vibrations)
+        assertEquals(listOf(HapticFeedbackType.VirtualKey), vibrations)
         turn("Seconds", by = 1)
-        assertEquals(List(2) { HapticFeedbackType.SegmentTick }, vibrations)
+        assertEquals(List(2) { HapticFeedbackType.VirtualKey }, vibrations)
     }
 }
