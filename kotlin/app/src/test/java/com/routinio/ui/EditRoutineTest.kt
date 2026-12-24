@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.routinio.MainActivity
 import com.routinio.data.Routine
@@ -48,6 +49,15 @@ class EditRoutineTest {
 
         composeRule.onNodeWithText("Name").assert(hasText("Morning")).assertIsFocused()
         composeRule.onNodeWithText("Shower").assertIsDisplayed()
+    }
+
+    @Test
+    fun `typing continues from the end of the name`() {
+        composeRule.openRoutine(morning)
+        composeRule.startEditing()
+        composeRule.onNodeWithText("Name").performTextInput(" run")
+
+        composeRule.onNodeWithText("Name").assert(hasText("Morning run"))
     }
 
     @Test
