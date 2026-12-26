@@ -53,3 +53,4 @@ Superseded.
 | [0020](0020-android-backup-allowed.md) | Android backup and phone transfer are allowed | Accepted |
 | [0021](0021-shared-debug-signing-key.md) | Test builds share a committed debug signing key | Accepted |
 | [0022](0022-new-task-saved-explicitly.md) | A new task is added only when it's saved | Accepted |
+| [0024](0024-screenshot-tests.md) | Screenshot tests with Roborazzi and committed pictures | Accepted |

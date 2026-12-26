@@ -20,7 +20,14 @@ The Expo app gets no new features or fixes, and the stack, architecture and
 commands below describe it, not the Kotlin app.
 
 From `kotlin/`, these must all pass:
-`./gradlew testDebugUnitTest lintDebug assembleDebug`
+`./gradlew verifyRoborazziDebug lintDebug assembleDebug`
+
+`verifyRoborazziDebug` runs all the unit tests and compares each main screen
+with its approved picture in `kotlin/app/src/test/screenshots/`. After a
+deliberate change to a screen, run `./gradlew recordRoborazziDebug` on Linux,
+look at each new picture, and commit them with the code. Never do that just
+to make the check pass. Add new screens to `ScreenshotTest` (see
+[ADR 0024](docs/adr/0024-screenshot-tests.md)).
 
 Work test-first, and show it in the commits. Each piece of work goes in as:
 
