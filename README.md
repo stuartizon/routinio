@@ -23,6 +23,12 @@ when the pull request closes. The newest build of `main` is on the
 [latest pre-release](https://github.com/stuartizon/routinio/releases/tag/latest).
 Every test build has the same signing key, so each one installs over the last.
 
+CI compares each main screen with its approved picture in
+[`kotlin/app/src/test/screenshots/`](kotlin/app/src/test/screenshots), and
+shows any difference in a comment on the pull request. To approve a
+deliberate change, run `./gradlew recordRoborazziDebug` on Linux and commit
+the new pictures.
+
 ## Stack
 
 - [Expo](https://expo.dev) — React Native toolchain
