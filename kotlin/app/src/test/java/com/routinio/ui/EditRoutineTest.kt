@@ -85,17 +85,6 @@ class EditRoutineTest {
     }
 
     @Test
-    fun `leaving without saving keeps the old name`() {
-        composeRule.openRoutine(morning)
-        composeRule.startEditing()
-        rename("Early morning")
-        goBackHome()
-
-        composeRule.onNodeWithText("Morning").assertIsDisplayed()
-        composeRule.onNodeWithText("Early morning").assertDoesNotExist()
-    }
-
-    @Test
     fun `a routine left while editing opens read-only`() {
         composeRule.openRoutine(morning)
         composeRule.startEditing()

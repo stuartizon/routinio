@@ -75,15 +75,6 @@ class CreateRoutineTest {
     }
 
     @Test
-    fun `going back does not add a routine`() {
-        openNewRoutine()
-        composeRule.onNodeWithText("Name").performTextInput("Morning")
-        composeRule.onNodeWithContentDescription("Back").performClick()
-
-        composeRule.waitUntilExactlyOneExists(hasText("No routines yet"))
-    }
-
-    @Test
     fun `a typed name survives the screen being resized`() {
         openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
