@@ -43,14 +43,14 @@ class CreateRoutineTest {
     }
 
     @Test
-    fun `saving opens the new routine, ready for its first task`() {
+    fun `saving opens the new routine`() {
         openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         save()
 
         composeRule.waitUntilExactlyOneExists(hasText("No tasks yet"))
         composeRule.onNodeWithText("Morning").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Add task").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Edit routine").assertIsDisplayed()
     }
 
     @Test

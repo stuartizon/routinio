@@ -60,6 +60,18 @@ class ScreenshotTest(private val look: Look) {
         composeRule.setContent { RoutinioTheme(content = screen) }
     }
 
+    private fun showRoutine(routine: Routine, isEditing: Boolean = false) = show {
+        RoutineScreen(
+            routine = routine,
+            draft = if (isEditing) routine else null,
+            onEdit = {},
+            onRename = {},
+            onSave = {},
+            onAddTask = {},
+            onBack = {},
+        )
+    }
+
     @OptIn(ExperimentalRoborazziApi::class)
     private fun assertLooksLike(picture: String) {
         composeRule.waitForIdle()
@@ -90,16 +102,30 @@ class ScreenshotTest(private val look: Look) {
 
     @Test
     fun `routine`() {
-        show { RoutineScreen(morning, onAddTask = {}, onBack = {}) }
+        showRoutine(morning)
 
         assertLooksLike("routine")
     }
 
     @Test
     fun `routine without tasks`() {
-        show { RoutineScreen(morning.copy(tasks = emptyList()), onAddTask = {}, onBack = {}) }
+        showRoutine(morning.copy(tasks = emptyList()))
 
         assertLooksLike("routine-empty")
+    }
+
+    @Test
+    fun `editing a routine`() {
+        showRoutine(morning, isEditing = true)
+
+        assertLooksLike("edit-routine")
+    }
+
+    @Test
+    fun `editing a routine without tasks`() {
+        showRoutine(morning.copy(tasks = emptyList()), isEditing = true)
+
+        assertLooksLike("edit-routine-empty")
     }
 
     @Test
