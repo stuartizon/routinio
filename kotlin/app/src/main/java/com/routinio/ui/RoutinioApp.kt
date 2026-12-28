@@ -14,6 +14,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.routinio.data.Routine
 import kotlinx.serialization.Serializable
 
 // Not private: navigation looks these up by reflection.
@@ -45,6 +46,11 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
         navController.popBackStack(HomeRoute, inclusive = false)
     }
 
+    fun saveAndReturnHome(routine: Routine) {
+        viewModel.save(routine)
+        returnHome()
+    }
+
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
@@ -74,6 +80,7 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
                         launchSingleTop = true
                     }
                 },
+                onSaveAndLeave = ::saveAndReturnHome,
                 onBack = ::returnHome,
             )
         }
@@ -87,6 +94,7 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
                 onRename = editing::rename,
                 // Edit mode ends only once the change is stored, so the old name can't flash up.
                 onSave = { draft -> viewModel.save(draft, onSaved = editing::stopEditing) },
+                onSaveAndLeave = ::saveAndReturnHome,
                 onAddTask = { navController.navigate(NewTaskRoute(id)) { launchSingleTop = true } },
                 onBack = ::returnHome,
             )
