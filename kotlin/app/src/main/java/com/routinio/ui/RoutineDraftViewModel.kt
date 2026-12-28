@@ -12,8 +12,8 @@ import kotlinx.serialization.builtins.nullable
 
 /**
  * The unsaved copy of a routine that edit mode changes, shared by the routine screen and the task
- * screens opened from it. It belongs to one visit to the routine screen, so leaving that screen for
- * the home screen drops it. It survives Android closing the app in the background.
+ * screens opened from it. It belongs to the routine screen, so it goes away with that screen and
+ * needs no clean-up. It survives Android closing the app in the background.
  */
 class RoutineDraftViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val state: MutableState<Routine?> by savedStateHandle.saved(
