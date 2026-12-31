@@ -44,6 +44,14 @@ class LeaveUnsavedChangesTest {
         composeRule.waitUntilExactlyOneExists(hasText("New task"))
     }
 
+    private fun addShower() {
+        openNewTask()
+        typeName("Shower")
+        composeRule.onNodeWithContentDescription("Save task").performClick()
+        composeRule.waitUntilExactlyOneExists(hasText("New routine"))
+        composeRule.waitForIdle()
+    }
+
     private fun typeName(name: String) {
         composeRule.onNodeWithText("Name").performTextReplacement(name)
     }
@@ -210,6 +218,30 @@ class LeaveUnsavedChangesTest {
         answer("Discard")
 
         composeRule.waitUntilExactlyOneExists(hasText("No routines yet"))
+    }
+
+    @Test
+    fun `discarding a new routine drops its tasks too`() {
+        openNewRoutine()
+        addShower()
+        tapBackArrow()
+        answer("Discard")
+        composeRule.waitUntilExactlyOneExists(hasText("No routines yet"))
+        openNewRoutine()
+
+        composeRule.onNodeWithText("No tasks yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Shower").assertDoesNotExist()
+    }
+
+    @Test
+    fun `saving a new routine on the way out keeps its tasks`() {
+        openNewRoutine()
+        addShower()
+        tapBackArrow()
+        answer("Save")
+        waitForHome()
+
+        composeRule.waitUntilExactlyOneExists(hasText("1 task · 1 min"))
     }
 
     @Test
