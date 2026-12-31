@@ -61,9 +61,9 @@ class CreateRoutineTest {
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         save()
 
-        composeRule.waitUntilExactlyOneExists(hasText("No tasks yet"))
+        composeRule.waitUntilExactlyOneExists(hasEditButton)
         composeRule.onNodeWithText("Morning").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Edit routine").assertIsDisplayed()
+        composeRule.onNodeWithText("No tasks yet").assertIsDisplayed()
     }
 
     @Test
@@ -71,7 +71,7 @@ class CreateRoutineTest {
         openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         save()
-        composeRule.waitUntilExactlyOneExists(hasText("No tasks yet"))
+        composeRule.waitUntilExactlyOneExists(hasEditButton)
         composeRule.onNodeWithContentDescription("Back").performClick()
 
         composeRule.waitUntilExactlyOneExists(hasText("My Routines"))

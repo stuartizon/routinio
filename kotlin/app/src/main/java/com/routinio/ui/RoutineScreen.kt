@@ -35,14 +35,18 @@ import com.routinio.data.Task
 
 /**
  * What's in one routine, opened by tapping it on the home screen. It's read-only until the pencil
- * is tapped, so nothing can be changed by accident. [routine] is the saved one, or `null` while it
- * loads. [draft] is the unsaved copy being changed in edit mode, or `null` outside it. [onSave] stays
- * on the routine, while [onSaveAndLeave] is for saving on the way out.
+ * is tapped, so nothing can be changed by accident. The home screen's add button opens it too, in
+ * edit mode with a routine that [isNew].
+ *
+ * [routine] is the saved one, or `null` while it loads or if it has never been saved. [draft] is the
+ * unsaved copy being changed in edit mode, or `null` outside it. [onSave] stays on the routine, while
+ * [onSaveAndLeave] is for saving on the way out.
  */
 @Composable
 fun RoutineScreen(
     routine: Routine?,
     draft: Routine?,
+    isNew: Boolean,
     onEdit: (Routine) -> Unit,
     onRename: (String) -> Unit,
     onSave: (Routine) -> Unit,
@@ -52,6 +56,7 @@ fun RoutineScreen(
 ) {
     val shown = draft ?: routine
     AskBeforeLeaving(
+        // Always true for a new routine, even an untouched one, because there's no saved one to go back to.
         hasUnsavedChanges = draft != null && draft != routine,
         onLeave = onBack,
         onSaveAndLeave = { draft?.let(onSaveAndLeave) },
@@ -62,10 +67,10 @@ fun RoutineScreen(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 ScreenTopBar(
-                    title = if (draft != null) {
-                        stringResource(R.string.edit_routine)
-                    } else {
-                        routine?.displayName().orEmpty()
+                    title = when {
+                        isNew -> stringResource(R.string.new_routine_title)
+                        draft != null -> stringResource(R.string.edit_routine)
+                        else -> routine?.displayName().orEmpty()
                     },
                     onBack = leave,
                     actions = {
