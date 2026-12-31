@@ -9,6 +9,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.routinio.data.Routine
 import com.routinio.data.newTask
+import java.time.Duration
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -18,6 +19,7 @@ import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowSystemClock
 
 /**
  * Compares each main screen with its approved picture in `src/test/screenshots`. A plain test run
@@ -70,6 +72,7 @@ class ScreenshotTest(private val look: Look) {
             onSave = {},
             onSaveAndLeave = {},
             onAddTask = {},
+            onStart = {},
             onBack = {},
         )
     }
@@ -128,6 +131,33 @@ class ScreenshotTest(private val look: Look) {
         showRoutine(morning.copy(tasks = emptyList()), isEditing = true)
 
         assertLooksLike("edit-routine-empty")
+    }
+
+    @Test
+    fun `starting a routine without tasks`() {
+        showRoutine(morning.copy(tasks = emptyList()))
+        composeRule.onNodeWithContentDescription("Start Morning").performSemanticsAction(SemanticsActions.OnClick)
+
+        assertLooksLike("routine-empty-start")
+    }
+
+    @Test
+    fun `running a routine`() {
+        show { RunScreen(morning, onFinish = {}, onBack = {}) }
+        composeRule.onNodeWithContentDescription("Mark task complete").performSemanticsAction(SemanticsActions.OnClick)
+
+        assertLooksLike("run")
+    }
+
+    @Test
+    fun `running over time`() {
+        // The longest name and time, which have the least room at the largest font size.
+        val packing = newTask(id = "c", name = "Pack a bag for work and check the weather", durationSeconds = 0)
+        show { RunScreen(morning.copy(tasks = listOf(packing)), onFinish = {}, onBack = {}) }
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(5400))
+        composeRule.mainClock.advanceTimeBy(1000)
+
+        assertLooksLike("run-overtime")
     }
 
     @Test

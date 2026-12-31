@@ -21,6 +21,15 @@
     <string name="routine_empty_title">No tasks yet</string>
     <string name="routine_empty_hint">Edit this routine to add tasks.</string>
     <string name="routine_empty_edit_hint">Tap the + button to add your first task.</string>
+    <!-- %1$s is the routine's name. -->
+    <string name="start_routine">Start %1$s</string>
+    <string name="start_routine_without_tasks">Add a task to start this routine.</string>
+    <string name="complete_task">Mark task complete</string>
+    <!-- What a screen reader says for a running task's time: "9 min 30 sec left", or "5 sec over" once it's up. -->
+    <string name="time_left">%1$s left</string>
+    <string name="time_over">%1$s over</string>
+    <!-- What a screen reader says for a run's progress bar: "Task 2 of 3" -->
+    <string name="run_progress">Task %1$d of %2$d</string>
     <string name="add_task">Add task</string>
     <string name="new_task_title">New task</string>
     <string name="task_name_placeholder">e.g. Brush teeth</string>
