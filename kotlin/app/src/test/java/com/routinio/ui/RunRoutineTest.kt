@@ -53,6 +53,16 @@ class RunRoutineTest {
         composeRule.waitForIdle()
     }
 
+    private fun pause() {
+        composeRule.onNodeWithContentDescription("Pause").performClick()
+        composeRule.waitForIdle()
+    }
+
+    private fun resume() {
+        composeRule.onNodeWithContentDescription("Resume").performClick()
+        composeRule.waitForIdle()
+    }
+
     /** Moves on both the phone's clock and the one that wakes up the screen. */
     private fun letPass(seconds: Long) {
         ShadowSystemClock.advanceBy(Duration.ofSeconds(seconds))
@@ -126,6 +136,79 @@ class RunRoutineTest {
 
         letPass(seconds = 1)
         composeRule.onNodeWithText("15:29").assertIsDisplayed()
+    }
+
+    @Test
+    fun `pausing holds the time until resumed`() {
+        start(morning)
+        composeRule.onNodeWithText("Paused").assertDoesNotExist()
+        letPass(seconds = 30)
+
+        pause()
+        letPass(seconds = 300)
+        composeRule.onNodeWithText("9:30").assertIsDisplayed()
+        composeRule.onNodeWithText("Paused").assertIsDisplayed()
+
+        resume()
+        composeRule.onNodeWithText("9:30").assertIsDisplayed()
+        composeRule.onNodeWithText("Paused").assertDoesNotExist()
+
+        letPass(seconds = 1)
+        composeRule.onNodeWithText("9:29").assertIsDisplayed()
+    }
+
+    @Test
+    fun `pausing more than once leaves out every pause`() {
+        start(morning)
+
+        repeat(3) {
+            letPass(seconds = 10)
+            pause()
+            letPass(seconds = 60)
+            resume()
+        }
+
+        composeRule.onNodeWithText("9:30").assertIsDisplayed()
+    }
+
+    @Test
+    fun `pausing holds overtime`() {
+        start(morning)
+        letPass(seconds = 665)
+
+        pause()
+        letPass(seconds = 300)
+
+        composeRule.onNodeWithText("+1:05").assertIsDisplayed()
+    }
+
+    @Test
+    fun `completing a paused task starts the next one unpaused`() {
+        start(morning)
+        pause()
+        letPass(seconds = 300)
+
+        completeTask()
+
+        composeRule.onNodeWithText("15:30").assertIsDisplayed()
+        composeRule.onNodeWithText("Paused").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Pause").assertIsDisplayed()
+
+        letPass(seconds = 1)
+        composeRule.onNodeWithText("15:29").assertIsDisplayed()
+    }
+
+    @Test
+    fun `stays paused when Android recreates the screen`() {
+        start(morning)
+        letPass(seconds = 30)
+        pause()
+
+        composeRule.activityRule.scenario.recreate()
+        composeRule.waitUntilExactlyOneExists(hasText("Paused"))
+        letPass(seconds = 300)
+
+        composeRule.onNodeWithText("9:30").assertIsDisplayed()
     }
 
     @Test
