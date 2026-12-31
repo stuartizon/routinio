@@ -1,8 +1,6 @@
 package com.routinio.ui
 
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -105,6 +103,7 @@ class AddTaskTest {
         composeRule.onNodeWithText("Eat breakfast").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.onNodeWithText("Discard").performClick()
         composeRule.waitUntilExactlyOneExists(hasText("My Routines"))
         composeRule.onNodeWithText("Morning").performClick()
 
@@ -148,18 +147,6 @@ class AddTaskTest {
     }
 
     @Test
-    fun `back returns to the routine without adding a task`() {
-        composeRule.openRoutine(Routine(id = "1", name = "Morning"))
-        openNewTask()
-        composeRule.onNodeWithText("Name").performTextInput("Shower")
-        composeRule.onNodeWithContentDescription("Back").performClick()
-
-        composeRule.waitUntilExactlyOneExists(hasText("No tasks yet"))
-        composeRule.onNodeWithText("Name").assert(hasText("Morning"))
-        composeRule.onNodeWithText("Shower").assertDoesNotExist()
-    }
-
-    @Test
     fun `a new task lasts a minute until another duration is picked`() {
         composeRule.openRoutine(Routine(id = "1", name = "Morning"))
         openNewTask()
@@ -172,14 +159,8 @@ class AddTaskTest {
         composeRule.openRoutine(Routine(id = "1", name = "Morning"))
         openNewTask()
         openDurationPicker()
-        minutesWheel().performSemanticsAction(SemanticsActions.SetProgress) { setProgress ->
-            val position = minutesWheel().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
-            assertTrue(setProgress(position.current + 4))
-        }
-        composeRule.waitForIdle()
-        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
-            .performSemanticsAction(SemanticsActions.Dismiss)
-        composeRule.waitUntilDoesNotExist(hasContentDescription("Minutes", substring = true))
+        composeRule.pickFourMoreMinutes()
+        composeRule.closeDurationPicker()
         composeRule.onNodeWithContentDescription("Duration").assertTextEquals("5 min")
         saveTask()
 

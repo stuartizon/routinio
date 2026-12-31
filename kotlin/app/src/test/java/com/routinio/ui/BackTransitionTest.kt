@@ -1,12 +1,11 @@
 package com.routinio.ui
 
 import androidx.activity.BackEventCompat
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import com.routinio.MainActivity
+import com.routinio.data.Routine
+import com.routinio.data.newTask
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -22,11 +21,10 @@ class BackTransitionTest {
 
     /** How wide the screen being left is drawn at the end of the gesture, where 1 is full size. */
     private fun scaleAtEndOfBackFrom(edge: Int): Float {
-        composeRule.onNodeWithContentDescription("Add routine").performClick()
-        composeRule.waitUntilExactlyOneExists(hasText("New routine"))
+        composeRule.openRoutine(Routine(id = "1", name = "Morning", tasks = listOf(newTask(id = "a", name = "Shower"))))
         composeRule.waitForIdle()
-        val field = composeRule.onNodeWithText("Name")
-        val fullWidth = field.fetchSemanticsNode().boundsInRoot.width
+        val task = composeRule.onNodeWithText("Shower")
+        val fullWidth = task.fetchSemanticsNode().boundsInRoot.width
 
         composeRule.runOnUiThread {
             val dispatcher = composeRule.activity.onBackPressedDispatcher
@@ -35,7 +33,7 @@ class BackTransitionTest {
         }
         composeRule.waitForIdle()
 
-        return field.fetchSemanticsNode().boundsInRoot.width / fullWidth
+        return task.fetchSemanticsNode().boundsInRoot.width / fullWidth
     }
 
     @Test

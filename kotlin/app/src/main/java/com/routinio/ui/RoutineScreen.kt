@@ -36,7 +36,8 @@ import com.routinio.data.Task
 /**
  * What's in one routine, opened by tapping it on the home screen. It's read-only until the pencil
  * is tapped, so nothing can be changed by accident. [routine] is the saved one, or `null` while it
- * loads. [draft] is the unsaved copy being changed in edit mode, or `null` outside it.
+ * loads. [draft] is the unsaved copy being changed in edit mode, or `null` outside it. [onSave] stays
+ * on the routine, while [onSaveAndLeave] is for saving on the way out.
  */
 @Composable
 fun RoutineScreen(
@@ -45,66 +46,73 @@ fun RoutineScreen(
     onEdit: (Routine) -> Unit,
     onRename: (String) -> Unit,
     onSave: (Routine) -> Unit,
+    onSaveAndLeave: (Routine) -> Unit,
     onAddTask: () -> Unit,
     onBack: () -> Unit,
 ) {
     val shown = draft ?: routine
-    Scaffold(
-        // Keeps the add button above the keyboard.
-        modifier = Modifier.imePadding(),
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            ScreenTopBar(
-                title = if (draft != null) {
-                    stringResource(R.string.edit_routine)
-                } else {
-                    routine?.displayName().orEmpty()
-                },
-                onBack = onBack,
-                actions = {
+    AskBeforeLeaving(
+        hasUnsavedChanges = draft != null && draft != routine,
+        onLeave = onBack,
+        onSaveAndLeave = { draft?.let(onSaveAndLeave) },
+    ) { leave ->
+        Scaffold(
+            // Keeps the add button above the keyboard.
+            modifier = Modifier.imePadding(),
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                ScreenTopBar(
+                    title = if (draft != null) {
+                        stringResource(R.string.edit_routine)
+                    } else {
+                        routine?.displayName().orEmpty()
+                    },
+                    onBack = leave,
+                    actions = {
+                        if (draft != null) {
+                            IconButton(onClick = { onSave(draft) }) {
+                                Icon(painterResource(R.drawable.ic_check), stringResource(R.string.save_routine))
+                            }
+                        } else if (routine != null) {
+                            IconButton(onClick = { onEdit(routine) }) {
+                                Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_routine))
+                            }
+                        }
+                    },
+                )
+            },
+            floatingActionButton = {
+                if (draft != null) AddButton(stringResource(R.string.add_task), onAddTask)
+            },
+        ) { innerPadding ->
+            if (shown != null) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(innerPadding)
+                        .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = AddButtonClearance),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
                     if (draft != null) {
-                        IconButton(onClick = { onSave(draft) }) {
-                            Icon(painterResource(R.drawable.ic_check), stringResource(R.string.save_routine))
-                        }
-                    } else if (routine != null) {
-                        IconButton(onClick = { onEdit(routine) }) {
-                            Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit_routine))
-                        }
+                        NameField(
+                            name = draft.name,
+                            onNameChange = onRename,
+                            placeholder = stringResource(R.string.routine_name_placeholder),
+                        )
                     }
-                },
-            )
-        },
-        floatingActionButton = {
-            if (draft != null) AddButton(stringResource(R.string.add_task), onAddTask)
-        },
-    ) { innerPadding ->
-        if (shown != null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(innerPadding)
-                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = AddButtonClearance),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                if (draft != null) {
-                    NameField(
-                        name = draft.name,
-                        onNameChange = onRename,
-                        placeholder = stringResource(R.string.routine_name_placeholder),
-                    )
-                }
-                if (shown.tasks.isEmpty()) {
-                    EmptyTasks(
-                        hint = if (draft != null) R.string.routine_empty_edit_hint else R.string.routine_empty_hint,
-                    )
-                } else {
-                    Text(
-                        text = taskSummary(shown.tasks),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    TaskList(shown.tasks)
+                    if (shown.tasks.isEmpty()) {
+                        EmptyTasks(
+                            hint = if (draft != null) R.string.routine_empty_edit_hint else R.string.routine_empty_hint,
+                        )
+                    } else {
+                        Text(
+                            text = taskSummary(shown.tasks),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        TaskList(shown.tasks)
+                    }
                 }
             }
         }

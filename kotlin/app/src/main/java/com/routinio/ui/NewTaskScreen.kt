@@ -30,30 +30,36 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var durationSeconds by rememberSaveable { mutableStateOf(DEFAULT_DURATION_SECONDS) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            ScreenTopBar(
-                title = stringResource(R.string.new_task_title),
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = { onSave(newTask(id, name, durationSeconds)) }) {
-                        Icon(painterResource(R.drawable.ic_check), stringResource(R.string.save_task))
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier.padding(innerPadding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            NameField(
-                name = name,
-                onNameChange = { name = it },
-                placeholder = stringResource(R.string.task_name_placeholder),
-            )
-            DurationField(durationSeconds = durationSeconds, onDurationChange = { durationSeconds = it })
+    AskBeforeLeaving(
+        hasUnsavedChanges = name.isNotEmpty() || durationSeconds != DEFAULT_DURATION_SECONDS,
+        onLeave = onBack,
+        onSaveAndLeave = { onSave(newTask(id, name, durationSeconds)) },
+    ) { leave ->
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                ScreenTopBar(
+                    title = stringResource(R.string.new_task_title),
+                    onBack = leave,
+                    actions = {
+                        IconButton(onClick = { onSave(newTask(id, name, durationSeconds)) }) {
+                            Icon(painterResource(R.drawable.ic_check), stringResource(R.string.save_task))
+                        }
+                    },
+                )
+            },
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier.padding(innerPadding).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                NameField(
+                    name = name,
+                    onNameChange = { name = it },
+                    placeholder = stringResource(R.string.task_name_placeholder),
+                )
+                DurationField(durationSeconds = durationSeconds, onDurationChange = { durationSeconds = it })
+            }
         }
     }
 }

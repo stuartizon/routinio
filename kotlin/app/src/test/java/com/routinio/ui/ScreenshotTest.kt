@@ -67,6 +67,7 @@ class ScreenshotTest(private val look: Look) {
             onEdit = {},
             onRename = {},
             onSave = {},
+            onSaveAndLeave = {},
             onAddTask = {},
             onBack = {},
         )
@@ -95,7 +96,7 @@ class ScreenshotTest(private val look: Look) {
 
     @Test
     fun `new routine`() {
-        show { NewRoutineScreen(onSave = {}, onBack = {}) }
+        show { NewRoutineScreen(onSave = {}, onSaveAndLeave = {}, onBack = {}) }
 
         assertLooksLike("new-routine")
     }
@@ -142,6 +143,14 @@ class ScreenshotTest(private val look: Look) {
         composeRule.onNodeWithContentDescription("Duration").performSemanticsAction(SemanticsActions.OnClick)
 
         assertLooksLike("duration-picker")
+    }
+
+    @Test
+    fun `leaving with unsaved changes`() {
+        show { NewRoutineScreen(onSave = {}, onSaveAndLeave = {}, onBack = {}) }
+        composeRule.onNodeWithContentDescription("Back").performSemanticsAction(SemanticsActions.OnClick)
+
+        assertLooksLike("unsaved-changes")
     }
 
     companion object {
