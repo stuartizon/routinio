@@ -56,7 +56,7 @@ private fun RoutineList(
             start = innerPadding.calculateStartPadding(direction) + 16.dp,
             top = innerPadding.calculateTopPadding() + 8.dp,
             end = innerPadding.calculateEndPadding(direction) + 16.dp,
-            bottom = innerPadding.calculateBottomPadding() + AddButtonClearance,
+            bottom = innerPadding.calculateBottomPadding() + FloatingButtonClearance,
         ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

@@ -110,7 +110,7 @@ fun RoutineScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(innerPadding)
-                        .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = AddButtonClearance),
+                        .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonClearance),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     if (draft != null) {
@@ -215,7 +215,7 @@ private fun TaskRow(task: Task) {
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = task.name.ifBlank { stringResource(R.string.untitled_task) },
+                text = task.displayName(),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(

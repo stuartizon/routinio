@@ -115,7 +115,7 @@ private fun CurrentTask(task: Task, secondsLeft: Int) {
             Image(painterResource(it), contentDescription = null, modifier = Modifier.size(80.dp))
         }
         Text(
-            text = task.name.ifBlank { stringResource(R.string.untitled_task) },
+            text = task.displayName(),
             // Read out when the next task starts.
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             textAlign = TextAlign.Center,

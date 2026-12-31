@@ -7,8 +7,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.routinio.R
 
-/** Space to leave at the end of a scrolling screen, so that the add button never covers its last item. */
-val AddButtonClearance = 88.dp
+/** Space to leave at the end of a scrolling screen, so that the floating button never covers its last item. */
+val FloatingButtonClearance = 88.dp
 
 /** The floating + button for adding to the list on a screen. [label] is what a screen reader says. */
 @Composable
