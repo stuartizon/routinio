@@ -60,10 +60,11 @@ class ScreenshotTest(private val look: Look) {
         composeRule.setContent { RoutinioTheme(content = screen) }
     }
 
-    private fun showRoutine(routine: Routine, isEditing: Boolean = false) = show {
+    private fun showRoutine(routine: Routine, isEditing: Boolean = false, isNew: Boolean = false) = show {
         RoutineScreen(
-            routine = routine,
-            draft = if (isEditing) routine else null,
+            routine = if (isNew) null else routine,
+            draft = if (isEditing || isNew) routine else null,
+            isNew = isNew,
             onEdit = {},
             onRename = {},
             onSave = {},
@@ -96,7 +97,7 @@ class ScreenshotTest(private val look: Look) {
 
     @Test
     fun `new routine`() {
-        show { NewRoutineScreen(onSave = {}, onSaveAndLeave = {}, onBack = {}) }
+        showRoutine(Routine(id = "3", name = ""), isNew = true)
 
         assertLooksLike("new-routine")
     }
@@ -147,7 +148,7 @@ class ScreenshotTest(private val look: Look) {
 
     @Test
     fun `leaving with unsaved changes`() {
-        show { NewRoutineScreen(onSave = {}, onSaveAndLeave = {}, onBack = {}) }
+        showRoutine(Routine(id = "3", name = ""), isNew = true)
         composeRule.onNodeWithContentDescription("Back").performSemanticsAction(SemanticsActions.OnClick)
 
         assertLooksLike("unsaved-changes")
