@@ -31,6 +31,10 @@ internal data class RoutineRoute(val id: String, val isNew: Boolean = false)
 @Serializable
 internal object NewTaskRoute
 
+/** Running the routine with this [id]. Opened from its [RoutineRoute], which stays underneath. */
+@Serializable
+internal data class RunRoute(val id: String)
+
 /** The draft that belongs to [routineEntry], a routine screen that's open or underneath this one. */
 @Composable
 private fun routineDraft(routineEntry: NavBackStackEntry): RoutineDraftViewModel =
@@ -57,6 +61,10 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
     // open screen is for, while its draft is still for the first.
     fun openFromHome(route: RoutineRoute) {
         if (navController.currentDestination?.hasRoute<HomeRoute>() == true) navController.navigate(route)
+    }
+
+    fun returnToRoutine() {
+        navController.popBackStack<RoutineRoute>(inclusive = false)
     }
 
     fun saveAndReturnHome(routine: Routine) {
@@ -94,15 +102,13 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
                 onSave = { draft -> viewModel.save(draft, onSaved = editing::stopEditing) },
                 onSaveAndLeave = ::saveAndReturnHome,
                 onAddTask = { navController.navigate(NewTaskRoute) { launchSingleTop = true } },
+                onStart = { navController.navigate(RunRoute(id)) { launchSingleTop = true } },
                 onBack = ::returnHome,
             )
         }
         composable<NewTaskRoute> { entry ->
             // The routine screen's own draft, so the task becomes one of its unsaved changes.
             val editing = routineDraft(remember(entry) { navController.getBackStackEntry<RoutineRoute>() })
-            fun returnToRoutine() {
-                navController.popBackStack<RoutineRoute>(inclusive = false)
-            }
             NewTaskScreen(
                 onSave = { task ->
                     editing.addTask(task)
@@ -110,6 +116,12 @@ fun RoutinioApp(viewModel: RoutinesViewModel = viewModel(factory = RoutinesViewM
                 },
                 onBack = ::returnToRoutine,
             )
+        }
+        composable<RunRoute> { entry ->
+            val id = entry.toRoute<RunRoute>().id
+            routines?.find { it.id == id }?.let { routine ->
+                RunScreen(routine = routine, onFinish = ::returnToRoutine, onBack = ::returnToRoutine)
+            }
         }
     }
 }

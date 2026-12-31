@@ -15,13 +15,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -32,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.routinio.R
 import com.routinio.data.Routine
 import com.routinio.data.Task
+import kotlinx.coroutines.launch
 
 /**
  * What's in one routine, opened by tapping it on the home screen. It's read-only until the pencil
@@ -40,7 +47,7 @@ import com.routinio.data.Task
  *
  * [routine] is the saved one, or `null` while it loads or if it has never been saved. [draft] is the
  * unsaved copy being changed in edit mode, or `null` outside it. [onSave] stays on the routine, while
- * [onSaveAndLeave] is for saving on the way out.
+ * [onSaveAndLeave] is for saving on the way out. [onStart] is only called if there are tasks to run.
  */
 @Composable
 fun RoutineScreen(
@@ -52,9 +59,11 @@ fun RoutineScreen(
     onSave: (Routine) -> Unit,
     onSaveAndLeave: (Routine) -> Unit,
     onAddTask: () -> Unit,
+    onStart: () -> Unit,
     onBack: () -> Unit,
 ) {
     val shown = draft ?: routine
+    val snackbarHostState = remember { SnackbarHostState() }
     AskBeforeLeaving(
         // Always true for a new routine, even an untouched one, because there's no saved one to go back to.
         hasUnsavedChanges = draft != null && draft != routine,
@@ -62,7 +71,7 @@ fun RoutineScreen(
         onSaveAndLeave = { draft?.let(onSaveAndLeave) },
     ) { leave ->
         Scaffold(
-            // Keeps the add button above the keyboard.
+            // Keeps the floating button above the keyboard.
             modifier = Modifier.imePadding(),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
@@ -87,8 +96,13 @@ fun RoutineScreen(
                 )
             },
             floatingActionButton = {
-                if (draft != null) AddButton(stringResource(R.string.add_task), onAddTask)
+                if (draft != null) {
+                    AddButton(stringResource(R.string.add_task), onAddTask)
+                } else if (routine != null) {
+                    StartButton(routine, snackbarHostState, onStart)
+                }
             },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
         ) { innerPadding ->
             if (shown != null) {
                 Column(
@@ -121,6 +135,41 @@ fun RoutineScreen(
                 }
             }
         }
+    }
+}
+
+/** Starts running [routine]. Without tasks it looks disabled, and says what's missing when tapped. */
+@Composable
+private fun StartButton(routine: Routine, snackbarHostState: SnackbarHostState, onStart: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val hasTasks = routine.tasks.isNotEmpty()
+    val noTasksMessage = stringResource(R.string.start_routine_without_tasks)
+
+    FloatingActionButton(
+        onClick = {
+            if (hasTasks) {
+                onStart()
+            } else if (snackbarHostState.currentSnackbarData == null) {
+                scope.launch { snackbarHostState.showSnackbar(noTasksMessage) }
+            }
+        },
+        containerColor = if (hasTasks) {
+            FloatingActionButtonDefaults.containerColor
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        contentColor = if (hasTasks) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        },
+        elevation = if (hasTasks) {
+            FloatingActionButtonDefaults.elevation()
+        } else {
+            FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
+        },
+    ) {
+        Icon(painterResource(R.drawable.ic_play), stringResource(R.string.start_routine, routine.displayName()))
     }
 }
 
