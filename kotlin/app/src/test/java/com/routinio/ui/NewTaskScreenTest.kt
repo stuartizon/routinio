@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.routinio.data.Task
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,6 +36,16 @@ class NewTaskScreenTest {
     }
 
     private fun save() = composeRule.onNodeWithContentDescription("Save task").performClick()
+
+    @Test
+    fun `the icon is inside the name field`() {
+        showNewTask()
+
+        val field = composeRule.onNodeWithText("Name").getBoundsInRoot()
+        val icon = composeRule.onNodeWithContentDescription("Icon").getBoundsInRoot()
+        assertTrue("$icon should be inside $field", icon.left >= field.left && icon.right <= field.right)
+        assertTrue("$icon should be inside $field", icon.top >= field.top && icon.bottom <= field.bottom)
+    }
 
     @Test
     fun `a new task has a star until another icon is picked`() {
