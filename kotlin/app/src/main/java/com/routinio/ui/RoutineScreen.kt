@@ -33,7 +33,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.routinio.R
 import com.routinio.data.Routine
 import com.routinio.data.Task
@@ -104,11 +103,16 @@ fun RoutineScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(innerPadding)
-                        .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = FloatingButtonClearance),
+                        .padding(
+                            start = ScreenMargin,
+                            top = TopBarGap,
+                            end = ScreenMargin,
+                            bottom = FloatingButtonClearance,
+                        ),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Column(
-                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+                        modifier = Modifier.padding(bottom = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         ScreenHeading(
@@ -132,7 +136,7 @@ fun RoutineScreen(
                             hint = if (draft != null) R.string.routine_empty_edit_hint else R.string.routine_empty_hint,
                         )
                     } else {
-                        if (draft != null) RoutineSummary(shown.tasks, Modifier.padding(horizontal = 8.dp))
+                        if (draft != null) RoutineSummary(shown.tasks)
                         TaskList(shown.tasks)
                     }
                 }
@@ -162,10 +166,10 @@ private fun StartButton(routine: Routine, snackbarHostState: SnackbarHostState, 
 }
 
 @Composable
-private fun RoutineSummary(tasks: List<Task>, modifier: Modifier = Modifier) {
+private fun RoutineSummary(tasks: List<Task>) {
     Text(
         text = taskSummary(tasks),
-        modifier = modifier,
+        modifier = Modifier.padding(horizontal = TextInset),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.bodyLarge,
     )
@@ -173,7 +177,7 @@ private fun RoutineSummary(tasks: List<Task>, modifier: Modifier = Modifier) {
 
 @Composable
 private fun EmptyTasks(@StringRes hint: Int) {
-    Column(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.padding(horizontal = TextInset), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.routine_empty_title), style = MaterialTheme.typography.titleLarge)
         Text(
             text = stringResource(hint),
@@ -221,7 +225,7 @@ private fun TaskRow(task: Task) {
             Text(
                 text = task.displayName(),
                 modifier = Modifier.padding(end = 12.dp),
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
+                style = MaterialTheme.typography.taskName,
             )
             Text(
                 text = LocalResources.current.formatDuration(task.durationSeconds),

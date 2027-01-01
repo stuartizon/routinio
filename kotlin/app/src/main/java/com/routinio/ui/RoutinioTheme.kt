@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -74,6 +75,10 @@ private val RoutinioTypography = MaterialTypography.copy(
         letterSpacing = (-0.02).em,
     ),
 )
+
+/** A task's name in a list. Between Material's medium and large titles, to match its bigger icon. */
+val Typography.taskName: TextStyle
+    get() = titleMedium.copy(fontSize = 18.sp)
 
 /** Material 3 theme for the whole app, in Routinio's own colours rather than the wallpaper-based ones. */
 @Composable

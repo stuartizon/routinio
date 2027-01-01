@@ -83,7 +83,7 @@ fun RunScreen(routine: Routine, onFinish: () -> Unit, onBack: () -> Unit) {
             )
         },
     ) { innerPadding ->
-        Column(Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = ScreenMargin)) {
             if (routine.tasks.size > 1) RunProgress(taskIndex, routine.tasks.size)
             CurrentTask(
                 task = task,

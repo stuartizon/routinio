@@ -64,7 +64,7 @@ private fun PaddingValues.withoutTop(): PaddingValues {
 private fun HomeHeading() {
     ScreenHeading(
         text = stringResource(R.string.home_title),
-        modifier = Modifier.padding(start = 8.dp, top = 32.dp, end = 8.dp, bottom = 8.dp),
+        modifier = Modifier.padding(top = 32.dp, bottom = 8.dp),
     )
 }
 
@@ -76,7 +76,11 @@ private fun RoutineList(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = innerPadding + PaddingValues(start = 16.dp, end = 16.dp, bottom = FloatingButtonClearance),
+        contentPadding = innerPadding + PaddingValues(
+            start = ScreenMargin,
+            end = ScreenMargin,
+            bottom = FloatingButtonClearance,
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { HomeHeading() }
@@ -112,7 +116,7 @@ private fun RoutineCard(routine: Routine, onClick: () -> Unit) {
 
 @Composable
 private fun EmptyRoutines(modifier: Modifier = Modifier) {
-    Column(modifier.padding(horizontal = 16.dp)) {
+    Column(modifier.padding(horizontal = ScreenMargin)) {
         HomeHeading()
         Column(
             // Scrolls so that the text stays reachable at the largest font sizes.

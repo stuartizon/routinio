@@ -58,12 +58,12 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(innerPadding)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(start = ScreenMargin, top = TopBarGap, end = ScreenMargin, bottom = ScreenMargin),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ScreenHeading(
                     text = stringResource(R.string.new_task_title),
-                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 16.dp),
+                    modifier = Modifier.padding(bottom = 16.dp),
                 )
                 NameField(
                     name = name,
