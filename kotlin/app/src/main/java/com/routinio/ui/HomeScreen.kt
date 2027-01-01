@@ -36,7 +36,7 @@ fun HomeScreen(routines: List<Routine>?, onOpenRoutine: (Routine) -> Unit, onAdd
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
-            FloatingButton(R.drawable.ic_add, stringResource(R.string.new_routine_title), onAddRoutine)
+            FloatingButton(R.drawable.ic_add, stringResource(R.string.new_routine), onAddRoutine)
         },
     ) { innerPadding ->
         // Keeps the list from showing through Android's status bar, as there's no bar of our own.

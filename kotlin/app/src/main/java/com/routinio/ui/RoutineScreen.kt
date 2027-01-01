@@ -113,12 +113,12 @@ fun RoutineScreen(
                     ) {
                         ScreenHeading(
                             when {
-                                isNew -> stringResource(R.string.new_routine_title)
+                                isNew -> stringResource(R.string.new_routine)
                                 draft != null -> stringResource(R.string.edit_routine)
                                 else -> shown.displayName()
                             },
                         )
-                        if (draft == null && shown.tasks.isNotEmpty()) TaskSummary(shown.tasks)
+                        if (draft == null && shown.tasks.isNotEmpty()) RoutineSummary(shown.tasks)
                     }
                     if (draft != null) {
                         NameField(
@@ -132,7 +132,7 @@ fun RoutineScreen(
                             hint = if (draft != null) R.string.routine_empty_edit_hint else R.string.routine_empty_hint,
                         )
                     } else {
-                        if (draft != null) TaskSummary(shown.tasks, Modifier.padding(horizontal = 8.dp))
+                        if (draft != null) RoutineSummary(shown.tasks, Modifier.padding(horizontal = 8.dp))
                         TaskList(shown.tasks)
                     }
                 }
@@ -164,7 +164,7 @@ private fun StartButton(routine: Routine, snackbarHostState: SnackbarHostState, 
 }
 
 @Composable
-private fun TaskSummary(tasks: List<Task>, modifier: Modifier = Modifier) {
+private fun RoutineSummary(tasks: List<Task>, modifier: Modifier = Modifier) {
     Text(
         text = taskSummary(tasks),
         modifier = modifier,
