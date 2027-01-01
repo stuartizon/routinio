@@ -21,9 +21,18 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import com.routinio.R
 
-/** The name field for a routine or task. Opens the keyboard when it first appears, but not on returning to its screen. */
+/**
+ * The name field for a routine or task. Opens the keyboard when it first appears, but not on
+ * returning to its screen. [leadingIcon] goes before the name, inside the outline.
+ */
 @Composable
-fun NameField(name: String, onNameChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
+fun NameField(
+    name: String,
+    onNameChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    leadingIcon: @Composable (() -> Unit)? = null,
+) {
     val focus = remember { FocusRequester() }
     // Starts with the cursor after the name, ready to add to it.
     var field by rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -47,6 +56,7 @@ fun NameField(name: String, onNameChange: (String) -> Unit, placeholder: String,
         modifier = modifier.fillMaxWidth().focusRequester(focus),
         label = { Text(stringResource(R.string.name_label)) },
         placeholder = { Text(placeholder) },
+        leadingIcon = leadingIcon,
         singleLine = true,
         shape = MaterialTheme.shapes.large,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

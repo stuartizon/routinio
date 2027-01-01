@@ -2,7 +2,6 @@ package com.routinio.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -17,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -69,18 +67,18 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
                     text = stringResource(R.string.new_task_title),
                     modifier = Modifier.padding(bottom = 16.dp),
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    IconField(icon = icon, onIconChange = { icon = it })
-                    NameField(
-                        name = name,
-                        onNameChange = { name = it },
-                        placeholder = stringResource(R.string.task_name_placeholder),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+                NameField(
+                    name = name,
+                    onNameChange = { name = it },
+                    placeholder = stringResource(R.string.task_name_placeholder),
+                    leadingIcon = {
+                        IconPickerButton(
+                            icon = icon,
+                            onIconChange = { icon = it },
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
+                    },
+                )
                 DurationField(durationSeconds = durationSeconds, onDurationChange = { durationSeconds = it })
             }
         }
