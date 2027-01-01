@@ -2,6 +2,7 @@ package com.routinio.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +48,7 @@ fun NameField(name: String, onNameChange: (String) -> Unit, placeholder: String,
         label = { Text(stringResource(R.string.name_label)) },
         placeholder = { Text(placeholder) },
         singleLine = true,
+        shape = MaterialTheme.shapes.large,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
     )
 }

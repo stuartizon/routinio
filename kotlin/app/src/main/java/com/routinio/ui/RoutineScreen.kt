@@ -2,9 +2,11 @@ package com.routinio.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,11 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,11 +27,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.routinio.R
 import com.routinio.data.Routine
 import com.routinio.data.Task
@@ -76,11 +75,6 @@ fun RoutineScreen(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 ScreenTopBar(
-                    title = when {
-                        isNew -> stringResource(R.string.new_routine_title)
-                        draft != null -> stringResource(R.string.edit_routine)
-                        else -> routine?.displayName().orEmpty()
-                    },
                     onBack = leave,
                     actions = {
                         if (draft != null) {
@@ -97,7 +91,7 @@ fun RoutineScreen(
             },
             floatingActionButton = {
                 if (draft != null) {
-                    AddButton(stringResource(R.string.add_task), onAddTask)
+                    FloatingButton(R.drawable.ic_add, stringResource(R.string.add_task), onAddTask)
                 } else if (routine != null) {
                     StartButton(routine, snackbarHostState, onStart)
                 }
@@ -110,9 +104,22 @@ fun RoutineScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(innerPadding)
-                        .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonClearance),
+                        .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = FloatingButtonClearance),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    Column(
+                        modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ScreenHeading(
+                            when {
+                                isNew -> stringResource(R.string.new_routine_title)
+                                draft != null -> stringResource(R.string.edit_routine)
+                                else -> shown.displayName()
+                            },
+                        )
+                        if (draft == null && shown.tasks.isNotEmpty()) TaskSummary(shown.tasks)
+                    }
                     if (draft != null) {
                         NameField(
                             name = draft.name,
@@ -125,11 +132,7 @@ fun RoutineScreen(
                             hint = if (draft != null) R.string.routine_empty_edit_hint else R.string.routine_empty_hint,
                         )
                     } else {
-                        Text(
-                            text = taskSummary(shown.tasks),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
+                        if (draft != null) TaskSummary(shown.tasks, Modifier.padding(horizontal = 8.dp))
                         TaskList(shown.tasks)
                     }
                 }
@@ -145,7 +148,9 @@ private fun StartButton(routine: Routine, snackbarHostState: SnackbarHostState, 
     val hasTasks = routine.tasks.isNotEmpty()
     val noTasksMessage = stringResource(R.string.start_routine_without_tasks)
 
-    FloatingActionButton(
+    FloatingButton(
+        icon = R.drawable.ic_play,
+        label = stringResource(R.string.start),
         onClick = {
             if (hasTasks) {
                 onStart()
@@ -153,48 +158,41 @@ private fun StartButton(routine: Routine, snackbarHostState: SnackbarHostState, 
                 scope.launch { snackbarHostState.showSnackbar(noTasksMessage) }
             }
         },
-        containerColor = if (hasTasks) {
-            FloatingActionButtonDefaults.containerColor
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant
-        },
-        contentColor = if (hasTasks) {
-            MaterialTheme.colorScheme.onPrimaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        },
-        elevation = if (hasTasks) {
-            FloatingActionButtonDefaults.elevation()
-        } else {
-            FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
-        },
-    ) {
-        Icon(painterResource(R.drawable.ic_play), stringResource(R.string.start_routine, routine.displayName()))
-    }
+        description = stringResource(R.string.start_routine, routine.displayName()),
+        looksEnabled = hasTasks,
+    )
+}
+
+@Composable
+private fun TaskSummary(tasks: List<Task>, modifier: Modifier = Modifier) {
+    Text(
+        text = taskSummary(tasks),
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyLarge,
+    )
 }
 
 @Composable
 private fun EmptyTasks(@StringRes hint: Int) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.routine_empty_title), style = MaterialTheme.typography.titleMedium)
+    Column(Modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.routine_empty_title), style = MaterialTheme.typography.titleLarge)
         Text(
             text = stringResource(hint),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
         )
     }
 }
 
+/** The tasks as one rounded group, with a small gap between the rows. */
 @Composable
 private fun TaskList(tasks: List<Task>) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    Column(
+        modifier = Modifier.clip(MaterialTheme.shapes.extraLarge),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        tasks.forEachIndexed { index, task ->
-            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-            TaskRow(task)
-        }
+        tasks.forEach { TaskRow(it) }
     }
 }
 
@@ -205,23 +203,32 @@ private fun TaskRow(task: Task) {
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {}
-            .padding(16.dp),
+            .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small)
+            .padding(start = 16.dp, top = 16.dp, end = 20.dp, bottom = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Keeps its space without a picture, so that the names stay lined up.
-        Box(Modifier.size(24.dp)) {
-            taskIcon(task.icon)?.let { Image(painterResource(it), contentDescription = null) }
+        Box(Modifier.size(44.dp)) {
+            taskIcon(task.icon)?.let {
+                Image(painterResource(it), contentDescription = null, modifier = Modifier.fillMaxSize())
+            }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // The duration moves below a name that leaves no room for it.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = task.displayName(),
-                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(end = 12.dp),
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
             )
             Text(
                 text = LocalResources.current.formatDuration(task.durationSeconds),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
