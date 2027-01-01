@@ -13,6 +13,11 @@ class NewTaskTest {
     }
 
     @Test
+    fun `a new task can be given another icon`() {
+        assertEquals("shower", newTask(id = "a", name = "Shower", icon = "shower").icon)
+    }
+
+    @Test
     fun `a new task can be given another duration`() {
         assertEquals(90, newTask(id = "a", name = "Shower", durationSeconds = 90).durationSeconds)
     }

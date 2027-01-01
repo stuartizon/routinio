@@ -52,9 +52,14 @@ class ScreenshotTest(private val look: Look) {
         id = "1",
         name = "Morning",
         tasks = listOf(
-            newTask(id = "a", name = "Shower", durationSeconds = 600),
-            newTask(id = "b", name = "Eat breakfast", durationSeconds = 930),
-            newTask(id = "c", name = "Pack a bag for work and check the weather", durationSeconds = 45),
+            newTask(id = "a", name = "Shower", icon = "shower", durationSeconds = 600),
+            newTask(id = "b", name = "Eat breakfast", icon = "bowl", durationSeconds = 930),
+            newTask(
+                id = "c",
+                name = "Pack a bag for work and check the weather",
+                icon = "backpack",
+                durationSeconds = 45,
+            ),
         ),
     )
 
@@ -160,7 +165,7 @@ class ScreenshotTest(private val look: Look) {
     @Test
     fun `running over time`() {
         // The longest name and time, which have the least room at the largest font size.
-        val packing = newTask(id = "c", name = "Pack a bag for work and check the weather", durationSeconds = 0)
+        val packing = morning.tasks.last().copy(durationSeconds = 0)
         show { RunScreen(morning.copy(tasks = listOf(packing)), onFinish = {}, onBack = {}) }
         ShadowSystemClock.advanceBy(Duration.ofSeconds(5400))
         composeRule.mainClock.advanceTimeBy(1000)
@@ -182,6 +187,14 @@ class ScreenshotTest(private val look: Look) {
         composeRule.onNodeWithContentDescription("Duration").performSemanticsAction(SemanticsActions.OnClick)
 
         assertLooksLike("duration-picker")
+    }
+
+    @Test
+    fun `picking an icon`() {
+        show { NewTaskScreen(onSave = {}, onBack = {}) }
+        composeRule.onNodeWithContentDescription("Icon").performSemanticsAction(SemanticsActions.OnClick)
+
+        assertLooksLike("icon-picker")
     }
 
     @Test
