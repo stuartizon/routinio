@@ -145,21 +145,19 @@ fun RoutineScreen(
 @Composable
 private fun StartButton(routine: Routine, snackbarHostState: SnackbarHostState, onStart: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val hasTasks = routine.tasks.isNotEmpty()
     val noTasksMessage = stringResource(R.string.start_routine_without_tasks)
 
     FloatingButton(
         icon = R.drawable.ic_play,
         label = stringResource(R.string.start),
-        onClick = {
-            if (hasTasks) {
-                onStart()
-            } else if (snackbarHostState.currentSnackbarData == null) {
+        onClick = onStart,
+        description = stringResource(R.string.start_routine, routine.displayName()),
+        enabled = routine.tasks.isNotEmpty(),
+        onDisabledClick = {
+            if (snackbarHostState.currentSnackbarData == null) {
                 scope.launch { snackbarHostState.showSnackbar(noTasksMessage) }
             }
         },
-        description = stringResource(R.string.start_routine, routine.displayName()),
-        looksEnabled = hasTasks,
     )
 }
 

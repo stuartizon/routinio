@@ -25,8 +25,8 @@ val FloatingButtonClearance = FloatingButtonHeight + 32.dp
  * The main thing to do on a screen, floating in its bottom corner. Every screen uses this one, so
  * that they all match.
  *
- * [description] is what a screen reader says, if [label] alone isn't enough. Without [looksEnabled]
- * it's greyed out but can still be tapped, for saying why it can't be used.
+ * [description] is what a screen reader says, if [label] alone isn't enough. When not [enabled] it's
+ * greyed out, and tapping it calls [onDisabledClick] instead, for saying why it can't be used.
  */
 @Composable
 fun FloatingButton(
@@ -34,16 +34,17 @@ fun FloatingButton(
     label: String,
     onClick: () -> Unit,
     description: String = label,
-    looksEnabled: Boolean = true,
+    enabled: Boolean = true,
+    onDisabledClick: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     ExtendedFloatingActionButton(
-        onClick = onClick,
+        onClick = if (enabled) onClick else onDisabledClick,
         modifier = Modifier.heightIn(min = FloatingButtonHeight),
         shape = MaterialTheme.shapes.largeIncreased,
-        containerColor = if (looksEnabled) colors.primary else colors.surfaceVariant,
-        contentColor = if (looksEnabled) colors.onPrimary else colors.onSurface.copy(alpha = 0.38f),
-        elevation = if (looksEnabled) {
+        containerColor = if (enabled) colors.primary else colors.surfaceVariant,
+        contentColor = if (enabled) colors.onPrimary else colors.onSurface.copy(alpha = 0.38f),
+        elevation = if (enabled) {
             FloatingActionButtonDefaults.elevation()
         } else {
             FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp)
