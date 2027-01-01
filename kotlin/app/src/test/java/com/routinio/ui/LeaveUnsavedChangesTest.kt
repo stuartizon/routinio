@@ -34,13 +34,8 @@ class LeaveUnsavedChangesTest {
         composeRule.startEditing()
     }
 
-    private fun openNewRoutine() {
-        composeRule.onNodeWithContentDescription("Add routine").performClick()
-        composeRule.waitUntilExactlyOneExists(hasText("New routine"))
-    }
-
     private fun openNewTask() {
-        composeRule.onNodeWithContentDescription("Add task").performClick()
+        composeRule.onNodeWithText("Add task").performClick()
         composeRule.waitUntilExactlyOneExists(hasText("New task"))
     }
 
@@ -204,7 +199,7 @@ class LeaveUnsavedChangesTest {
 
     @Test
     fun `leaving a new routine asks, even if nothing was typed`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         useAndroidsBack()
 
         composeRule.onNode(question).assertIsDisplayed()
@@ -212,7 +207,7 @@ class LeaveUnsavedChangesTest {
 
     @Test
     fun `discarding a new routine goes to the list without it`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         typeName("Morning")
         tapBackArrow()
         answer("Discard")
@@ -222,12 +217,12 @@ class LeaveUnsavedChangesTest {
 
     @Test
     fun `discarding a new routine drops its tasks too`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         addShower()
         tapBackArrow()
         answer("Discard")
         composeRule.waitUntilExactlyOneExists(hasText("No routines yet"))
-        openNewRoutine()
+        composeRule.openNewRoutine()
 
         composeRule.onNodeWithText("No tasks yet").assertIsDisplayed()
         composeRule.onNodeWithText("Shower").assertDoesNotExist()
@@ -235,7 +230,7 @@ class LeaveUnsavedChangesTest {
 
     @Test
     fun `saving a new routine on the way out keeps its tasks`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         addShower()
         tapBackArrow()
         answer("Save")
@@ -246,7 +241,7 @@ class LeaveUnsavedChangesTest {
 
     @Test
     fun `saving a new routine on the way out goes to the list, not the routine`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         typeName("Morning")
         tapBackArrow()
         answer("Save")

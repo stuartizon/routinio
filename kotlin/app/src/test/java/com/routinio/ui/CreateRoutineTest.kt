@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -23,14 +24,9 @@ class CreateRoutineTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
-    private fun openNewRoutine() {
-        composeRule.onNodeWithContentDescription("Add routine").performClick()
-        composeRule.waitUntilExactlyOneExists(hasText("New routine"))
-    }
-
     /** Adds a task from the new routine screen, and returns to it. */
     private fun addTask(name: String) {
-        composeRule.onNodeWithContentDescription("Add task").performClick()
+        composeRule.onNodeWithText("Add task").performClick()
         composeRule.waitUntilExactlyOneExists(hasText("New task"))
         composeRule.onNodeWithText("Name").performTextInput(name)
         composeRule.onNodeWithContentDescription("Save task").performClick()
@@ -50,14 +46,14 @@ class CreateRoutineTest {
 
     @Test
     fun `the name field is ready to type in`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
 
         composeRule.onNodeWithText("Name").assertIsFocused()
     }
 
     @Test
     fun `saving opens the new routine`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         save()
 
@@ -68,7 +64,7 @@ class CreateRoutineTest {
 
     @Test
     fun `going back from a routine just saved shows it in the list`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         save()
         composeRule.waitUntilExactlyOneExists(hasEditButton)
@@ -80,7 +76,7 @@ class CreateRoutineTest {
 
     @Test
     fun `a routine with a blank name is shown as untitled`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("   ")
         save()
 
@@ -89,7 +85,7 @@ class CreateRoutineTest {
 
     @Test
     fun `a typed name survives the screen being resized`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         composeRule.activityRule.scenario.recreate()
 
@@ -98,7 +94,7 @@ class CreateRoutineTest {
 
     @Test
     fun `a new routine explains how to add a task`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
 
         composeRule.onNodeWithText("No tasks yet").assertIsDisplayed()
         composeRule.onNodeWithText("Tap the + button to add your first task.").assertIsDisplayed()
@@ -106,7 +102,7 @@ class CreateRoutineTest {
 
     @Test
     fun `tasks can be added before the first save`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         addTask("Shower")
         addTask("Eat breakfast")
@@ -119,7 +115,7 @@ class CreateRoutineTest {
 
     @Test
     fun `saving keeps the tasks with the routine and opens it`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         addTask("Shower")
         save()
@@ -137,7 +133,7 @@ class CreateRoutineTest {
 
     @Test
     fun `a routine just saved can be edited again`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         save()
         composeRule.waitUntilExactlyOneExists(hasEditButton)
@@ -149,9 +145,9 @@ class CreateRoutineTest {
 
     @Test
     fun `tapping the add button twice opens one new routine`() {
-        composeRule.onNodeWithContentDescription("Add routine")
+        composeRule.onNodeWithText("New routine")
             .performSemanticsAction(SemanticsActions.OnClick) { click -> repeat(2) { click() } }
-        composeRule.waitUntilExactlyOneExists(hasText("New routine"))
+        composeRule.waitUntilExactlyOneExists(hasContentDescription("Save routine"))
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         save()
 
@@ -161,10 +157,10 @@ class CreateRoutineTest {
 
     @Test
     fun `a new routine and its tasks survive Android closing the app in the background`() {
-        openNewRoutine()
+        composeRule.openNewRoutine()
         composeRule.onNodeWithText("Name").performTextInput("Morning")
         addTask("Shower")
-        composeRule.onNodeWithContentDescription("Add task").performClick()
+        composeRule.onNodeWithText("Add task").performClick()
         composeRule.waitUntilExactlyOneExists(hasText("New task"))
         composeRule.runOnUiThread { composeRule.activity.viewModelStore.clear() }
         composeRule.activityRule.scenario.recreate()

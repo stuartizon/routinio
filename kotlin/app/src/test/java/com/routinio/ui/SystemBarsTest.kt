@@ -2,13 +2,14 @@ package com.routinio.ui
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -79,7 +80,7 @@ class SystemBarsTest {
         showInsets()
 
         assertBelowStatusBar(composeRule.onNodeWithText("My Routines"))
-        assertEndsAbove(composeRule.onNodeWithContentDescription("Add routine"), NAVIGATION_BAR)
+        assertEndsAbove(composeRule.onNodeWithText("New routine"), NAVIGATION_BAR)
     }
 
     @Test
@@ -97,7 +98,7 @@ class SystemBarsTest {
         composeRule.startEditing()
         showInsets()
 
-        assertEndsAbove(composeRule.onNodeWithContentDescription("Add task"), NAVIGATION_BAR)
+        assertEndsAbove(composeRule.onNodeWithText("Add task"), NAVIGATION_BAR)
     }
 
     @Test
@@ -106,7 +107,7 @@ class SystemBarsTest {
         composeRule.startEditing()
         showInsets(keyboard = Insets.of(0, 0, 0, KEYBOARD))
 
-        assertEndsAbove(composeRule.onNodeWithContentDescription("Add task"), KEYBOARD)
+        assertEndsAbove(composeRule.onNodeWithText("Add task"), KEYBOARD)
     }
 
     @Test
@@ -119,7 +120,7 @@ class SystemBarsTest {
         composeRule.waitForIdle()
 
         val lastTask = composeRule.onNodeWithText("Task 29").bounds()
-        val addButton = composeRule.onNodeWithContentDescription("Add task").bounds()
+        val addButton = composeRule.onNodeWithText("Add task").bounds()
         assertTrue(lastTask.bottom <= addButton.top)
     }
 
@@ -132,18 +133,31 @@ class SystemBarsTest {
 
         assertTrue(composeRule.onNodeWithContentDescription("Back").bounds().left >= CUTOUT)
         assertTrue(composeRule.onNodeWithText("Task 0").bounds().left >= CUTOUT)
-        assertTrue(composeRule.onNodeWithContentDescription("Add task").bounds().right <= windowWidth() - CUTOUT)
+        assertTrue(composeRule.onNodeWithText("Add task").bounds().right <= windowWidth() - CUTOUT)
     }
 
     @Test
     @Config(qualifiers = "w320dp-h480dp", fontScale = 2f)
     fun `the name field is clear of the keyboard on a small phone with large text`() {
-        composeRule.onNodeWithContentDescription("Add routine").performClick()
-        composeRule.waitUntilExactlyOneExists(hasText("New routine"))
+        composeRule.openNewRoutine()
         showInsets(keyboard = Insets.of(0, 0, 0, KEYBOARD))
 
         assertBelowStatusBar(composeRule.onNodeWithContentDescription("Save routine"))
         assertEndsAbove(composeRule.onNodeWithText("Name"), KEYBOARD)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp", fontScale = 2f)
+    fun `a new task can be scrolled clear of the keyboard on a small phone with large text`() {
+        composeRule.openRoutine(longRoutine)
+        composeRule.startEditing()
+        composeRule.onNodeWithText("Add task").performClick()
+        composeRule.waitUntilExactlyOneExists(hasContentDescription("Save task"))
+        showInsets(keyboard = Insets.of(0, 0, 0, KEYBOARD))
+
+        composeRule.onNodeWithContentDescription("Duration").performScrollTo()
+
+        assertEndsAbove(composeRule.onNodeWithContentDescription("Duration"), KEYBOARD)
     }
 
     private fun assertDarkBarIcons(expected: Boolean) {

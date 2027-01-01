@@ -1,9 +1,11 @@
 package com.routinio.ui
 
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.dp
 import com.routinio.data.Routine
 import com.routinio.data.Task
 import org.junit.Rule
@@ -45,5 +47,12 @@ class RoutineCardTest {
         showHome(Routine(id = "1", name = "Morning"))
 
         assertCard("Morning", "No tasks")
+    }
+
+    @Test
+    fun `each card is a big block, even with little to say`() {
+        showHome(Routine(id = "1", name = "Morning"))
+
+        composeRule.onNode(hasClickAction() and hasText("Morning")).assertHeightIsAtLeast(148.dp)
     }
 }
