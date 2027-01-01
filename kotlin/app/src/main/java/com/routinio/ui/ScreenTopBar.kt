@@ -14,8 +14,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.routinio.R
 
 /**
- * The bar at the top of every screen but the home screen. Most screens leave out [title], as they
- * start with a [ScreenHeading] instead.
+ * The bar at the top of every screen but the home screen. Only the run screen has its [title] here.
+ * The others start with a [ScreenHeading] instead.
  */
 @Composable
 fun ScreenTopBar(onBack: () -> Unit, title: String = "", actions: @Composable RowScope.() -> Unit = {}) {
