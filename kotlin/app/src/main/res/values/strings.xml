@@ -37,6 +37,10 @@
     <string name="new_task_title">New task</string>
     <string name="task_name_placeholder">e.g. Brush teeth</string>
     <string name="save_task">Save task</string>
+    <string name="icon">Icon</string>
+    <string name="search_icons">Search icons</string>
+    <string name="clear_search">Clear search</string>
+    <string name="no_icons_found">No icons found</string>
     <string name="duration">Duration</string>
     <string name="hours">Hours</string>
     <string name="minutes">Minutes</string>

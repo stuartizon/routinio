@@ -121,8 +121,11 @@ it can be mocked in tests. No remote sync, no backend.
 
 ## Adding Task Icons
 
-Task icons live in `assets/task-icons/` (192x192 PNGs) and are registered in
-`constants/taskIcons.ts`. They're sourced from
+In the Kotlin app, task icons live in `kotlin/app/src/main/res/drawable-nodpi/`
+as `task_icon_<name>.png` (192x192 PNGs, with underscores in the file name) and
+are listed in `TaskIcons.kt`. Follow the steps below with those paths, and add
+new icons only there. The Expo app keeps its own copies in `assets/task-icons/`,
+registered in `constants/taskIcons.ts`. They're sourced from
 [Twemoji](https://github.com/twitter/twemoji) (CC BY 4.0, credited on the
 About screen) — don't draw new icons from scratch. Use the original Twitter
 repo, not the jdecked fork, as the icon style differs.

@@ -9,9 +9,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Task(val id: String, val name: String, val icon: String, val durationSeconds: Int)
 
+/** The icon a task has until another is picked. */
+const val DEFAULT_ICON = "star"
+
 /** How long a task lasts until another duration is picked. */
 const val DEFAULT_DURATION_SECONDS = 60
 
-/** A task with the icon every task starts with. */
-fun newTask(id: String, name: String, durationSeconds: Int = DEFAULT_DURATION_SECONDS) =
-    Task(id = id, name = name, icon = "star", durationSeconds = durationSeconds)
+/** A task with the icon and duration that every task starts with, unless given others. */
+fun newTask(
+    id: String,
+    name: String,
+    icon: String = DEFAULT_ICON,
+    durationSeconds: Int = DEFAULT_DURATION_SECONDS,
+) = Task(id = id, name = name, icon = icon, durationSeconds = durationSeconds)
