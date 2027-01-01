@@ -36,7 +36,7 @@ Superseded.
 | [0003](0003-no-subscriptions-or-feature-gating.md) | Free, with no subscriptions or feature gating | Accepted |
 | [0004](0004-no-tracking-or-analytics.md) | No tracking/analytics, anonymized diagnostics only | Accepted |
 | [0005](0005-react-builtin-state-management.md) | React built-ins for state, no external store library | Accepted |
-| [0006](0006-platform-native-ui-no-custom-animation.md) | Platform-native UI, no custom animation | Accepted |
+| [0006](0006-platform-native-ui-no-custom-animation.md) | Platform-native UI, no custom animation | Superseded by [0025](0025-bold-material-look.md) |
 | [0007](0007-task-icons-from-twemoji.md) | Task icons sourced from Twemoji | Accepted |
 | [0008](0008-local-notifications-not-alarms.md) | Local notifications, not alarms, for reminders | Accepted |
 | [0009](0009-run-screen-single-route-in-place-phases.md) | Run screen: single route, in-place phase switching | Accepted |
@@ -54,3 +54,4 @@ Superseded.
 | [0021](0021-shared-debug-signing-key.md) | Test builds share a committed debug signing key | Accepted |
 | [0022](0022-new-task-saved-explicitly.md) | A new task is added only when it's saved | Accepted |
 | [0024](0024-screenshot-tests.md) | Screenshot tests with Roborazzi and committed pictures | Accepted |
+| [0025](0025-bold-material-look.md) | A bold Material look, with flair mainly while running a routine | Accepted |
