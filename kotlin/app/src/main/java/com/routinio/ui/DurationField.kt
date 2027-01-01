@@ -66,7 +66,7 @@ fun DurationField(durationSeconds: Int, onDurationChange: (Int) -> Unit, modifie
             DurationPicker(
                 initialSeconds = durationSeconds,
                 onDurationChange = onDurationChange,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                modifier = Modifier.padding(start = ScreenMargin, end = ScreenMargin, bottom = 24.dp),
             )
         }
     }

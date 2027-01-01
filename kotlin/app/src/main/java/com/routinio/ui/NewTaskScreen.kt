@@ -2,7 +2,11 @@ package com.routinio.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,10 +40,10 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
         onSaveAndLeave = { onSave(newTask(id, name, durationSeconds)) },
     ) { leave ->
         Scaffold(
+            modifier = Modifier.imePadding(),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 ScreenTopBar(
-                    title = stringResource(R.string.new_task_title),
                     onBack = leave,
                     actions = {
                         IconButton(onClick = { onSave(newTask(id, name, durationSeconds)) }) {
@@ -50,9 +54,17 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
             },
         ) { innerPadding ->
             Column(
-                modifier = Modifier.padding(innerPadding).padding(16.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(innerPadding)
+                    .padding(start = ScreenMargin, top = TopBarGap, end = ScreenMargin, bottom = ScreenMargin),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                ScreenHeading(
+                    text = stringResource(R.string.new_task_title),
+                    modifier = Modifier.padding(bottom = 16.dp),
+                )
                 NameField(
                     name = name,
                     onNameChange = { name = it },

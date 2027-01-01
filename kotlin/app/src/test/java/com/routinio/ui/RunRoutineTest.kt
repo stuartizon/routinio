@@ -279,11 +279,11 @@ class RunRoutineTest {
     @Test
     fun `the start button gives way to the add button in edit mode`() {
         composeRule.openRoutine(morning)
-        composeRule.onNodeWithContentDescription("Add task").assertDoesNotExist()
+        composeRule.onNodeWithText("Add task").assertDoesNotExist()
 
         composeRule.startEditing()
 
         composeRule.onNodeWithContentDescription("Start Morning").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Add task").assertIsDisplayed()
+        composeRule.onNodeWithText("Add task").assertIsDisplayed()
     }
 }

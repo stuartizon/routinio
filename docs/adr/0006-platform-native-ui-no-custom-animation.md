@@ -1,6 +1,6 @@
 # 0006 — Platform-native UI, no custom animation
 
-**Status:** Accepted
+**Status:** Superseded by [0025](0025-bold-material-look.md)
 
 ## Context
 

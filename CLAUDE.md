@@ -57,10 +57,11 @@ This is deliberately *not* a general-purpose todo app:
   every user (e.g. unlimited routines/tasks). The app is free, with no
   download price or in-app purchases (see
   [ADR 0003](docs/adr/0003-no-subscriptions-or-feature-gating.md)).
-- **Visually simple, platform-native.** Follow Material Design and the
-  platform's standard components/transitions. Avoid custom or "fancy"
-  animations — the app should feel like a natural part of the OS, not a
-  branded experience layered on top of it.
+- **Bold, but platform-native.** Follow Material Design and the platform's
+  standard components/transitions, so that the app feels like a natural part
+  of the OS. Flair and custom animation are welcome mainly while running a
+  routine; other screens stay plain (see
+  [ADR 0025](docs/adr/0025-bold-material-look.md)).
 - **License**: the source is public, and a permissive licence is still to be
   chosen (see [ADR 0002](docs/adr/0002-public-source-code.md)). New
   dependencies must not restrict that choice: avoid GPL/AGPL; permissive
@@ -205,9 +206,9 @@ what naming can't convey:
   Material Design accessibility guidance (touch target sizes, contrast).
 - **Minimum Android version**: Android 8.0 (API 26) or newer, in line with
   current Expo SDK 54 defaults.
-- **Performance/simplicity**: avoid custom animation libraries or heavy
-  visual effects — prefer the platform's default transitions and
-  components.
+- **Performance/simplicity**: no animation libraries or heavy visual
+  effects. Prefer the platform's default transitions and components, and
+  respect Android's setting to remove animations.
 
 ## Secrets & Local Configuration
 

@@ -38,7 +38,7 @@ class AddTaskTest {
     /** Opens a new task for the open routine, which has to be in edit mode for that. */
     private fun openNewTask() {
         composeRule.startEditing()
-        composeRule.onNodeWithContentDescription("Add task").performClick()
+        composeRule.onNodeWithText("Add task").performClick()
         composeRule.waitUntilExactlyOneExists(hasText("New task"))
     }
 
@@ -65,7 +65,7 @@ class AddTaskTest {
         composeRule.openRoutine(Routine(id = "1", name = "Morning"))
 
         composeRule.onNodeWithText("Edit this routine to add tasks.").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Add task").assertDoesNotExist()
+        composeRule.onNodeWithText("Add task").assertDoesNotExist()
 
         composeRule.startEditing()
 
@@ -119,7 +119,7 @@ class AddTaskTest {
         composeRule.openRoutine(Routine(id = "1", name = "Morning"))
         composeRule.startEditing()
         composeRule.onNodeWithText("Name").performTextReplacement("Early morning")
-        composeRule.onNodeWithContentDescription("Add task").performClick()
+        composeRule.onNodeWithText("Add task").performClick()
         composeRule.waitUntilExactlyOneExists(hasText("New task"))
         saveTask()
 
