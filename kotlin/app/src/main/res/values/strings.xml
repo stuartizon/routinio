@@ -25,6 +25,9 @@
     <string name="start_routine">Start %1$s</string>
     <string name="start_routine_without_tasks">Add a task to start this routine.</string>
     <string name="complete_task">Mark task complete</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="paused">Paused</string>
     <!-- What a screen reader says for a running task's time: "9 min 30 sec left", or "5 sec over" once it's up. -->
     <string name="time_left">%1$s left</string>
     <string name="time_over">%1$s over</string>

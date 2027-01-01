@@ -150,6 +150,14 @@ class ScreenshotTest(private val look: Look) {
     }
 
     @Test
+    fun `pausing a run`() {
+        show { RunScreen(morning, onFinish = {}, onBack = {}) }
+        composeRule.onNodeWithContentDescription("Pause").performSemanticsAction(SemanticsActions.OnClick)
+
+        assertLooksLike("run-paused")
+    }
+
+    @Test
     fun `running over time`() {
         // The longest name and time, which have the least room at the largest font size.
         val packing = newTask(id = "c", name = "Pack a bag for work and check the weather", durationSeconds = 0)
