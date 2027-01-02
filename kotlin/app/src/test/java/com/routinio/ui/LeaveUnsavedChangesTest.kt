@@ -290,6 +290,16 @@ class LeaveUnsavedChangesTest {
     }
 
     @Test
+    fun `a new task with only its icon changed asks too`() {
+        editMorning()
+        openNewTask()
+        composeRule.pickIcon("Shower")
+        tapBackArrow()
+
+        composeRule.onNode(question).assertIsDisplayed()
+    }
+
+    @Test
     fun `leaving an untouched new task does not ask`() {
         editMorning()
         openNewTask()

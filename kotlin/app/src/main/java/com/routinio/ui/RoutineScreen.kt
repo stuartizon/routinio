@@ -211,9 +211,9 @@ private fun TaskRow(task: Task) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Keeps its space without a picture, so that the names stay lined up.
-        Box(Modifier.size(44.dp)) {
+        Box(Modifier.size(TaskIconSize)) {
             taskIcon(task.icon)?.let {
-                Image(painterResource(it), contentDescription = null, modifier = Modifier.fillMaxSize())
+                Image(painterResource(it.picture), contentDescription = null, modifier = Modifier.fillMaxSize())
             }
         }
         // The duration moves below a name that leaves no room for it.

@@ -133,7 +133,7 @@ private fun CurrentTask(task: Task, secondsLeft: Int, isPaused: Boolean) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         taskIcon(task.icon)?.let {
-            Image(painterResource(it), contentDescription = null, modifier = Modifier.size(80.dp))
+            Image(painterResource(it.picture), contentDescription = null, modifier = Modifier.size(80.dp))
         }
         Text(
             text = task.displayName(),

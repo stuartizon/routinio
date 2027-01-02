@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.routinio.R
 import com.routinio.data.DEFAULT_DURATION_SECONDS
+import com.routinio.data.DEFAULT_ICON
 import com.routinio.data.Task
 import com.routinio.data.newTask
 import java.util.UUID
@@ -32,12 +33,13 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
     // One id for as long as the screen is open, so tapping save twice can't add two tasks.
     val id = rememberSaveable { UUID.randomUUID().toString() }
     var name by rememberSaveable { mutableStateOf("") }
+    var icon by rememberSaveable { mutableStateOf(DEFAULT_ICON) }
     var durationSeconds by rememberSaveable { mutableStateOf(DEFAULT_DURATION_SECONDS) }
 
     AskBeforeLeaving(
-        hasUnsavedChanges = name.isNotEmpty() || durationSeconds != DEFAULT_DURATION_SECONDS,
+        hasUnsavedChanges = name.isNotEmpty() || icon != DEFAULT_ICON || durationSeconds != DEFAULT_DURATION_SECONDS,
         onLeave = onBack,
-        onSaveAndLeave = { onSave(newTask(id, name, durationSeconds)) },
+        onSaveAndLeave = { onSave(newTask(id, name, icon, durationSeconds)) },
     ) { leave ->
         Scaffold(
             modifier = Modifier.imePadding(),
@@ -46,7 +48,7 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
                 ScreenTopBar(
                     onBack = leave,
                     actions = {
-                        IconButton(onClick = { onSave(newTask(id, name, durationSeconds)) }) {
+                        IconButton(onClick = { onSave(newTask(id, name, icon, durationSeconds)) }) {
                             Icon(painterResource(R.drawable.ic_check), stringResource(R.string.save_task))
                         }
                     },
@@ -69,6 +71,13 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
                     name = name,
                     onNameChange = { name = it },
                     placeholder = stringResource(R.string.task_name_placeholder),
+                    leadingIcon = {
+                        IconPickerButton(
+                            icon = icon,
+                            onIconChange = { icon = it },
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                        )
+                    },
                 )
                 DurationField(durationSeconds = durationSeconds, onDurationChange = { durationSeconds = it })
             }
