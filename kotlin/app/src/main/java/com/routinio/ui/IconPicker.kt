@@ -188,6 +188,6 @@ private fun IconChoice(icon: TaskIcon, isSelected: Boolean, onPick: (String) -> 
             .semantics { contentDescription = icon.label },
         contentAlignment = Alignment.Center,
     ) {
-        Image(painterResource(icon.picture), contentDescription = null, modifier = Modifier.size(40.dp))
+        Image(painterResource(icon.picture), contentDescription = null, modifier = Modifier.size(TaskIconSize))
     }
 }

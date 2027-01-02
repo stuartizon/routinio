@@ -44,13 +44,15 @@ fun IconPickerButton(icon: String, onIconChange: (String) -> Unit, modifier: Mod
             focusManager.clearFocus()
             isPicking = true
         },
-        modifier = modifier.semantics {
+        modifier = modifier.size(48.dp).semantics {
             contentDescription = description
             current?.let { stateDescription = it.label }
         },
+        // The highlight when it's touched, like the one in the picker.
+        shape = MaterialTheme.shapes.medium,
     ) {
         current?.let {
-            Image(painterResource(it.picture), contentDescription = null, modifier = Modifier.size(32.dp))
+            Image(painterResource(it.picture), contentDescription = null, modifier = Modifier.size(TaskIconSize))
         }
     }
 

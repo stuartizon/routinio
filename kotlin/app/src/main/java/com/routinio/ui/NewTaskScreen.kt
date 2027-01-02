@@ -75,7 +75,7 @@ fun NewTaskScreen(onSave: (Task) -> Unit, onBack: () -> Unit) {
                         IconPickerButton(
                             icon = icon,
                             onIconChange = { icon = it },
-                            modifier = Modifier.padding(start = 4.dp),
+                            modifier = Modifier.padding(horizontal = 4.dp),
                         )
                     },
                 )
